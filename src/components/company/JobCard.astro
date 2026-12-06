@@ -1,0 +1,92 @@
+---
+/**
+ * One open role as a native <details> disclosure: title + meta in the summary, full description inside.
+ * Works without JS; the "apply" link goes to the contact page.
+ */
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import type { Job } from '@/data/company';
+import type { Link } from '@/data/site';
+
+interface Props {
+  job: Job;
+  apply: Link;
+}
+
+const { job, apply } = Astro.props;
+---
+
+<details class="job" id={job.id}>
+  <summary>
+    <span class="job__head">
+      <span class="job__title">{job.title}</span>
+      <span class="job__meta">{job.location} · {job.type}</span>
+    </span>
+    <Icon name="chevron-down" size={20} class="job__chev" />
+  </summary>
+  <div class="job__body">
+    <p>{job.summary}</p>
+    <h3 class="job__h">What you’ll do</h3>
+    <ul>{job.responsibilities.map((r) => <li>{r}</li>)}</ul>
+    <h3 class="job__h">What you bring</h3>
+    <ul>{job.requirements.map((r) => <li>{r}</li>)}</ul>
+    <Button href={apply.href} icon="arrow-right" aria-label={`Apply for ${job.title}`}>Apply</Button>
+  </div>
+</details>
+
+<style>
+  .job {
+    border-radius: var(--radius);
+    background: var(--c-bg-soft);
+    border: 1px solid var(--c-line-soft);
+  }
+  .job summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .job summary::-webkit-details-marker {
+    display: none;
+  }
+  .job__head {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .job__title {
+    font-size: 1.125rem;
+    font-weight: 500;
+    color: var(--c-ink-strong);
+  }
+  .job__meta {
+    font-size: var(--fs-small);
+    color: var(--c-subtle);
+  }
+  .job :global(.job__chev) {
+    flex: none;
+    transition: rotate 0.2s var(--ease-out);
+  }
+  .job[open] :global(.job__chev) {
+    rotate: 180deg;
+  }
+  .job__body {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+    padding: 0 1.5rem 1.5rem;
+    color: var(--c-body);
+    line-height: 1.6;
+  }
+  .job__body ul {
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+  .job__h {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--c-ink);
+  }
+</style>

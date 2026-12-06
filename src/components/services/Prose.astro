@@ -1,0 +1,83 @@
+---
+/** Long-form sales letter (teardowns): headings, paragraphs, ordered lists, a price and one CTA. */
+import Button from '@/components/ui/Button.astro';
+import type { ProseBlock } from '@/data/services';
+import Section from './Section.astro';
+import { fmt } from './fmt';
+
+interface Props {
+  block: ProseBlock;
+  uid: string;
+}
+const { block: b, uid } = Astro.props;
+const firstId = `${uid}-title`;
+---
+
+<Section tone={b.tone} id={b.id} labelledby={firstId}>
+  <article class="pr prose">
+    {
+      b.sections.map((s, i) => {
+        const Tag = s.as ?? 'h2';
+        const List = s.ordered ? 'ol' : 'ul';
+        return (
+          <>
+            <Tag id={i === 0 ? firstId : undefined} class:list={['pr__h', { h1: Tag === 'h1' }]}>{s.title}</Tag>
+            {s.body?.map((p) => <p set:html={fmt(p)} />)}
+            {s.list && (
+              <List class="pr__list">
+                {s.list.map((x) => <li set:html={fmt(x)} />)}
+              </List>
+            )}
+            {s.after?.map((p) => <p set:html={fmt(p)} />)}
+          </>
+        );
+      })
+    }
+    {
+      (b.price || b.cta) && (
+        <div class="pr__buy">
+          {b.price && <p class="pr__price">{b.price}</p>}
+          {b.cta && <Button href={b.cta.href} size="lg">{b.cta.label}</Button>}
+          {b.note && <p class="pr__note">{b.note}</p>}
+        </div>
+      )
+    }
+  </article>
+</Section>
+
+<style>
+  .pr {
+    max-width: 52rem;
+    margin-inline: auto;
+  }
+  .pr .pr__h {
+    margin-top: 2.25em;
+    font-size: clamp(1.6rem, 1.25rem + 1.3vw, 2.1rem);
+    color: var(--c-ink);
+  }
+  .pr .pr__h.h1 {
+    margin-top: 0;
+    font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.5rem);
+  }
+  .pr__list li {
+    color: var(--c-ink);
+  }
+  .pr__buy {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    margin-top: 3rem;
+    text-align: center;
+  }
+  .pr .pr__price {
+    font-size: clamp(2rem, 1.6rem + 1.4vw, 2.6rem);
+    color: var(--c-ink);
+  }
+  .pr__buy :global(.btn) {
+    text-decoration: none;
+  }
+  .pr__note {
+    font-size: 0.9rem;
+    color: var(--c-muted);
+  }
+</style>

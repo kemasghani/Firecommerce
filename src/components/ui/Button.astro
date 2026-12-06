@@ -1,0 +1,105 @@
+---
+/**
+ * Pill button. Renders an <a> when given `href`, otherwise a <button>.
+ * Variants match the original's styles: `primary` (brand blue), `outline` (dark hairline), `light`.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import Icon, { type IconName } from './Icon.astro';
+
+type Base = {
+  variant?: 'primary' | 'outline' | 'light';
+  size?: 'md' | 'lg';
+  full?: boolean;
+  icon?: IconName;
+  class?: string;
+};
+type Props = Base &
+  (
+    | ({ href: string } & Omit<HTMLAttributes<'a'>, 'class'>)
+    | ({ href?: undefined } & Omit<HTMLAttributes<'button'>, 'class'>)
+  );
+
+const { variant = 'primary', size = 'md', full = false, icon, class: className, href, ...rest } = Astro.props;
+// Pull `type` out so it's emitted exactly once (a duplicate attribute would win over a passed `type="submit"`).
+const { type: buttonType = 'button', ...buttonRest } = rest as HTMLAttributes<'button'>;
+const classes = ['btn', `btn--${variant}`, `btn--${size}`, full && 'btn--full', className];
+---
+
+{
+  href ? (
+    <a href={href} class:list={classes} {...(rest as HTMLAttributes<'a'>)}>
+      <slot />
+      {icon && <Icon name={icon} size={18} />}
+    </a>
+  ) : (
+    <button type={buttonType} class:list={classes} {...buttonRest}>
+      <slot />
+      {icon && <Icon name={icon} size={18} />}
+    </button>
+  )
+}
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.85rem 1.4rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.015em;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+    transition:
+      background-color 0.2s var(--ease-out),
+      color 0.2s var(--ease-out),
+      border-color 0.2s var(--ease-out),
+      translate 0.2s var(--ease-out);
+  }
+  .btn--lg {
+    min-height: 3.75rem;
+    padding: 1rem 1.3rem;
+    font-size: 1.0625rem;
+  }
+  .btn--full {
+    width: 100%;
+  }
+  .btn--primary {
+    background: var(--c-blue);
+    color: #fff;
+  }
+  .btn--primary:hover {
+    background: var(--c-blue-hover);
+  }
+  .btn--outline {
+    border-color: var(--c-outline);
+    color: var(--c-outline);
+    background: var(--c-bg);
+  }
+  .btn--outline:hover {
+    background: #000;
+    border-color: #000;
+    color: #fff;
+  }
+  .btn--light {
+    background: var(--c-bg-soft);
+    color: var(--c-ink);
+    border-color: var(--c-line-soft);
+  }
+  .btn--light:hover {
+    border-color: var(--c-line);
+  }
+  .btn:active {
+    translate: 0 1px;
+  }
+  @media (max-width: 480px) {
+    .btn {
+      white-space: normal;
+    }
+  }
+</style>

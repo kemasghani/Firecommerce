@@ -1,0 +1,67 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DemoForm from '@/components/funnels/DemoForm.astro';
+import { contactPage as page } from '@/data/funnels';
+import { site } from '@/data/site';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: page.title,
+  description: page.description,
+  mainEntity: {
+    '@type': 'Organization',
+    name: site.name,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: '160 Saint Viateur Est, Suite 509',
+      addressLocality: 'Montreal',
+      addressRegion: 'QC',
+      postalCode: 'H2T 1A8',
+      addressCountry: 'CA',
+    },
+  },
+};
+---
+
+<BaseLayout title={page.title} description={page.description} jsonLd={jsonLd}>
+  <section class="contact" aria-labelledby="contact-title">
+    <div class="container contact__inner">
+      <header class="contact__head">
+        <h1 id="contact-title" class="contact__title">{page.heading}</h1>
+        <p class="contact__body">{page.body}</p>
+        <address class="contact__address">
+          {page.address.map((line) => <span>{line}</span>)}
+        </address>
+      </header>
+      <DemoForm id="contact-form" label="Contact SplitBase" fields={page.fields} submit={page.submit} success={page.success} />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact {
+    padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) var(--section-y);
+  }
+  .contact__inner {
+    max-width: calc(64rem + var(--gutter) * 2);
+    display: grid;
+    gap: 2rem;
+  }
+  .contact__head {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .contact__title {
+    font-size: clamp(2.5rem, 1.8rem + 2.5vw, 3.5rem);
+    letter-spacing: -0.01em;
+  }
+  .contact__body {
+    color: var(--c-body);
+  }
+  .contact__address {
+    display: grid;
+    font-style: normal;
+    color: var(--c-body);
+  }
+</style>

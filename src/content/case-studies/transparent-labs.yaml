@@ -1,0 +1,42 @@
+brand: Transparent Labs
+order: 3
+title: How Transparent Labs Increased Subscriptions by 73% Through CRO and a Website Redesign
+result: Transparent Labs lifts subscription take rate from 22% to 38%+ through CRO and a full website redesign
+excerpt: >-
+  A year-long CRO program, followed by a rebuild grounded in its findings, took subscription take rate from
+  22% to 38%+ and improved pagespeed by over 40%.
+services:
+  - Full-Business CRO Program
+  - Conversion Website Redesign
+metrics:
+  - value: '+12%'
+    label: Average CVR increase
+  - value: '+73%'
+    label: Subscription rate increase
+  - value: '+40%'
+    label: Pagespeed improvement
+client: >-
+  Transparent Labs is a premium sports nutrition DTC brand built on full label transparency: clinically
+  effective doses and nothing artificial. Premium supplements are bought on trust, so the website carries
+  much of the brand's credibility.
+challenge: >-
+  The brand was scaling paid acquisition but hitting the limits of its site. Internal testing was low-volume
+  and informal, and an aging Shopify theme layered with apps and patches made every new initiative slower
+  and more expensive to ship.
+approach:
+  - Ran a CRO program on the 3Ps Methodology (Patterns, Perception, Proof), with the first A/B tests live within 2 weeks.
+  - Combined GA4, heatmaps, session recordings, VoC surveys, review mining and support tickets into a prioritized roadmap across the funnel.
+  - Tested moving third-party lab testing evidence into a dedicated accordion on product pages, right where shoppers decide whether to trust the brand.
+  - Rebuilt the site on that evidence, removing legacy app dependencies and reworking how subscription is presented on the PDP.
+results: >-
+  Average conversion rate improved by over 12%, subscription take rate grew from 22% to 38%+, and pagespeed
+  improved by over 40%, giving the team confidence to scale ad spend.
+testimonial:
+  quote: >-
+    SplitBase had been our CRO partner for over a year when we decided to do a full rebuild with them. We
+    chose to do this project with them because of their rigorous, data-driven approach to UX design and
+    testing, and their highly process-driven approach to strategy, particularly the focus on deep user
+    research.
+  name: Joe Cornfield
+  role: CMO, Transparent Labs
+hue: 0

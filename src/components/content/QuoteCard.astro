@@ -1,0 +1,92 @@
+---
+/** Client quote: brand mark, quote, optional result badge, and the person. Used on the case-study index and detail hero. */
+import Media from '@/components/ui/Media.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { initials } from '@/lib/text';
+
+interface Props {
+  quote: string;
+  name: string;
+  role: string;
+  /** Shown as a logo placeholder above the quote. Omit to hide. */
+  brand?: string;
+  /** Result pill under the quote, e.g. "78x ROI on CRO Program". */
+  badge?: string;
+}
+
+const { quote, name, role, brand, badge } = Astro.props;
+---
+
+<figure class="qc card">
+  {brand && <Media variant="logo" alt={`${brand} logo`} label={brand} ratio="4 / 1" class="qc__logo" />}
+  <blockquote class="qc__quote">
+    <p>“{quote}”</p>
+  </blockquote>
+  {
+    badge && (
+      <p class="qc__badge">
+        <Icon name="trend-up" size={18} />
+        {badge}
+      </p>
+    )
+  }
+  <figcaption class="qc__who">
+    <Media variant="avatar" alt="" label={initials(name)} ratio="1" class="qc__avatar" />
+    <span>
+      <strong>{name}</strong>
+      <span>{role}</span>
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .qc {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    height: 100%;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  }
+  .qc :global(.qc__logo) {
+    width: 9rem;
+    justify-items: start;
+  }
+  .qc__quote {
+    color: var(--c-ink);
+    font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+    line-height: 1.55;
+  }
+  .qc__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    align-self: flex-start;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-tan-300);
+    color: var(--c-success-text);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .qc__who {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-top: auto;
+  }
+  .qc__who :global(.qc__avatar) {
+    width: 3rem;
+    flex: none;
+  }
+  .qc__who > span {
+    display: grid;
+    line-height: 1.35;
+    font-size: var(--fs-small);
+    color: var(--c-subtle);
+  }
+  .qc__who strong {
+    color: var(--c-ink);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+</style>

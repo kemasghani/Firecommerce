@@ -1,0 +1,324 @@
+/* ==========================================================================
+   Design tokens. These were pulled from the original site's design system.
+   ========================================================================== */
+:root {
+  /* surfaces */
+  --c-bg: #f1eeea;
+  --c-bg-soft: #f8f5f0;
+  --c-card: #ebe3da;
+  --c-tan-300: #ede4da;
+  --c-tan-400: #e5dbd0;
+  --c-tan-500: #ddd2c6;
+  --c-line: #bdab9d;
+  --c-line-soft: #e6d8c7;
+
+  /* ink */
+  --c-ink: #444444; /* headings */
+  --c-ink-strong: #2c2d36;
+  --c-body: #3f3f3fe0;
+  --c-muted: #545352;
+  --c-subtle: #625e55; /* ≥4.5:1 on bg, bg-soft, tan-300 and tan-400 */
+
+  /* brand */
+  --c-blue: #343b62;
+  --c-blue-hover: #232845;
+  --c-sienna: #997156; /* fills, bullets, lines */
+  --c-sienna-text: #7a5a44; /* sienna for text: ≥4.5:1 on every surface */
+  --c-success: #499436;
+  --c-success-text: #367028;
+  --c-error: #b3261e;
+  --c-outline: #515151; /* outline-button border/text */
+
+  /* type */
+  --font-sans-stack: var(--font-sans), Arial, sans-serif;
+  --fs-h1: clamp(2.25rem, 1.4rem + 3.2vw, 3.3rem);
+  --fs-h2: clamp(1.75rem, 1.35rem + 1.4vw, 2.125rem);
+  --fs-h3: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --fs-lead: clamp(1.05rem, 1rem + 0.25vw, 1.2rem);
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+
+  /* layout */
+  --container: 80rem; /* 1280px */
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 5rem);
+  --section-y: clamp(4rem, 3rem + 4vw, 7rem);
+  --radius-sm: 0.75rem;
+  --radius: 1.5rem;
+  --radius-lg: 2rem;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1px 0 0 var(--c-line);
+  --shadow-soft: 0 10px 30px -12px rgb(68 52 40 / 0.25);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --header-h: 4.75rem;
+
+  color-scheme: light;
+}
+
+/* ==========================================================================
+   Reset (modern, minimal)
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 3rem);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+body {
+  min-height: 100dvh;
+  background-color: var(--c-bg);
+  color: var(--c-ink-strong);
+  font-family: var(--font-sans-stack);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: break-word;
+}
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--c-ink);
+}
+p {
+  text-wrap: pretty;
+}
+ul[role='list'],
+ol[role='list'] {
+  list-style: none;
+  padding: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--c-blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+::selection {
+  background: var(--c-tan-500);
+}
+
+/* ==========================================================================
+   Layout utilities
+   ========================================================================== */
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.container--narrow {
+  max-width: calc(58rem + var(--gutter) * 2);
+}
+.section {
+  padding-block: var(--section-y);
+  position: relative;
+}
+.section--flush-top {
+  padding-top: 0;
+}
+.stack > * + * {
+  margin-top: var(--stack-gap, 1rem);
+}
+.center {
+  text-align: center;
+}
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--c-blue);
+  color: #fff;
+  border-radius: var(--radius-sm);
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ==========================================================================
+   Typography
+   ========================================================================== */
+.h1 {
+  font-size: var(--fs-h1);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.h2 {
+  font-size: var(--fs-h2);
+  line-height: 1.2;
+}
+.h3 {
+  font-size: var(--fs-h3);
+  line-height: 1.3;
+}
+.lead {
+  font-size: var(--fs-lead);
+  color: var(--c-body);
+  line-height: 1.45;
+}
+.body {
+  color: var(--c-body);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.body strong,
+.lead strong {
+  color: var(--c-ink);
+  font-weight: 600;
+}
+.measure {
+  max-width: 64ch;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--c-bg-soft);
+  color: var(--c-muted);
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+.prose {
+  color: var(--c-body);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+.prose > * + * {
+  margin-top: 1.1em;
+}
+.prose h2 {
+  font-size: var(--fs-h2);
+  margin-top: 2em;
+}
+.prose h3 {
+  font-size: var(--fs-h3);
+  margin-top: 1.6em;
+}
+.prose a {
+  color: var(--c-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.25rem;
+}
+.prose li + li {
+  margin-top: 0.4em;
+}
+.prose blockquote {
+  border-left: 2px solid var(--c-sienna);
+  padding-left: 1.25rem;
+  color: var(--c-ink);
+  font-size: 1.15rem;
+}
+.prose strong {
+  color: var(--c-ink);
+}
+
+/* ==========================================================================
+   Surfaces
+   ========================================================================== */
+.card {
+  background: var(--c-bg-soft);
+  border: 1px solid var(--c-line-soft);
+  border-radius: var(--radius);
+}
+.panel {
+  border-radius: var(--radius-lg);
+  background: linear-gradient(110deg, var(--c-tan-300) 0%, var(--c-tan-400) 100%);
+  box-shadow: var(--shadow-card);
+}
+
+/* ==========================================================================
+   Scroll-reveal. Pure CSS (scroll-driven animations) that only runs where it's
+   supported and motion is allowed. No JS, no layout shift, and content stays
+   visible when it isn't supported.
+   ========================================================================== */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    translate: 0 2rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

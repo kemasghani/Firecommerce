@@ -1,0 +1,68 @@
+---
+import Media from '@/components/ui/Media.astro';
+import { results } from '@/data/home';
+
+const screens = [
+  { label: 'Oakcha landing page', hue: 150 },
+  { label: 'Hyperice landing page', hue: 215 },
+  { label: 'Birthdate Co. landing page', hue: 30 },
+];
+---
+
+<section class="section results" aria-labelledby="results-title">
+  <div class="container">
+    <div class="results__panel panel">
+      <div class="results__screens" aria-hidden="true">
+        {screens.map((s) => <Media variant="screen" alt="" label={s.label} hue={s.hue} ratio="9 / 16" class="results__screen" />)}
+      </div>
+      <div class="results__copy">
+        <h2 id="results-title" class="h2 results__title">{results.title}</h2>
+        {results.paragraphs.map((p) => <p class="body">{p}</p>)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .results {
+    padding-top: 0;
+  }
+  .results__panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: clamp(2rem, 1rem + 4vw, 4rem);
+    align-items: center;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem) clamp(1.5rem, 1rem + 4vw, 5.5rem) clamp(1.5rem, 1rem + 2vw, 2.5rem) 0;
+    overflow: hidden;
+  }
+  .results__screens {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.9rem;
+    margin-left: -2rem;
+  }
+  .results__screens :global(.results__screen) {
+    border-radius: 0.75rem;
+    box-shadow: var(--shadow-soft);
+  }
+  .results__screens :global(.results__screen:nth-child(2)) {
+    background: #fff;
+  }
+  .results__copy {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .results__title {
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.25rem);
+  }
+  @media (max-width: 900px) {
+    .results__panel {
+      grid-template-columns: 1fr;
+      padding: 1.5rem;
+    }
+    .results__screens {
+      margin-left: 0;
+      order: 2;
+    }
+  }
+</style>

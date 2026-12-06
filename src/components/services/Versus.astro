@@ -1,0 +1,162 @@
+---
+/** Process comparison: our steps vs. a typical agency's, as two grouped timelines. */
+import Icon from '@/components/ui/Icon.astro';
+import type { VersusBlock } from '@/data/services';
+import Section from './Section.astro';
+import Heading from './Heading.astro';
+
+interface Props {
+  block: VersusBlock;
+  uid: string;
+}
+const { block: b, uid } = Astro.props;
+const titleId = `${uid}-title`;
+const sides = [
+  { key: 'ours', side: b.ours },
+  { key: 'theirs', side: b.theirs },
+] as const;
+---
+
+<Section tone={b.tone} id={b.id} labelledby={titleId}>
+  <Heading title={b.title} body={b.body} id={titleId} />
+  <div class="vs">
+    {
+      sides.map(({ key, side }) => (
+        <div class:list={['vs__col', `vs__col--${key}`]}>
+          <h3 class="vs__title">{side.title}</h3>
+          <p class="vs__sub">{side.subtitle}</p>
+          <ol role="list" class="vs__groups">
+            {side.groups.map((g) => (
+              <li class="vs__group">
+                <p class="vs__gtitle">
+                  <span class="vs__gicon" aria-hidden="true"><Icon name="check" size={12} strokeWidth={2.5} /></span>
+                  {g.title}
+                </p>
+                <ul role="list" class="vs__items">
+                  {g.items.map((x) => <li>{x}</li>)}
+                </ul>
+              </li>
+            ))}
+          </ol>
+          {'skipped' in side && side.skipped && (
+            <div class="vs__skip">
+              <p class="vs__skip-title">{side.skipped.title}</p>
+              <ul role="list">
+                {side.skipped.items.map((x) => <li>{x}</li>)}
+              </ul>
+            </div>
+          )}
+        </div>
+      ))
+    }
+  </div>
+</Section>
+
+<style>
+  .vs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    max-width: 52rem;
+    margin-inline: auto;
+    align-items: start;
+  }
+  .vs__col {
+    padding: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+    border-radius: var(--radius);
+  }
+  .vs__col--ours {
+    background: var(--c-bg-soft);
+    box-shadow: var(--shadow-soft);
+  }
+  .vs__col--theirs {
+    background: linear-gradient(160deg, var(--c-tan-300), var(--c-tan-400));
+  }
+  .vs__title {
+    font-size: 1.4rem;
+    font-weight: 500;
+  }
+  .vs__col--ours .vs__title {
+    font-weight: 700;
+    color: var(--c-ink-strong);
+  }
+  .vs__sub {
+    margin-bottom: 1.5rem;
+    font-size: 0.875rem;
+    color: var(--c-muted);
+  }
+  .vs__groups {
+    display: grid;
+    gap: 1rem;
+  }
+  .vs__gtitle {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 500;
+    color: var(--c-ink);
+  }
+  .vs__gicon {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--c-blue);
+    color: #fff;
+  }
+  .vs__col--theirs .vs__gicon {
+    background: transparent;
+    border: 1px solid var(--c-line);
+    color: var(--c-subtle);
+  }
+  .vs__items {
+    display: grid;
+    gap: 0.55rem;
+    margin: 0.6rem 0 0 0.7rem;
+    padding-left: 1.4rem;
+    border-left: 1px solid var(--c-line);
+  }
+  .vs__items li {
+    position: relative;
+    font-size: 0.925rem;
+    line-height: 1.45;
+    color: var(--c-body);
+  }
+  .vs__items li::before {
+    content: '';
+    position: absolute;
+    left: calc(-1.4rem - 3px);
+    top: 0.55em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--c-blue);
+  }
+  .vs__col--theirs .vs__items li::before {
+    background: var(--c-line);
+  }
+  .vs__skip {
+    margin-top: 2.5rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--c-line);
+  }
+  .vs__skip-title {
+    margin-bottom: 0.6rem;
+    font-weight: 500;
+    font-size: 0.925rem;
+    color: var(--c-ink);
+  }
+  .vs__skip li {
+    margin-top: 0.4rem;
+    font-size: 0.875rem;
+    color: var(--c-subtle);
+    text-decoration: line-through;
+    text-decoration-color: rgb(114 110 98 / 0.5);
+  }
+  @media (max-width: 767px) {
+    .vs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

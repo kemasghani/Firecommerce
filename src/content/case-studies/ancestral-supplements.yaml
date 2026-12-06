@@ -1,0 +1,41 @@
+brand: Ancestral Supplements
+order: 13
+title: How Ancestral Supplements Increased Landing Page Conversions by 16% and Subscriptions by 39%
+result: Landing Page Design & Optimization Boosts New Customer Acquisition for Ancestral Supplements
+excerpt: >-
+  Research-led testing on an already strong hero product landing page lifted conversions by 16% and
+  subscription conversions by 39% within the first two months.
+services:
+  - Landing Page Design & Optimization
+metrics:
+  - value: '+16%'
+    label: Increase in landing page conversion rate
+  - value: '+39%'
+    label: Increase in subscription conversion rate from the landing page
+  - value: Velocity
+    label: Faster A/B testing and decision-making
+client: >-
+  Ancestral Supplements is a successful DTC supplement brand with a loyal customer base and a strong
+  position in its category. It invests heavily in Meta and Google ads that send traffic to dedicated landing
+  pages for a hero product.
+challenge: >-
+  To support more aggressive ad spend, the brand needed its hero product landing page to perform at its
+  best. The page, built by a well-known agency, already converted well, so gains had to come from deeper
+  insight rather than surface tweaks.
+approach:
+  - Applied the 3P Methodology instead of jumping straight into button or layout tests.
+  - Studied Shopify Analytics, Google Analytics, heatmaps, scroll maps, customer polls, surveys and competitors to learn what made visitors buy or leave.
+  - 'Found five themes: amplify trust, fix content hierarchy, clarify benefits, spark curiosity, and sharpen differentiation from other supplements and multivitamins.'
+  - Built a roadmap of iterative improvements, larger page changes and subscription offer tests.
+results: >-
+  Within the first two months, landing page conversion rate rose 16% and subscription conversion rate from
+  the page rose 39%, the latter from a single test.
+testimonial:
+  quote: >-
+    This supplement brand came to us with a solid foundation, but there was still room for improvement and
+    they didn't have the bandwidth to do the CRO they needed. We optimized existing landing pages, created new
+    ones, and ran A/B tests across the website to uncover how to convert visitors. We surpassed our goals
+    within the first 3 months.
+  name: Raphael Paulin-Daigle
+  role: Founder & CEO, SplitBase
+hue: 140

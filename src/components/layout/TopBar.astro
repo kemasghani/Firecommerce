@@ -1,0 +1,24 @@
+---
+import Marquee from '@/components/ui/Marquee.astro';
+import { topBarMessage } from '@/data/site';
+---
+
+<div class="topbar">
+  <p class="visually-hidden">{topBarMessage}</p>
+  <Marquee duration={60} gap="4rem" pauseOnHover={false}>
+    {Array.from({ length: 3 }, () => <span class="topbar__msg" aria-hidden="true">{topBarMessage}</span>)}
+  </Marquee>
+</div>
+
+<style>
+  .topbar {
+    background: var(--c-blue);
+    color: #fff;
+    font-size: 0.875rem;
+    line-height: 1;
+    padding-block: 0.6rem;
+  }
+  .topbar__msg {
+    white-space: nowrap;
+  }
+</style>

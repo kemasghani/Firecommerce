@@ -1,0 +1,90 @@
+---
+/** Row of result tiles: brand mark, big number, short label. */
+import Media from '@/components/ui/Media.astro';
+import type { MetricsBlock } from '@/data/services';
+import Section from './Section.astro';
+
+interface Props {
+  block: MetricsBlock;
+}
+const { block: b } = Astro.props;
+---
+
+<Section tone={b.tone} id={b.id} label="Client results" compact>
+  <ul role="list" class="metrics" style={`--n: ${b.items.length}`}>
+    {
+      b.items.map((m) => (
+        <li class="metric">
+          {m.brand && (
+            <div class="metric__brand">
+              <Media variant="logo" alt={`${m.brand} logo`} label={m.brand} ratio="3 / 1" />
+            </div>
+          )}
+          <p class="metric__value">
+            <span class="metric__num">{m.value}</span>
+            {m.unit && <span class="metric__unit">{m.unit}</span>}
+          </p>
+          <p class="metric__label">{m.label}</p>
+        </li>
+      ))
+    }
+  </ul>
+</Section>
+
+<style>
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .metric {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    border-radius: var(--radius);
+    background: linear-gradient(160deg, var(--c-tan-300), var(--c-tan-400));
+    box-shadow: var(--shadow-card);
+  }
+  .metric__brand {
+    width: 100%;
+    max-width: 9rem;
+    filter: grayscale(1);
+  }
+  .metric__value {
+    order: 2;
+    font-size: clamp(1.3rem, 1rem + 1vw, 1.9rem);
+    line-height: 1.15;
+  }
+  .metric__num {
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+    color: var(--c-ink);
+  }
+  .metric__unit {
+    display: inline-block;
+    margin-left: 0.3rem;
+    white-space: nowrap;
+    font-size: 0.9rem;
+    letter-spacing: 0;
+    color: var(--c-muted);
+  }
+  .metric__label {
+    order: 3;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--c-line);
+    font-size: 0.9rem;
+    line-height: 1.35;
+    color: var(--c-body);
+  }
+  @media (max-width: 1100px) {
+    .metrics {
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    }
+  }
+  @media (max-width: 600px) {
+    .metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

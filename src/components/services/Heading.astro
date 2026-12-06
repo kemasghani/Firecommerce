@@ -1,0 +1,56 @@
+---
+/** Section heading for service blocks: optional eyebrow, a title that supports `==highlight==`, optional intro. */
+import { fmt } from './fmt';
+
+interface Props {
+  title: string;
+  id: string;
+  eyebrow?: string;
+  body?: string;
+  align?: 'center' | 'left';
+  as?: 'h1' | 'h2';
+}
+
+const { title, id, eyebrow, body, align = 'center', as: Tag = 'h2' } = Astro.props;
+---
+
+<header class:list={['bh', `bh--${align}`]}>
+  {eyebrow && <p class="bh__eyebrow">{eyebrow}</p>}
+  <Tag id={id} class="h2 bh__title" set:html={fmt(title)} />
+  {body && <p class="lead bh__body" set:html={fmt(body)} />}
+</header>
+
+<style>
+  .bh {
+    display: grid;
+    gap: 1rem;
+    max-width: 50rem;
+    margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  }
+  .bh--center {
+    margin-inline: auto;
+    text-align: center;
+    justify-items: center;
+  }
+  .bh__eyebrow {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c-sienna-text);
+  }
+  .bh__title {
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+    letter-spacing: -0.015em;
+  }
+  .bh__body {
+    max-width: 44rem;
+  }
+  @media (max-width: 767px) {
+    .bh--center {
+      text-align: left;
+      justify-items: start;
+      margin-inline: 0;
+    }
+  }
+</style>

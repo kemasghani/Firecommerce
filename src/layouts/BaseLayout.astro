@@ -1,0 +1,92 @@
+---
+import { jsonLd as serializeJsonLd } from '@/lib/text';
+/**
+ * The single owner of <head>. Pages pass SEO props; everything performance-critical
+ * (font preload, inlined CSS, deferred scripts) is decided here once.
+ */
+import { Font } from 'astro:assets';
+import TopBar from '@/components/layout/TopBar.astro';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+import { site } from '@/data/site';
+import '@/styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Absolute or root-relative OG image. */
+  image?: string;
+  noindex?: boolean;
+  /** Extra JSON-LD objects for this page (Organization is always included). */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** Hide the scrolling top bar (e.g. focused funnels like forms). */
+  hideTopBar?: boolean;
+}
+
+const {
+  title = site.defaultTitle,
+  description = site.defaultDescription,
+  image = '/og.png',
+  noindex = false,
+  jsonLd,
+  hideTopBar = false,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+const ogImage = new URL(image, Astro.site ?? site.url).href;
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.name,
+  url: site.url,
+  foundingDate: String(site.foundingYear),
+  description: site.defaultDescription,
+};
+const structured = [organization, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <Font cssVariable="--font-sans" preload />
+
+    <meta name="theme-color" content="#f1eeea" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script type="application/ld+json" set:html={serializeJsonLd(structured)} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    {!hideTopBar && <TopBar />}
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      import '@/scripts/perf';
+    </script>
+  </body>
+</html>

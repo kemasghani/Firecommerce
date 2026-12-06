@@ -1,0 +1,111 @@
+---
+import { partners } from '@/data/proof';
+interface Props {
+  /** Heading id; override when the section appears twice on one page. */
+  headingId?: string;
+}
+const { headingId = 'partners-title' } = Astro.props;
+---
+
+<section class="section partners" aria-labelledby={headingId}>
+  <div class="container partners__inner">
+    <svg class="partners__lines" viewBox="0 0 1280 300" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="none" stroke="var(--c-line)" stroke-width="1" vector-effect="non-scaling-stroke" opacity="0.7">
+        <path d="M0 40 C 60 80, 80 120, 100 140 L 460 140 C 520 120, 600 70, 700 60 L 1280 60" vector-effect="non-scaling-stroke" />
+        <path d="M460 140 C 520 160, 580 200, 640 215 L 1280 215" vector-effect="non-scaling-stroke" />
+        <path d="M0 70 C 50 100, 70 125, 100 140" vector-effect="non-scaling-stroke" />
+      </g>
+    </svg>
+    <h2 id={headingId} class="partners__title"><span class="partners__dot" aria-hidden="true"></span>Official partners with</h2>
+    <ul role="list" class="partners__list">
+      {
+        partners.map((p, i) => (
+          <li class={`partners__item partners__item--${i}`}>
+            <span class="partners__badge" aria-hidden="true">{p.mark}</span>
+            <span class="partners__name">{p.name}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .partners__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: center;
+    min-height: 19rem;
+  }
+  .partners__lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .partners__title {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+    font-weight: 500;
+    padding-left: 10%;
+  }
+  .partners__dot {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--c-ink);
+  }
+  .partners__list {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: auto auto;
+    row-gap: 2rem;
+  }
+  .partners__item {
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    color: var(--c-muted);
+  }
+  .partners__item--0 { grid-area: 1 / 2 / 2 / 4; }
+  .partners__item--1 { grid-area: 1 / 5 / 2 / 7; }
+  .partners__item--2 { grid-area: 2 / 1 / 3 / 3; }
+  .partners__item--3 { grid-area: 2 / 3 / 3 / 5; }
+  .partners__item--4 { grid-area: 2 / 5 / 3 / 7; }
+  .partners__badge {
+    display: grid;
+    place-items: center;
+    width: 3.75rem;
+    height: 3.75rem;
+    border-radius: 50%;
+    background: var(--c-bg-soft);
+    border: 1px solid var(--c-line);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--c-ink-strong);
+  }
+  @media (max-width: 767px) {
+    .partners__inner {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+    .partners__lines {
+      display: none;
+    }
+    .partners__title {
+      padding-left: 0;
+    }
+    .partners__list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .partners__item {
+      grid-area: auto !important;
+    }
+  }
+</style>

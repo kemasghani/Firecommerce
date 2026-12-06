@@ -1,0 +1,191 @@
+---
+/**
+ * Multi-step proposal request (stands in for the original's Typeform embed).
+ * Without JS: every step shows as one long native form. With JS (stepper.ts): one step at a time,
+ * a progress bar, Back/Next, Enter to advance, and the shared demo-form success state.
+ */
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import FormField from './FormField.astro';
+import FormSuccess from './FormSuccess.astro';
+import type { ProposalStep, FormSuccess as Success } from '@/data/funnels';
+
+interface Props {
+  steps: ProposalStep[];
+  success: Success;
+}
+
+const { steps, success } = Astro.props;
+const id = 'proposal-form';
+---
+
+<form class="pf" id={id} aria-label="Request a proposal" data-proposal>
+  <div class="pf__body" data-form-body>
+    <div class="pf__progress" data-step-nav hidden>
+      <p class="pf__count" aria-live="polite"><span data-pf-count>1</span> of {steps.length}</p>
+      <div class="pf__track" aria-hidden="true"><span class="pf__fill" data-pf-fill></span></div>
+    </div>
+
+    {
+      steps.map((step, i) => (
+        <fieldset class="pf__step" data-step>
+          <legend class="pf__legend">
+            <span class="pf__title" data-step-title tabindex="-1">
+              <span class="pf__num" aria-hidden="true">{i + 1}</span>
+              {step.title}
+            </span>
+          </legend>
+          {step.hint && <p class="pf__hint">{step.hint}</p>}
+          <div class="pf__fields">
+            {step.fields.map((f) => (
+              <FormField field={f} idPrefix={id} hideLegend={f.kind === 'radio' || f.kind === 'checkbox'} />
+            ))}
+          </div>
+        </fieldset>
+      ))
+    }
+
+    <div class="pf__actions">
+      <div data-step-nav hidden>
+        <Button variant="outline" data-step-back aria-label="Previous question">
+          <Icon name="chevron-left" size={18} />
+          Back
+        </Button>
+      </div>
+      <Button type="submit" size="lg" data-step-submit data-next-label="Next" data-done-label="Submit">Submit</Button>
+    </div>
+  </div>
+  <FormSuccess success={success} />
+</form>
+
+<script>
+  import { enhanceDemoForm, validate } from './demo-form';
+  import { createStepper } from './stepper';
+
+  const form = document.querySelector<HTMLFormElement>('form[data-proposal]');
+  if (form) {
+    const count = form.querySelector<HTMLElement>('[data-pf-count]');
+    const fill = form.querySelector<HTMLElement>('[data-pf-fill]');
+    // Stepper first: its capture-phase submit listener must see the event before the demo handler.
+    createStepper(form, {
+      validate, // also enforces "pick at least one" on the services checkboxes
+      onChange(i, total) {
+        if (count) count.textContent = String(i + 1);
+        fill?.style.setProperty('--p', String((i + 1) / total));
+      },
+    });
+    enhanceDemoForm(form);
+  }
+</script>
+
+<style>
+  .pf {
+    max-width: 36rem;
+    margin-inline: auto;
+  }
+  .pf__body {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .pf__body[hidden] {
+    display: none;
+  }
+  .pf[data-stepped] .pf__body {
+    gap: 1.75rem;
+  }
+  .pf__progress {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .pf__progress[hidden],
+  [data-step-nav][hidden] {
+    display: none;
+  }
+  .pf__count {
+    font-size: var(--fs-small);
+    color: var(--c-muted);
+  }
+  .pf__track {
+    height: 0.375rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-tan-400);
+    overflow: hidden;
+  }
+  .pf__fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--c-sienna);
+    transform-origin: left;
+    transform: scaleX(var(--p, 0));
+    transition: transform 0.35s var(--ease-out);
+  }
+  .pf__step {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .pf__step[hidden] {
+    display: none;
+  }
+  .pf__legend {
+    padding: 0;
+    float: left; /* lets the legend sit inside the grid like a normal block */
+    width: 100%;
+  }
+  .pf__title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.65rem);
+    line-height: 1.3;
+    color: var(--c-ink);
+  }
+  .pf__title:focus {
+    outline: none;
+  }
+  .pf__title:focus-visible {
+    outline: 2px solid var(--c-blue);
+  }
+  .pf__num {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    min-width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 0.25rem;
+    background: var(--c-sienna);
+    color: #fff;
+    font-size: 0.8rem;
+    translate: 0 -0.15rem;
+  }
+  .pf__hint {
+    color: var(--c-muted);
+    font-size: 0.95rem;
+  }
+  .pf__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .pf__fields > :global(.ff--wide) {
+    grid-column: 1 / -1;
+  }
+  .pf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .pf[data-stepped] .pf__actions {
+    justify-content: space-between;
+  }
+  @media (max-width: 560px) {
+    .pf__fields {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

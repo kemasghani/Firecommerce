@@ -1,0 +1,182 @@
+---
+/** "Who it's for" / "Redesign or optimize?": optional trigger chips or quote, then a yes and a no column. */
+import Icon from '@/components/ui/Icon.astro';
+import type { FitBlock } from '@/data/services';
+import Section from './Section.astro';
+import Heading from './Heading.astro';
+import AsideLine from './Aside.astro';
+import { fmt } from './fmt';
+
+interface Props {
+  block: FitBlock;
+  uid: string;
+}
+const { block: b, uid } = Astro.props;
+const titleId = `${uid}-title`;
+---
+
+<Section tone={b.tone} id={b.id} labelledby={titleId}>
+  <Heading title={b.title} body={b.body} id={titleId} />
+  {
+    b.quote && (
+      <figure class="fit__quote">
+        <blockquote><p set:html={`“${fmt(b.quote.quote)}”`} /></blockquote>
+        <figcaption>
+          <strong>{b.quote.name}</strong>, {b.quote.role}
+        </figcaption>
+      </figure>
+    )
+  }
+  {
+    b.triggers && (
+      <div class="fit__triggers">
+        {b.triggersTitle && <p class="fit__trig-title">{b.triggersTitle}</p>}
+        <ul role="list">
+          {b.triggers.map((t) => <li>{t}</li>)}
+        </ul>
+      </div>
+    )
+  }
+  <div class="fit__cols">
+    <div class="fit__col fit__col--yes">
+      <h3 class="fit__title">{b.yes.title}</h3>
+      <ul role="list">
+        {
+          b.yes.items.map((x) => (
+            <li>
+              <span class="fit__mark" aria-hidden="true"><Icon name="check" size={12} strokeWidth={3} /></span>
+              <span set:html={fmt(x)} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="fit__col fit__col--no">
+      <h3 class="fit__title">{b.no.title}</h3>
+      <ul role="list">
+        {
+          b.no.items.map((x) => (
+            <li>
+              <span class="fit__mark" aria-hidden="true"><Icon name="close" size={12} strokeWidth={3} /></span>
+              <span set:html={fmt(x)} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+  {b.aside && <AsideLine aside={b.aside} class="fit__aside" />}
+</Section>
+
+<style>
+  .fit__quote {
+    max-width: 48rem;
+    margin: 0 auto 2.5rem;
+    padding-left: 1.25rem;
+    border-left: 2px solid var(--c-sienna);
+  }
+  .fit__quote blockquote {
+    font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+    color: var(--c-ink);
+    line-height: 1.45;
+  }
+  .fit__quote figcaption {
+    margin-top: 0.75rem;
+    color: var(--c-muted);
+    font-size: 0.95rem;
+  }
+  .fit__triggers {
+    max-width: 52rem;
+    margin: -1rem auto 2.5rem;
+    text-align: center;
+  }
+  .fit__trig-title {
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+    color: var(--c-sienna-text);
+  }
+  .fit__triggers ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+  }
+  .fit__triggers li {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-pill);
+    background: var(--c-tan-300);
+    color: var(--c-ink);
+    font-size: 0.925rem;
+  }
+  .fit__cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    max-width: 68rem;
+    margin-inline: auto;
+  }
+  .fit__col {
+    padding: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+    border-radius: var(--radius);
+  }
+  .fit__col--yes {
+    background: var(--c-blue);
+    color: #fff;
+  }
+  .fit__col--no {
+    background: linear-gradient(110deg, var(--c-tan-300), var(--c-tan-400));
+  }
+  .fit__title {
+    margin-bottom: 1.25rem;
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.6rem);
+  }
+  .fit__col--yes .fit__title {
+    color: #fff;
+  }
+  .fit__col ul {
+    display: grid;
+    gap: 0.85rem;
+  }
+  .fit__col li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    line-height: 1.45;
+  }
+  .fit__col--no li {
+    color: var(--c-ink);
+  }
+  .fit__mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.1rem;
+    border-radius: 50%;
+    background: var(--c-success);
+    color: #fff;
+  }
+  .fit__col--no .fit__mark {
+    background: var(--c-subtle);
+  }
+  :global(.fit__aside) {
+    margin-top: 2rem;
+    text-align: center;
+  }
+  @media (max-width: 767px) {
+    .fit__cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .fit__triggers {
+      text-align: left;
+    }
+    .fit__triggers ul {
+      justify-content: flex-start;
+    }
+    :global(.fit__aside) {
+      text-align: left;
+    }
+  }
+</style>

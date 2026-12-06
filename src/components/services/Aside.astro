@@ -1,0 +1,35 @@
+---
+/** "Not ready for a program? Start with a CRO audit →" style line. */
+import type { Aside } from '@/data/services';
+import { fmt } from './fmt';
+
+interface Props {
+  aside: Aside;
+  class?: string;
+}
+const { aside, class: className } = Astro.props;
+---
+
+<p class:list={['aside', className]}>
+  {aside.text && <span set:html={fmt(aside.text)} />}
+  {' '}<a href={aside.link.href}>{aside.link.label}</a>
+</p>
+
+<style>
+  .aside {
+    color: var(--c-muted);
+    font-size: 0.95rem;
+  }
+  .aside a {
+    color: var(--c-blue);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .aside a:hover {
+    text-decoration-thickness: 2px;
+  }
+  :global(.svc--dark) .aside a {
+    color: #fff;
+  }
+</style>

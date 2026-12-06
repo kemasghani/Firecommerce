@@ -1,0 +1,361 @@
+---
+/**
+ * ROI calculator card. Fully rendered at build time with the default numbers (so it's useful and
+ * CLS-free before any JS), then a ~1.5 KB script recomputes on every input via roi.ts.
+ * Simple/Advanced is two native radios + CSS :has(); no JS needed for the toggle.
+ */
+import { ROI_DEFAULTS, MAX_LIFT, computeRoi, formatRoi, formatInput } from './roi';
+import type { RoiField, RoiOutput } from '@/data/funnels';
+
+interface Props {
+  fields: RoiField[];
+  outputs: RoiOutput[];
+  sliderHint: string;
+}
+
+const { fields, outputs, sliderHint } = Astro.props;
+const text = formatRoi(ROI_DEFAULTS, computeRoi(ROI_DEFAULTS));
+const inputIds = fields.map((f) => `roi-${f.key}`);
+const sliders = [
+  { key: 'crLift', label: 'Conversion rate increase', change: 'crChange' },
+  { key: 'aovLift', label: 'Average order value increase', change: 'aovChange' },
+] as const;
+const allIds = [...inputIds, 'roi-crLift', 'roi-aovLift'].join(' ');
+---
+
+<form class="roi" data-roi aria-label="Conversion optimization ROI calculator">
+  <fieldset class="roi__modes">
+    <legend class="visually-hidden">Calculator mode</legend>
+    <label class="roi__mode"><input type="radio" name="mode" value="simple" id="roi-mode-simple" checked />Simple</label>
+    <label class="roi__mode"><input type="radio" name="mode" value="advanced" id="roi-mode-advanced" />Advanced</label>
+  </fieldset>
+
+  <div class="roi__inputs">
+    {
+      fields.map((f) => (
+        <div class="roi__field" data-adv={f.advanced ? '' : undefined}>
+          <label class="roi__label" for={`roi-${f.key}`}>
+            {f.label} <span aria-hidden="true">*</span>
+          </label>
+          <div class="roi__box">
+            {f.prefix && <span class="roi__affix" aria-hidden="true">{f.prefix}</span>}
+            <input
+              class="roi__input"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              id={`roi-${f.key}`}
+              name={f.key}
+              value={formatInput(ROI_DEFAULTS[f.key], f.decimals)}
+              required
+              data-roi-in={f.key}
+              data-decimals={f.decimals}
+              data-percent={f.percent ? '' : undefined}
+            />
+            {f.suffix && <span class="roi__affix" aria-hidden="true">{f.suffix}</span>}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <p class="roi__hint">{sliderHint}</p>
+
+  <div class="roi__sliders">
+    {
+      sliders.map((s) => (
+        <div class="roi__slider">
+          <label class="roi__slabel" for={`roi-${s.key}`}>{s.label}</label>
+          <input
+            class="roi__range"
+            type="range"
+            id={`roi-${s.key}`}
+            name={s.key}
+            min="0"
+            max={MAX_LIFT}
+            step="1"
+            value={ROI_DEFAULTS[s.key]}
+            style={`--p: ${(ROI_DEFAULTS[s.key] / MAX_LIFT) * 100}%`}
+            data-roi-range={s.key}
+          />
+          <div class="roi__ticks" aria-hidden="true">
+            <span>0</span>
+            <output for={`roi-${s.key}`} class="roi__val" data-roi-val>
+              {ROI_DEFAULTS[s.key]}%
+            </output>
+            <span>{MAX_LIFT}%</span>
+          </div>
+          <output class="roi__change" for={allIds} data-roi-out={s.change}>
+            {text[s.change]}
+          </output>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="roi__outs">
+    {
+      outputs.map((o) => (
+        <div class="roi__out" data-adv={o.advanced ? '' : undefined}>
+          <p class="roi__olabel" id={`roi-out-${o.key}-label`}>{o.label}</p>
+          <output
+            class:list={['roi__ovalue', { 'roi__ovalue--pos': o.positive }]}
+            for={allIds}
+            aria-labelledby={`roi-out-${o.key}-label`}
+            data-roi-out={o.key}
+          >
+            {text[o.key]}
+          </output>
+        </div>
+      ))
+    }
+  </div>
+</form>
+
+<script>
+  import { ROI_DEFAULTS, MAX_LIFT, computeRoi, formatRoi, formatInput, parseNumber } from './roi';
+  import type { RoiInputs, RoiOutputKey } from './roi';
+
+  const form = document.querySelector<HTMLFormElement>('form[data-roi]');
+  if (form) {
+    const inputs = [...form.querySelectorAll<HTMLInputElement>('[data-roi-in]')];
+    const ranges = [...form.querySelectorAll<HTMLInputElement>('[data-roi-range]')];
+    const outs = [...form.querySelectorAll<HTMLOutputElement>('[data-roi-out]')];
+    const num = (i: HTMLInputElement) => parseNumber(i.value, i.dataset.percent !== undefined);
+
+    const update = () => {
+      const v: RoiInputs = { ...ROI_DEFAULTS };
+      for (const i of inputs) v[i.dataset.roiIn as keyof RoiInputs] = num(i);
+      for (const r of ranges) {
+        v[r.dataset.roiRange as keyof RoiInputs] = +r.value;
+        r.style.setProperty('--p', `${(+r.value / MAX_LIFT) * 100}%`);
+        const val = r.parentElement?.querySelector<HTMLOutputElement>('[data-roi-val]');
+        if (val) val.value = `${r.value}%`;
+      }
+      const text = formatRoi(v, computeRoi(v));
+      for (const o of outs) o.value = text[o.dataset.roiOut as RoiOutputKey];
+    };
+
+    form.addEventListener('input', update);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    for (const i of inputs) {
+      i.addEventListener('blur', () => {
+        i.value = formatInput(num(i), Number(i.dataset.decimals));
+      });
+    }
+  }
+</script>
+
+<style>
+  .roi {
+    display: grid;
+    gap: 2rem;
+    padding: clamp(1.5rem, 1rem + 2vw, 3.5rem);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(110deg, var(--c-tan-300) 0%, var(--c-tan-400) 100%);
+    border: 1px solid var(--c-line);
+  }
+
+  /* Simple / Advanced segmented control */
+  .roi__modes {
+    justify-self: center;
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.3rem;
+    margin: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--c-bg-soft);
+  }
+  .roi__mode {
+    position: relative;
+    padding: 0.55rem 1.4rem;
+    border-radius: var(--radius-pill);
+    color: var(--c-muted);
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease-out),
+      color 0.2s var(--ease-out);
+  }
+  .roi__mode input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .roi__mode:has(:checked) {
+    background: var(--c-blue);
+    color: #fff;
+  }
+  .roi__mode:has(:focus-visible) {
+    outline: 2px solid var(--c-blue);
+    outline-offset: 3px;
+  }
+  .roi:has(#roi-mode-simple:checked) [data-adv] {
+    display: none;
+  }
+
+  .roi__inputs,
+  .roi__outs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .roi:has(#roi-mode-simple:checked) .roi__outs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .roi__field {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .roi__label {
+    color: var(--c-ink);
+    font-size: 1.0625rem;
+  }
+  .roi__box {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--c-line-soft);
+    border-radius: 0.6rem;
+    background: var(--c-bg-soft);
+    transition: border-color 0.15s var(--ease-out);
+  }
+  .roi__box:focus-within {
+    border-color: var(--c-blue);
+    outline: 2px solid var(--c-blue);
+    outline-offset: 1px;
+  }
+  .roi__input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: none;
+    padding-block: 0.75rem;
+    font-size: 1.0625rem;
+    color: var(--c-ink-strong);
+  }
+  .roi__input:focus-visible {
+    outline: none;
+  }
+  .roi__affix {
+    color: var(--c-muted);
+  }
+
+  .roi__hint {
+    text-align: center;
+    color: var(--c-body);
+  }
+  .roi__sliders {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.5rem, 1rem + 3vw, 3rem);
+  }
+  .roi__slider {
+    display: grid;
+    gap: 0.6rem;
+    text-align: center;
+  }
+  .roi__slabel {
+    color: var(--c-ink);
+    font-size: 1.0625rem;
+  }
+  .roi__range {
+    width: 100%;
+    height: 1.5rem;
+    margin: 0;
+    background: transparent;
+    appearance: none;
+    cursor: pointer;
+  }
+  .roi__range::-webkit-slider-runnable-track {
+    height: 0.4rem;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(to right, var(--c-blue) var(--p), var(--c-bg-soft) var(--p));
+  }
+  .roi__range::-moz-range-track {
+    height: 0.4rem;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(to right, var(--c-blue) var(--p), var(--c-bg-soft) var(--p));
+  }
+  .roi__range::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.4rem;
+    height: 1.4rem;
+    margin-top: -0.5rem;
+    border-radius: 50%;
+    background: var(--c-blue);
+    border: 3px solid var(--c-bg-soft);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  }
+  .roi__range::-moz-range-thumb {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--c-blue);
+    border: 3px solid var(--c-bg-soft);
+  }
+  .roi__range:focus-visible {
+    outline: 2px solid var(--c-blue);
+    outline-offset: 4px;
+  }
+  .roi__ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--c-muted);
+  }
+  .roi__val {
+    font-weight: 600;
+    color: var(--c-ink);
+  }
+  .roi__change {
+    display: block;
+    font-weight: 500;
+    color: var(--c-ink);
+  }
+
+  .roi__out {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem 1.5rem;
+    border-radius: var(--radius);
+    background: var(--c-bg-soft);
+    border: 1px solid var(--c-line);
+  }
+  .roi__olabel {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--c-line-soft);
+    color: var(--c-ink);
+    font-size: 1.0625rem;
+    line-height: 1.35;
+  }
+  .roi__ovalue {
+    font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem);
+    color: var(--c-ink-strong);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .roi__ovalue--pos {
+    color: var(--c-success-text);
+  }
+
+  @media (max-width: 900px) {
+    .roi__inputs,
+    .roi .roi__outs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .roi__inputs,
+    .roi .roi__outs,
+    .roi:has(#roi-mode-simple:checked) .roi__outs,
+    .roi__sliders {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

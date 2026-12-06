@@ -1,0 +1,63 @@
+---
+/**
+ * Every service block renders inside this wrapper. It owns vertical rhythm, the background tone
+ * and the accessible name of the region, so block components only lay out their content.
+ */
+import type { Tone } from '@/data/services';
+
+interface Props {
+  tone?: Tone;
+  id?: string;
+  /** id of the element that names this section. */
+  labelledby?: string;
+  label?: string;
+  class?: string;
+  /** Use a tighter vertical padding (logo rows, metric strips). */
+  compact?: boolean;
+}
+
+const { tone = 'plain', id, labelledby, label, class: className, compact = false } = Astro.props;
+---
+
+<section
+  id={id}
+  class:list={['svc', `svc--${tone}`, { 'svc--compact': compact }, className]}
+  aria-labelledby={labelledby}
+  aria-label={labelledby ? undefined : label}
+>
+  <div class="container">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .svc {
+    position: relative;
+    padding-block: clamp(3.5rem, 2.5rem + 3.5vw, 6rem);
+  }
+  .svc--compact {
+    padding-block: clamp(1.5rem, 1rem + 2vw, 3rem);
+  }
+  .svc--soft {
+    background: var(--c-bg-soft);
+  }
+  .svc--tan {
+    background: linear-gradient(110deg, var(--c-tan-300) 0%, var(--c-tan-400) 100%);
+  }
+  .svc--dark {
+    background: var(--c-blue);
+    color: #fff;
+  }
+  .svc--dark :global(:is(h2, h3, p, li)) {
+    color: #fff;
+  }
+  /* Highlighter marker used in headings (==text== in the data). */
+  .svc :global(mark.hl) {
+    padding: 0 0.2em;
+    border-radius: 0.2em;
+    background: var(--c-tan-500);
+    color: inherit;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+</style>

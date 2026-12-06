@@ -1,0 +1,78 @@
+---
+import { jsonLd as serializeJsonLd } from '@/lib/text';
+/**
+ * FAQ list. Always expanded like the original (better for SEO and scanning), and it emits FAQPage JSON-LD.
+ * Answers may contain trusted inline HTML (links) authored in src/data.
+ */
+import type { Faq as FaqItem } from '@/data/home';
+
+interface Props {
+  /** Heading id; override when the section appears twice on one page. */
+  headingId?: string;
+  title: string;
+  items: FaqItem[];
+  /** Emit FAQPage structured data (disable if the page already has it). */
+  schema?: boolean;
+}
+
+const { title, items, schema = true, headingId = 'faq-title' } = Astro.props;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') },
+  })),
+};
+---
+
+<section class="section faq" aria-labelledby={headingId}>
+  <div class="container container--narrow">
+    <h2 id={headingId} class="faq__title">{title}</h2>
+    <div class="faq__list">
+      {
+        items.map((f) => (
+          <article class="faq__item">
+            <h3 class="faq__q">{f.q}</h3>
+            <p class="faq__a" set:html={f.a} />
+          </article>
+        ))
+      }
+    </div>
+  </div>
+  {schema && <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
+</section>
+
+<style>
+  .faq__title {
+    text-align: center;
+    font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.6rem);
+    letter-spacing: -0.015em;
+    margin-bottom: clamp(2rem, 1.5rem + 2vw, 4rem);
+  }
+  .faq__list {
+    border-top: 1px solid var(--c-line);
+  }
+  .faq__item {
+    padding-block: 2.5rem;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .faq__q {
+    font-size: clamp(1.1875rem, 1.1rem + 0.3vw, 1.375rem);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .faq__a {
+    margin-top: 1rem;
+    color: var(--c-body);
+    line-height: 1.7;
+  }
+  .faq__a :global(a) {
+    color: var(--c-blue);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

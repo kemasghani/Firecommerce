@@ -1,0 +1,178 @@
+---
+import Button from '@/components/ui/Button.astro';
+/**
+ * "Talk to a CRO strategist" booking form. Native validation does the work; a tiny script only
+ * swaps in the success message. There's no backend in this clone (see the comment in the script).
+ */
+import type { FormBlock } from '@/data/services';
+import Section from './Section.astro';
+import Heading from './Heading.astro';
+
+interface Props {
+  block: FormBlock;
+  uid: string;
+}
+const { block: b, uid } = Astro.props;
+const titleId = `${uid}-title`;
+const f = (name: string) => `${uid}-${name}`;
+---
+
+<Section tone={b.tone} id={b.id} labelledby={titleId}>
+  <Heading title={b.title} body={b.body} id={titleId} />
+  <div class="df">
+    <div class="df__aside">
+      <h3 class="h2 df__aside-title">{b.asideTitle}</h3>
+      <p class="df__aside-body">{b.asideBody}</p>
+      <svg class="df__arrow" viewBox="0 0 200 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M2 4c40 50 120 60 190 40" />
+        <path d="m180 36 12 8-12 8" />
+      </svg>
+    </div>
+    <div class="df__card">
+      <form class="df__form" data-booking-form aria-describedby={f('hint')}>
+        <p id={f('hint')} class="df__hint">All fields marked * are required.</p>
+        <div class="df__row">
+          <div class="df__field">
+            <label for={f('name')}>Full name *</label>
+            <input id={f('name')} name="name" type="text" autocomplete="name" required />
+          </div>
+          <div class="df__field">
+            <label for={f('email')}>Work email *</label>
+            <input id={f('email')} name="email" type="email" autocomplete="email" required />
+          </div>
+        </div>
+        <div class="df__row">
+          <div class="df__field">
+            <label for={f('site')}>Store URL *</label>
+            <input id={f('site')} name="website" type="url" inputmode="url" placeholder="https://" autocomplete="url" required />
+          </div>
+          <div class="df__field">
+            <label for={f('revenue')}>Annual online revenue *</label>
+            <select id={f('revenue')} name="revenue" required>
+              <option value="">Select a range</option>
+              <option>Under $5M</option>
+              <option>$5M–$10M</option>
+              <option>$10M–$50M</option>
+              <option>$50M–$100M</option>
+              <option>$100M+</option>
+            </select>
+          </div>
+        </div>
+        <div class="df__field">
+          <label for={f('goals')}>What would you like to improve?</label>
+          <textarea id={f('goals')} name="goals" rows="4" maxlength="1500"></textarea>
+        </div>
+        <Button type="submit" size="lg" class="df__submit">{b.submitLabel}</Button>
+      </form>
+      <p class="df__status" role="status" aria-live="polite" hidden>
+        <strong>Thanks!</strong> This is a demo clone, so your details weren’t sent anywhere.
+      </p>
+    </div>
+  </div>
+</Section>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-booking-form]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      // No backend in this clone. A real endpoint (CRM / booking API) would receive
+      // `new FormData(form)` here via fetch() before showing the success state.
+      const status = form.parentElement?.querySelector<HTMLElement>('[role="status"]');
+      form.hidden = true;
+      if (status) {
+        status.hidden = false;
+        status.tabIndex = -1;
+        status.focus();
+      }
+    });
+  });
+</script>
+
+<style>
+  .df {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: center;
+  }
+  .df__aside {
+    display: grid;
+    gap: 1.25rem;
+    color: var(--c-body);
+  }
+  .df__aside-title {
+    font-size: clamp(1.6rem, 1.25rem + 1.3vw, 2.25rem);
+  }
+  .df__arrow {
+    width: 10rem;
+    margin-left: 6rem;
+    color: var(--c-subtle);
+  }
+  .df__card {
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2.25rem);
+    border-radius: var(--radius);
+    background: var(--c-bg-soft);
+    box-shadow: var(--shadow-soft);
+  }
+  .df__form {
+    display: grid;
+    gap: 1rem;
+  }
+  .df__hint {
+    font-size: 0.85rem;
+    color: var(--c-muted);
+  }
+  .df__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .df__field {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .df__field label {
+    font-size: 0.9rem;
+    color: var(--c-ink);
+  }
+  .df__field :is(input, select, textarea) {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--c-ink-strong);
+  }
+  .df__field textarea {
+    resize: vertical;
+  }
+  .df__field :is(input, select, textarea):focus-visible {
+    outline: 2px solid var(--c-blue);
+    outline-offset: 1px;
+  }
+  .df__field :is(input, select):user-invalid {
+    border-color: var(--c-error);
+  }
+  .df__status {
+    padding: 1.25rem;
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--c-ink);
+    line-height: 1.5;
+  }
+  @media (max-width: 900px) {
+    .df {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .df__arrow {
+      display: none;
+    }
+  }
+  @media (max-width: 600px) {
+    .df__row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

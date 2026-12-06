@@ -1,0 +1,297 @@
+---
+/**
+ * CAC / revenue lift calculator. The defaults are rendered server-side (so it reads correctly
+ * without JS); a ~1 KB script recalculates on input. Results sit in an aria-live region.
+ */
+import Button from '@/components/ui/Button.astro';
+import type { RoiBlock } from '@/data/services';
+import Section from './Section.astro';
+import Heading from './Heading.astro';
+
+interface Props {
+  block: RoiBlock;
+  uid: string;
+}
+const { block: b, uid } = Astro.props;
+const titleId = `${uid}-title`;
+const id = (n: string) => `${uid}-${n}`;
+
+// Defaults, mirrored by the script. Computed here too so the no-JS render is correct.
+const d = { sessions: 200000, cr: 1.3, aov: 150, spend: 250000, crLift: 10, aovLift: 10 };
+const orders = d.sessions * (d.cr / 100);
+const revenue = orders * d.aov;
+const newRevenue = orders * (1 + d.crLift / 100) * d.aov * (1 + d.aovLift / 100);
+const lift = newRevenue - revenue;
+const usd = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
+const initial = {
+  monthly: '+ ' + usd(lift),
+  yearly: '+ ' + usd(lift * 12),
+  cac: `${usd(d.spend / orders)} → ${usd(d.spend / (orders * (1 + d.crLift / 100)))}`,
+  spend: '+ ' + usd(lift / (revenue / d.spend)),
+};
+---
+
+<Section tone={b.tone} id={b.id} labelledby={titleId}>
+  <Heading title={b.title} body={b.body} id={titleId} />
+  <form class="roi" data-service-roi aria-labelledby={titleId}>
+    <div class="roi__inputs">
+      <div class="roi__field">
+        <label for={id('sessions')}>Monthly sessions *</label>
+        <input id={id('sessions')} name="sessions" type="number" min="0" step="1000" value={d.sessions} required inputmode="numeric" />
+      </div>
+      <div class="roi__field">
+        <label for={id('cr')}>Conversion rate *</label>
+        <span class="roi__affix roi__affix--suffix">
+          <input id={id('cr')} name="cr" type="number" min="0" max="100" step="0.1" value={d.cr} required inputmode="decimal" />
+          <span aria-hidden="true">%</span>
+        </span>
+      </div>
+      <div class="roi__field">
+        <label for={id('aov')}>Average order value *</label>
+        <span class="roi__affix">
+          <span aria-hidden="true">$</span>
+          <input id={id('aov')} name="aov" type="number" min="0" step="1" value={d.aov} required inputmode="decimal" />
+        </span>
+      </div>
+      <div class="roi__field">
+        <label for={id('spend')}>Monthly ad spend *</label>
+        <span class="roi__affix">
+          <span aria-hidden="true">$</span>
+          <input id={id('spend')} name="spend" type="number" min="0" step="1000" value={d.spend} required inputmode="numeric" />
+        </span>
+      </div>
+    </div>
+
+    <p class="roi__hint">Slide to set your lift in conversion rate and order value. On average, 15% is realistic.</p>
+
+    <div class="roi__sliders">
+      <div class="roi__slider">
+        <label for={id('crLift')}>Conversion rate increase</label>
+        <input id={id('crLift')} name="crLift" type="range" min="0" max="50" step="1" value={d.crLift} aria-describedby={id('crOut')} />
+        <p id={id('crOut')} class="roi__delta" data-out="crDelta">Conversion rate 1.3% → <span>1.43%</span></p>
+      </div>
+      <div class="roi__slider">
+        <label for={id('aovLift')}>Average order value increase</label>
+        <input id={id('aovLift')} name="aovLift" type="range" min="0" max="50" step="1" value={d.aovLift} aria-describedby={id('aovOut')} />
+        <p id={id('aovOut')} class="roi__delta" data-out="aovDelta">Order value $150 → <span>$165</span></p>
+      </div>
+    </div>
+
+    <dl class="roi__results" aria-live="polite">
+      <div class="roi__card">
+        <dt>Monthly revenue increase</dt>
+        <dd data-out="monthly">{initial.monthly}</dd>
+      </div>
+      <div class="roi__card">
+        <dt>Revenue increase over 12 months</dt>
+        <dd data-out="yearly" class="is-up">{initial.yearly}</dd>
+      </div>
+      <div class="roi__card">
+        <dt>Blended CAC (ad spend ÷ orders)</dt>
+        <dd data-out="cac">{initial.cac}</dd>
+      </div>
+      <div class="roi__card">
+        <dt>Extra monthly ad spend at today’s MER</dt>
+        <dd data-out="spend" class="is-up">{initial.spend}</dd>
+      </div>
+    </dl>
+  </form>
+  <div class="roi__next">
+    <p>Want to make these numbers a reality?</p>
+    <Button href={b.cta.href} variant="outline">{b.cta.label}</Button>
+    <a class="roi__link" href={b.secondary.href}>{b.secondary.label}</a>
+  </div>
+</Section>
+
+<script>
+  const usd = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
+  const pct = (n: number) => `${Math.round(n * 100) / 100}%`;
+
+  document.querySelectorAll<HTMLFormElement>('form[data-service-roi]').forEach((form) => {
+    const out = (key: string) => form.querySelector<HTMLElement>(`[data-out="${key}"]`)!;
+    const num = (name: string) => {
+      const v = parseFloat((form.elements.namedItem(name) as HTMLInputElement).value);
+      return Number.isFinite(v) && v >= 0 ? v : 0;
+    };
+    const render = () => {
+      const sessions = num('sessions');
+      const cr = num('cr');
+      const aov = num('aov');
+      const spend = num('spend');
+      const crLift = num('crLift') / 100;
+      const aovLift = num('aovLift') / 100;
+
+      const orders = sessions * (cr / 100);
+      const revenue = orders * aov;
+      const newOrders = orders * (1 + crLift);
+      const lift = newOrders * aov * (1 + aovLift) - revenue;
+      const mer = spend > 0 ? revenue / spend : 0;
+
+      out('crDelta').innerHTML = `Conversion rate ${pct(cr)} → <span>${pct(cr * (1 + crLift))}</span>`;
+      out('aovDelta').innerHTML = `Order value ${usd(aov)} → <span>${usd(aov * (1 + aovLift))}</span>`;
+      out('monthly').textContent = '+ ' + usd(lift);
+      out('yearly').textContent = '+ ' + usd(lift * 12);
+      out('cac').textContent = orders > 0 ? `${usd(spend / orders)} → ${usd(spend / newOrders)}` : '—';
+      out('spend').textContent = mer > 0 ? '+ ' + usd(lift / mer) : '—';
+    };
+    form.addEventListener('input', render);
+    form.addEventListener('submit', (e) => e.preventDefault());
+  });
+</script>
+
+<style>
+  .roi {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 68rem;
+    margin-inline: auto;
+    padding: clamp(1.25rem, 1rem + 2vw, 3rem);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(110deg, var(--c-tan-300), var(--c-tan-400));
+  }
+  .roi__inputs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .roi__field {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .roi label {
+    font-size: 0.925rem;
+    color: var(--c-ink);
+  }
+  .roi__affix {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-inline: 0.85rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: var(--c-bg-soft);
+    color: var(--c-muted);
+  }
+  .roi__affix:focus-within {
+    outline: 2px solid var(--c-blue);
+    outline-offset: 1px;
+  }
+  .roi__affix input {
+    border: 0;
+    padding-inline: 0;
+    outline: none;
+  }
+  .roi__affix--suffix input {
+    order: -1;
+  }
+  .roi input[type='number'] {
+    width: 100%;
+    min-height: 2.9rem;
+    padding: 0.6rem 0.85rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--c-bg-soft);
+    color: var(--c-ink-strong);
+  }
+  .roi__affix input[type='number'] {
+    padding-inline: 0;
+    background: transparent;
+  }
+  .roi__hint {
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--c-muted);
+  }
+  .roi__sliders {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem 3rem;
+  }
+  .roi__slider {
+    display: grid;
+    gap: 0.75rem;
+    text-align: center;
+  }
+  .roi__slider input[type='range'] {
+    width: 100%;
+    accent-color: var(--c-blue);
+  }
+  .roi__delta {
+    font-size: 0.9rem;
+    color: var(--c-ink);
+  }
+  .roi__delta :global(span) {
+    color: var(--c-success-text);
+  }
+  .roi__results {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .roi__card {
+    display: grid;
+    align-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    background: var(--c-bg-soft);
+  }
+  .roi__card dt {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--c-line-soft);
+    font-size: 0.925rem;
+    color: var(--c-ink);
+  }
+  .roi__card dd {
+    font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem);
+    color: var(--c-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .roi__card dd.is-up {
+    color: var(--c-success-text);
+  }
+  .roi__next {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    width: fit-content;
+    max-width: 100%;
+    margin: 2rem auto 0;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-tan-300);
+    font-size: 0.95rem;
+    color: var(--c-muted);
+  }
+  .roi__link {
+    color: var(--c-blue);
+    font-weight: 500;
+  }
+  @media (max-width: 991px) {
+    .roi__inputs,
+    .roi__results {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 600px) {
+    .roi__sliders,
+    .roi__results {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .roi__card {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+    .roi__card dt {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+    .roi__next {
+      border-radius: var(--radius);
+    }
+  }
+</style>

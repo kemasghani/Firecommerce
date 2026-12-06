@@ -1,0 +1,127 @@
+---
+/**
+ * Name + email newsletter signup (blog hero, swipe-file banners). Demo only: there is no backend.
+ * Native validation runs first; on a valid submit the fields are swapped for an inline success message.
+ */
+import { slug } from './utils';
+
+interface Props {
+  /** Unique per page; used for input ids. */
+  id: string;
+  success: string;
+  submitLabel?: string;
+  /** `light` sits on the page background, `dark` on a dark panel. */
+  tone?: 'light' | 'dark';
+}
+
+const { id, success, submitLabel = 'Subscribe', tone = 'light' } = Astro.props;
+const uid = slug(id);
+---
+
+<form class:list={['nl', `nl--${tone}`]} data-newsletter-form novalidate>
+  <div class="nl__fields" data-fields>
+    <label class="nl__field">
+      <span class="visually-hidden">First name</span>
+      <input id={`${uid}-name`} name="name" type="text" autocomplete="given-name" placeholder="First name" required />
+    </label>
+    <label class="nl__field">
+      <span class="visually-hidden">Email address</span>
+      <input id={`${uid}-email`} name="email" type="email" autocomplete="email" placeholder="Email address" required />
+    </label>
+    <button type="submit" class="nl__submit">{submitLabel}</button>
+  </div>
+  <p class="nl__error" data-error hidden>Please enter your first name and a valid email address.</p>
+  <p class="nl__success" role="status" data-success hidden>{success}</p>
+</form>
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-newsletter-form]')) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const error = form.querySelector<HTMLElement>('[data-error]')!;
+      if (!form.checkValidity()) {
+        error.hidden = false;
+        form.querySelector<HTMLInputElement>(':invalid')?.focus();
+        return;
+      }
+      // A real implementation would POST new FormData(form) to the newsletter provider's endpoint here.
+      error.hidden = true;
+      form.querySelector<HTMLElement>('[data-fields]')!.hidden = true;
+      form.querySelector<HTMLElement>('[data-success]')!.hidden = false;
+    });
+  }
+</script>
+
+<style>
+  .nl {
+    width: 100%;
+    max-width: 40rem;
+  }
+  .nl__fields {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr auto;
+    gap: 0.5rem;
+  }
+  .nl__fields[hidden] {
+    display: none;
+  }
+  .nl__field input {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 1.1rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--c-line);
+    background: #fff;
+    color: var(--c-ink-strong);
+  }
+  .nl__field input::placeholder {
+    color: var(--c-subtle);
+  }
+  .nl__field input:focus-visible {
+    outline: 2px solid var(--c-blue);
+    outline-offset: 2px;
+  }
+  .nl__field input:user-invalid {
+    border-color: var(--c-error);
+  }
+  .nl__submit {
+    min-height: 3rem;
+    padding: 0.75rem 1.4rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-blue);
+    color: #fff;
+    font-weight: 500;
+    transition: background-color 0.2s var(--ease-out);
+  }
+  .nl__submit:hover {
+    background: var(--c-blue-hover);
+  }
+  .nl--dark .nl__submit {
+    background: #fff;
+    color: var(--c-blue);
+  }
+  .nl__error {
+    margin-top: 0.6rem;
+    font-size: var(--fs-small);
+    color: var(--c-error);
+  }
+  .nl--dark .nl__error {
+    color: #ffd2c8;
+  }
+  .nl__success {
+    padding: 0.9rem 1.2rem;
+    border-radius: var(--radius-sm);
+    background: var(--c-bg-soft);
+    border: 1px solid var(--c-line-soft);
+    color: var(--c-ink);
+  }
+  .nl__error[hidden],
+  .nl__success[hidden] {
+    display: none;
+  }
+  @media (max-width: 640px) {
+    .nl__fields {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

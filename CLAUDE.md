@@ -1,0 +1,54 @@
+# FireCommerce: SplitBase clone (Astro)
+
+A static, performance-first clone of splitbase.com built with Astro 7.
+For local and learning use only: it copies a real company's brand and copy, so don't deploy it publicly under that brand.
+
+## Rules for every coding task in this repo (required)
+
+1. **Astro docs MCP first.** Before you write or change Astro code, look up the current API with
+   `mcp__astro-docs__search_astro_docs` (the Astro Docs MCP server, `https://mcp.docs.astro.build/mcp`).
+   Never guess config keys, component props, or the content-collection API from memory.
+2. **mattpocock skills** (`mattpocock-skills:*`):
+   - Use `codebase-design` when you design or restructure modules. Aim for deep modules with small interfaces and clean seams.
+   - Use `code-review` on finished changes, and `diagnosing-bugs` / `tdd` where they apply.
+3. **Web performance skill** (secondsky `web-performance-optimization`): every change has to keep the
+   Core Web Vitals budget below and follow its checklist (lazy-load below the fold, optimized images,
+   no render-blocking resources, caching headers, vitals monitoring).
+4. **Images:** while real assets are missing, use the `<Media>` placeholder (`src/components/ui/Media.astro`).
+   To swap in a real asset, put the file in `src/assets/` and pass it as `src`. Don't call the components that render it differently.
+
+## Performance budget
+
+| Metric | Target |
+| --- | --- |
+| LCP | < 2.5 s (aim for < 1.2 s on a static host) |
+| INP | < 200 ms |
+| CLS | < 0.1 (aim for 0) |
+| JS per page | < 15 KB gzip; no UI framework runtime |
+| Lighthouse Performance | ≥ 95 on mobile |
+
+## Architecture
+
+- `src/data/*.ts`: typed site content (nav, testimonials, logos, page copy). Edit content here, not in markup.
+- `src/content/` + `src/content.config.ts`: content collections (case studies, blog, podcast).
+- `src/components/ui/`: primitives (`Button`, `Media`, `Icon`, `Marquee`, `SectionHeading`).
+- `src/components/layout/`: `Header`, `Footer`, `TopBar`.
+- `src/components/sections/`: page sections that take data as props and can be reused across pages.
+- Route-group folders, each with its own data module:
+  - `src/components/services/` + `src/data/services*.ts`: the 6 service pages. Each one is a typed object rendered by `ServicePage.astro`.
+  - `src/components/content/` + `src/content/`: case studies, blog, podcast and swipe files. `queries.ts` is the only place that sorts or relates entries.
+  - `src/components/funnels/` + `src/data/funnels*.ts`: contact, proposal, diagnostic, assessment quiz and ROI calculator. Pure logic lives in `*.ts` next to the components.
+  - `src/components/company/` + `src/data/company*.ts`: about, careers, privacy, AI info, FAQ directory and 404.
+- Forms are demos: there's no backend, and success messages say so. Each form script owns a unique `data-*` hook, so never reuse another form's hook.
+- Structured data goes through `jsonLd()` from `src/lib/text.ts`, never a raw `JSON.stringify` inside `set:html`.
+- `src/layouts/BaseLayout.astro`: the only place that owns `<head>`: SEO, fonts, vitals, service worker.
+- `src/styles/global.css`: design tokens and base styles. Use the tokens and don't hard-code colors.
+
+Client JS ships only as small vanilla `<script>` modules (bundled by Astro). Use `popover`, `<details>`
+and CSS (`:has()`, scroll-driven animations) before you reach for JS.
+
+## Commands
+
+- `npm run dev`: dev server
+- `npm run build`: `astro check` followed by the static build into `dist/`
+- `npm run preview`: serve `dist/`

@@ -1,0 +1,125 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Media from '@/components/ui/Media.astro';
+import ProposalForm from '@/components/funnels/ProposalForm.astro';
+import { proposalPage as page } from '@/data/funnels';
+import { testimonials } from '@/data/proof';
+import { initials } from '@/lib/text';
+
+const quotes = page.testimonials
+  .map((name) => testimonials.find((t) => t.name === name))
+  .filter((t): t is NonNullable<typeof t> => Boolean(t));
+---
+
+<BaseLayout title={page.title} description={page.description}>
+  <section class="prop" aria-labelledby="prop-title">
+    <div class="container">
+      <header class="prop__head">
+        <h1 id="prop-title" class="h1">{page.heading}</h1>
+        <p class="lead">{page.body}</p>
+      </header>
+      <ProposalForm steps={page.steps} success={page.success} />
+    </div>
+  </section>
+
+  <section class="section section--flush-top" aria-label="What clients say">
+    <div class="container">
+      <ul role="list" class="prop__quotes">
+        {
+          quotes.map((t) => (
+            <li class="prop__quote card">
+              <blockquote>
+                <p class="prop__text">{t.quote}</p>
+                {t.result && <p class="prop__result">{t.result}</p>}
+              </blockquote>
+              <div class="prop__who">
+                <Media variant="avatar" alt="" label={initials(t.name)} ratio="1" class="prop__avatar" />
+                <p>
+                  <span class="prop__name">{t.name}</span>
+                  <span class="prop__role">{t.role}</span>
+                </p>
+                <Media variant="logo" alt={`${t.brand} logo`} label={t.brand} ratio="3 / 1" class="prop__logo" />
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .prop {
+    padding-block: clamp(2.5rem, 1.5rem + 4vw, 4.5rem) clamp(3.5rem, 2rem + 5vw, 6rem);
+  }
+  .prop__head {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 46rem;
+    margin: 0 auto clamp(2.5rem, 2rem + 2vw, 4rem);
+    text-align: center;
+  }
+  .prop__quotes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+  }
+  .prop__quote {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 1.75rem;
+  }
+  .prop__text {
+    font-size: 1.15rem;
+    line-height: 1.5;
+    color: var(--c-ink-strong);
+  }
+  .prop__result {
+    margin-top: 1.5rem;
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--c-ink);
+  }
+  .prop__who {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--c-line-soft);
+  }
+  .prop__who :global(.prop__avatar) {
+    width: 3rem;
+    flex: none;
+  }
+  .prop__name,
+  .prop__role {
+    display: block;
+  }
+  .prop__name {
+    font-weight: 500;
+    color: var(--c-ink);
+  }
+  .prop__role {
+    font-size: 0.95rem;
+    color: var(--c-muted);
+  }
+  .prop__who :global(.prop__logo) {
+    width: 8rem;
+    margin-left: auto;
+  }
+  @media (max-width: 800px) {
+    .prop__quotes {
+      grid-template-columns: 1fr;
+    }
+    .prop__who {
+      flex-wrap: wrap;
+    }
+    .prop__who :global(.prop__logo) {
+      width: 100%;
+      max-width: 8rem;
+      margin-left: 0;
+    }
+  }
+</style>

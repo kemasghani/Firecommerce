@@ -1,0 +1,74 @@
+---
+/**
+ * Team grid: avatar placeholder + name + role per member. Avatars render through <Media variant="avatar">
+ * with a fixed 1:1 box, so swapping in real photos later can't shift layout.
+ */
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Media from '@/components/ui/Media.astro';
+import { initials } from '@/lib/text';
+import type { TeamMember } from '@/data/company';
+
+interface Props {
+  title: string;
+  body?: string;
+  members: TeamMember[];
+}
+
+const { title, body, members } = Astro.props;
+---
+
+<section class="section team-grid" aria-labelledby="team-grid-title">
+  <div class="container">
+    <SectionHeading title={title} body={body} id="team-grid-title" />
+    <ul role="list" class="team-grid__list">
+      {
+        members.map((m, i) => (
+          <li class="team-grid__item reveal">
+            <Media
+              alt={i === 0 ? `Portrait of ${m.name}` : ''}
+              label={initials(m.name)}
+              variant="avatar"
+              ratio="1"
+              class="team-grid__avatar"
+            />
+            <p class="team-grid__name">{m.name}</p>
+            <p class="team-grid__role">{m.role}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .team-grid__list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2.5rem 1.5rem;
+  }
+  .team-grid__item {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 0.25rem;
+  }
+  .team-grid__item :global(.team-grid__avatar) {
+    width: min(9rem, 70%);
+    margin-bottom: 0.75rem;
+    box-shadow: var(--shadow-soft);
+  }
+  .team-grid__name {
+    font-weight: 600;
+    color: var(--c-ink);
+    font-size: 1.0625rem;
+  }
+  .team-grid__role {
+    color: var(--c-subtle);
+    font-size: var(--fs-small);
+  }
+  @media (max-width: 767px) {
+    .team-grid__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

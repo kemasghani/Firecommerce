@@ -1,0 +1,164 @@
+---
+/**
+ * Renders structured copy (`ContentBlock[]`) as semantic HTML: paragraphs, sub-headings, lists,
+ * description lists and tables. Every text field goes through `rich()`, so data stays markup-free.
+ *
+ * `level` sets the heading level used for `h` blocks so callers keep a logical outline.
+ */
+import type { ContentBlock } from '@/data/companyBlocks';
+import { rich } from './rich';
+
+interface Props {
+  blocks: ContentBlock[];
+  /** Heading level for `h` blocks (default 3). */
+  level?: 3 | 4 | 5;
+  class?: string;
+}
+
+const { blocks, level = 3, class: className } = Astro.props;
+const H = `h${level}` as 'h3' | 'h4' | 'h5';
+---
+
+<div class:list={['blocks', className]}>
+  {
+    blocks.map((b) => {
+      switch (b.type) {
+        case 'p':
+          return <p set:html={rich(b.text)} />;
+        case 'h':
+          return <H class="blocks__h" set:html={rich(b.text)} />;
+        case 'list':
+          return (
+            <ul class="blocks__list">
+              {b.items.map((i) => (
+                <li set:html={rich(i)} />
+              ))}
+            </ul>
+          );
+        case 'facts':
+          return (
+            <dl class="blocks__facts">
+              {b.items.map((f) => (
+                <div>
+                  <dt set:html={rich(f.label)} />
+                  <dd set:html={rich(f.value)} />
+                </div>
+              ))}
+            </dl>
+          );
+        case 'table':
+          return (
+            <div class="blocks__table" role="region" aria-label="Comparison table" tabindex="0">
+              <table>
+                <thead>
+                  <tr>
+                    {b.head.map((h) => (
+                      <th scope="col">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {b.rows.map((r) => (
+                    <tr>
+                      {r.map((c, i) =>
+                        i === 0 ? <th scope="row" set:html={rich(c)} /> : <td set:html={rich(c)} />,
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+      }
+    })
+  }
+</div>
+
+<style>
+  .blocks {
+    color: var(--c-body);
+    line-height: 1.7;
+  }
+  .blocks > * + * {
+    margin-top: 0.9em;
+  }
+  .blocks :global(a) {
+    color: var(--c-blue);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .blocks :global(strong) {
+    color: var(--c-ink);
+    font-weight: 600;
+  }
+  .blocks__h {
+    margin-top: 1.4em;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--c-ink-strong);
+  }
+  .blocks__list {
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+  .blocks__list li::marker {
+    color: var(--c-sienna-text);
+  }
+  .blocks__list li + li {
+    margin-top: 0.4em;
+  }
+  .blocks__facts {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--c-line-soft);
+  }
+  .blocks__facts > div {
+    display: grid;
+    grid-template-columns: minmax(9rem, 14rem) 1fr;
+    gap: 0.25rem 1.5rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--c-line-soft);
+  }
+  .blocks__facts dt {
+    font-weight: 600;
+    color: var(--c-ink);
+  }
+  @media (max-width: 560px) {
+    .blocks__facts > div {
+      grid-template-columns: 1fr;
+    }
+  }
+  .blocks__table {
+    overflow-x: auto;
+    border: 1px solid var(--c-line-soft);
+    border-radius: var(--radius-sm);
+    background: var(--c-bg-soft);
+  }
+  .blocks__table table {
+    width: 100%;
+    min-width: 46rem;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .blocks__table th,
+  .blocks__table td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--c-line-soft);
+  }
+  .blocks__table thead th {
+    background: var(--c-tan-300);
+    color: var(--c-ink-strong);
+    font-weight: 600;
+  }
+  .blocks__table tbody th {
+    color: var(--c-ink);
+    font-weight: 600;
+  }
+  .blocks__table tr:last-child > * {
+    border-bottom: 0;
+  }
+</style>

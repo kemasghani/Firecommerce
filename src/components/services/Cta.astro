@@ -1,0 +1,70 @@
+---
+/** Centered call to action with an optional secondary text link. */
+import Button from '@/components/ui/Button.astro';
+import type { CtaBlock } from '@/data/services';
+import Section from './Section.astro';
+import { fmt } from './fmt';
+
+interface Props {
+  block: CtaBlock;
+  uid: string;
+}
+const { block: b, uid } = Astro.props;
+const titleId = `${uid}-title`;
+---
+
+<Section tone={b.tone} id={b.id} labelledby={titleId}>
+  <div class="cta">
+    <h2 id={titleId} class="h2 cta__title" set:html={fmt(b.title)} />
+    {b.body && <p class="lead cta__body" set:html={fmt(b.body)} />}
+    <div class="cta__actions">
+      <Button href={b.cta.href} size="lg" variant={b.tone === 'dark' ? 'light' : 'primary'}>{b.cta.label}</Button>
+      {b.secondary && <a class="cta__link" href={b.secondary.href}>{b.secondary.label}</a>}
+    </div>
+  </div>
+</Section>
+
+<style>
+  .cta {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    max-width: 46rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .cta__title {
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  }
+  .cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem 1.75rem;
+    margin-top: 0.75rem;
+  }
+  .cta__link {
+    font-weight: 500;
+    color: var(--c-blue);
+  }
+  :global(.svc--dark) .cta__link {
+    color: #fff;
+  }
+  :global(.svc--dark) .cta__body {
+    color: rgb(255 255 255 / 0.85);
+  }
+  .cta__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  @media (max-width: 767px) {
+    .cta {
+      justify-items: start;
+      text-align: left;
+    }
+    .cta__actions {
+      justify-content: flex-start;
+    }
+  }
+</style>

@@ -1,0 +1,99 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { notFound } from '@/data/company';
+---
+
+<BaseLayout title={notFound.seo.title} description={notFound.seo.description} noindex>
+  <section class="nf" aria-labelledby="page-title">
+    <div class="container nf__inner">
+      <p class="nf__code" aria-hidden="true">{notFound.code}</p>
+      <h1 id="page-title" class="h1">{notFound.title}</h1>
+      <p class="lead nf__body">{notFound.body}</p>
+      <ul role="list" class="nf__links">
+        {
+          notFound.links.map((l) => (
+            <li>
+              <a href={l.href} class="card nf__link">
+                <span class="nf__label">
+                  {l.label}
+                  <Icon name="arrow-right" size={18} />
+                </span>
+                <span class="nf__note">{l.note}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    padding-block: clamp(3rem, 2rem + 5vw, 7rem);
+  }
+  .nf__inner {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 1.25rem;
+    max-width: 60rem;
+  }
+  .nf__code {
+    font-size: clamp(5rem, 3rem + 10vw, 10rem);
+    line-height: 1;
+    font-weight: 450;
+    letter-spacing: -0.04em;
+    color: var(--c-tan-500);
+  }
+  .nf__body {
+    max-width: 40rem;
+  }
+  .nf__links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    width: 100%;
+    margin-top: 1.5rem;
+  }
+  .nf__link {
+    display: grid;
+    gap: 0.35rem;
+    height: 100%;
+    padding: 1.5rem;
+    text-align: left;
+    transition:
+      border-color 0.2s var(--ease-out),
+      translate 0.2s var(--ease-out);
+  }
+  .nf__link:hover {
+    border-color: var(--c-line);
+    translate: 0 -2px;
+  }
+  .nf__label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-weight: 500;
+    color: var(--c-ink-strong);
+  }
+  .nf__note {
+    font-size: var(--fs-small);
+    color: var(--c-subtle);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nf__link {
+      transition: none;
+    }
+    .nf__link:hover {
+      translate: none;
+    }
+  }
+  @media (max-width: 767px) {
+    .nf__links {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

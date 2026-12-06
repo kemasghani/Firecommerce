@@ -1,0 +1,207 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import JobCard from '@/components/company/JobCard.astro';
+import { careers } from '@/data/company';
+
+const { openings, general, apply } = careers;
+---
+
+<BaseLayout title={careers.seo.title} description={careers.seo.description}>
+  <section class="careers" aria-labelledby="page-title">
+    <div class="container careers__grid">
+      <div class="careers__intro">
+        <p class="eyebrow">{careers.eyebrow}</p>
+        <h1 id="page-title" class="h1 careers__title">{careers.title}</h1>
+        <p class="lead">{careers.intro}</p>
+
+        <h2 class="careers__h">{careers.valuesTitle}</h2>
+        <ul role="list" class="careers__chips">
+          {careers.values.map((v) => <li>{v}</li>)}
+        </ul>
+
+        <h2 class="careers__h">{careers.perksTitle}</h2>
+        <ul role="list" class="careers__perks">
+          {
+            careers.perks.map((p) => (
+              <li>
+                <span class="careers__check"><Icon name="check" size={14} strokeWidth={2.5} /></span>
+                {p}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="careers__openings">
+        <h2 class="h2">{careers.openingsTitle}</h2>
+        {
+          openings.length > 0 ? (
+            <div class="careers__jobs">
+              {openings.map((job) => (
+                <JobCard job={job} apply={apply} />
+              ))}
+            </div>
+          ) : (
+            <div class="card careers__empty">
+              <p class="careers__empty-title">{careers.emptyTitle}</p>
+              <p class="body">{careers.emptyBody}</p>
+            </div>
+          )
+        }
+
+        <details class="careers__general">
+          <summary>
+            <span>{general.title}</span>
+            <Icon name="plus" size={20} class="careers__toggle" />
+          </summary>
+          <div class="careers__general-body">
+            <p class="body">{general.summary}</p>
+            <ul class="careers__list">{general.roles.map((r) => <li>{r}</li>)}</ul>
+            <h3 class="careers__h3">What we look for</h3>
+            <ul class="careers__list">{general.lookFor.map((r) => <li>{r}</li>)}</ul>
+            <Button href={apply.href} icon="arrow-right">{apply.label}</Button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .careers {
+    padding-block: clamp(2.5rem, 1.5rem + 4vw, 4.5rem) var(--section-y);
+  }
+  .careers__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 1rem + 5vw, 6rem);
+    align-items: start;
+  }
+  .careers__intro {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+  .careers__title {
+    font-size: clamp(2rem, 1.4rem + 2.2vw, 2.75rem);
+  }
+  .careers__h {
+    margin-top: 1rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--c-ink-strong);
+  }
+  .careers__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .careers__chips li {
+    padding: 0.45rem 0.95rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-tan-300);
+    color: var(--c-ink);
+    font-size: 0.9375rem;
+  }
+  .careers__perks {
+    display: grid;
+    gap: 0.75rem;
+    color: var(--c-body);
+  }
+  .careers__perks li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    line-height: 1.45;
+  }
+  .careers__check {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-top: 0.05rem;
+    border-radius: 50%;
+    background: var(--c-blue);
+    color: #fff;
+  }
+  .careers__openings {
+    display: grid;
+    gap: 1.25rem;
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+  }
+  .careers__jobs {
+    display: grid;
+    gap: 1rem;
+  }
+  .careers__empty {
+    padding: 1.75rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .careers__empty-title {
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--c-ink-strong);
+  }
+  .careers__general {
+    border-radius: var(--radius);
+    border: 1px solid var(--c-line);
+    background: var(--c-bg);
+  }
+  .careers__general summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.75rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: 1.125rem;
+    font-weight: 500;
+    color: var(--c-ink-strong);
+  }
+  .careers__general summary::-webkit-details-marker {
+    display: none;
+  }
+  .careers__general :global(.careers__toggle) {
+    flex: none;
+    transition: rotate 0.2s var(--ease-out);
+  }
+  .careers__general[open] :global(.careers__toggle) {
+    rotate: 45deg;
+  }
+  .careers__general-body {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    padding: 0 1.75rem 1.75rem;
+  }
+  .careers__h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--c-ink);
+  }
+  .careers__list {
+    padding-left: 1.25rem;
+    list-style: disc;
+    color: var(--c-body);
+    line-height: 1.6;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .careers__general :global(.careers__toggle) {
+      transition: none;
+    }
+  }
+  @media (max-width: 900px) {
+    .careers__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .careers__openings {
+      position: static;
+    }
+  }
+</style>

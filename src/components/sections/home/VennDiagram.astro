@@ -1,0 +1,109 @@
+---
+/**
+ * The 3Ps methodology diagram as inline SVG (≈2 KB, crisp at any size, no image request).
+ * `active` highlights one pillar. The Method section swaps it at runtime through `data-active`.
+ */
+interface Props {
+  active?: 'patterns' | 'perception' | 'proof';
+  class?: string;
+  /** Marks the instance the Method script controls. */
+  controlled?: boolean;
+}
+
+const { active = 'patterns', class: className, controlled = false } = Astro.props;
+
+const R_IN = 150;
+const R_OUT = 190;
+const circles = {
+  patterns: { cx: 300, cy: 205, title: 'Patterns', tx: 300, ty: 150, ring: [['Behaviors', -128], ['Voice', -90], ['Resistance', -52]] },
+  proof: { cx: 212, cy: 357, title: 'Proof', tx: 168, ty: 382, ring: [['Offers', 200], ['Pathways', 160], ['Experience', 112]] },
+  perception: { cx: 388, cy: 357, title: 'Perception', tx: 432, ty: 382, ring: [['Narrative', -20], ['Trust', 20], ['Positioning', 68]] },
+} as const;
+
+const ringLabels = Object.values(circles).flatMap((c) =>
+  c.ring.map(([text, deg]) => {
+    const a = (deg * Math.PI) / 180;
+    const r = (R_IN + R_OUT) / 2;
+    const x = c.cx + r * Math.cos(a);
+    const y = c.cy + r * Math.sin(a);
+    // Keep text upright: flip labels on the lower half.
+    const rot = deg > 0 && deg < 180 ? deg - 90 : deg + 90;
+    return { text, x, y, rot };
+  }),
+);
+---
+
+<svg
+  class:list={['venn', className]}
+  viewBox="0 0 600 600"
+  role="img"
+  aria-label="3Ps methodology: Patterns, Perception and Proof overlap into Customer Acquisition Acceleration"
+  data-active={active}
+  data-venn={controlled ? '' : undefined}
+>
+  <g class="venn__rings">
+    {Object.values(circles).map((c) => <circle cx={c.cx} cy={c.cy} r={R_OUT} />)}
+  </g>
+  {
+    ringLabels.map((l) => (
+      <text class="venn__ring-label" x={l.x} y={l.y} transform={`rotate(${l.rot} ${l.x} ${l.y})`} text-anchor="middle" dominant-baseline="middle">
+        {l.text}
+      </text>
+    ))
+  }
+  <g class="venn__circles">
+    {Object.entries(circles).map(([id, c]) => <circle class={`venn__c venn__c--${id}`} cx={c.cx} cy={c.cy} r={R_IN} />)}
+  </g>
+  <g class="venn__titles" text-anchor="middle">
+    {Object.values(circles).map((c) => <text x={c.tx} y={c.ty} class="venn__title">{c.title}</text>)}
+  </g>
+  <g class="venn__meta" text-anchor="middle">
+    <text x="224" y="282"><tspan x="224">Conversion</tspan><tspan x="224" dy="17">Breakthrough</tspan></text>
+    <text x="376" y="282"><tspan x="376">Acquisition</tspan><tspan x="376" dy="17">Efficiency</tspan></text>
+    <text x="300" y="300" class="venn__core"><tspan x="300">Customer</tspan><tspan x="300" dy="17">Acquisition</tspan><tspan x="300" dy="17">Acceleration</tspan></text>
+    <text x="300" y="420"><tspan x="300">Revenue</tspan><tspan x="300" dy="17">Maximization</tspan></text>
+  </g>
+</svg>
+
+<style>
+  .venn {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    font-family: inherit;
+  }
+  .venn__rings circle {
+    fill: #f7f4ef;
+    stroke: #b7a99c;
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+  }
+  .venn__ring-label {
+    font-size: 12px;
+    fill: #3a3a3a;
+    letter-spacing: 0.02em;
+  }
+  .venn__c {
+    fill: rgb(233 230 226 / 0.85);
+    stroke: #c4ab97;
+    stroke-width: 1;
+    transition: fill 0.5s var(--ease-out);
+  }
+  .venn[data-active='patterns'] .venn__c--patterns,
+  .venn[data-active='perception'] .venn__c--perception,
+  .venn[data-active='proof'] .venn__c--proof {
+    fill: rgb(239 226 214 / 0.92);
+  }
+  .venn__title {
+    font-size: 26px;
+    fill: #1d1d1d;
+  }
+  .venn__meta text {
+    font-size: 13px;
+    fill: #2b2b2b;
+  }
+  .venn__meta .venn__core {
+    font-weight: 700;
+    font-size: 13.5px;
+  }
+</style>

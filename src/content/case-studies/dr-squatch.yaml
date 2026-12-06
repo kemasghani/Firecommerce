@@ -1,0 +1,36 @@
+brand: Dr. Squatch
+order: 1
+title: Dr. Squatch Adds $800,000+/Month in Revenue Through Conversion Optimization
+result: Dr. Squatch Adds $800,000+/Month in Revenue Through Conversion Optimization
+excerpt: A research-driven experimentation program covering product pages, bundles, subscriptions and landing pages now drives an estimated $800,000+ in additional monthly revenue.
+services:
+  - Full-Site Continuous Optimization
+  - Landing Page Design & Optimization Program
+  - Experimentation Maturity Consulting
+metrics:
+  - value: '+54%'
+    label: RPU increase for soap purchasers
+  - value: '+$800,000'
+    label: Additional monthly revenue
+  - value: Subscriptions
+    label: Higher subscription take rate
+client: >-
+  Dr. Squatch sells natural soaps, deodorants and grooming products for men. The brand grew from $5M to
+  more than $100M in revenue in under two years, and brought SplitBase in during 2019, just as that growth took off.
+challenge: >-
+  On-site testing was close to non-existent and site changes shipped ad hoc. With ad spend scaling across
+  channels, the team needed a repeatable way to answer big questions: which products to push, how to grow
+  subscriptions, whether new visitors should see bundles or single bars, and what was stopping people from buying.
+approach:
+  - Built a customer research program first, combining analytics, surveys, on-site polls, heatmaps, usability tests and social listening.
+  - Turned those insights into a shared experimentation roadmap across checkout, PDPs, collections, the homepage, bundle and subscription flows, and paid landing pages.
+  - Designed advertorial-style landing pages for high-traffic paid campaigns.
+  - "Tested a default quantity of two bars on soap PDPs after research showed most buyers wanted more than one: revenue per user rose by up to 54%."
+results: >-
+  The program generates an estimated $800,000+ in additional monthly revenue, or about $9.6M a year, and
+  the team now makes faster, evidence-based decisions about every major site change.
+testimonial:
+  quote: The team are CRO specialists, reliable and a lot of fun to work with! Over the years, SplitBase helped us optimize our new homepage + bundles flow, amongst other things, which has helped increase monthly revenue by $800,000+.
+  name: Stephen Pinto
+  role: Director of Product Management, Dr. Squatch
+hue: 95

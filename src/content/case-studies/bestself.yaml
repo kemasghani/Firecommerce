@@ -1,0 +1,36 @@
+brand: BestSelf Co
+order: 23
+title: How We Increased BestSelf's Self Journal Sales by 27%
+result: How We Increased BestSelf's Self Journal Sales by 27%
+excerpt: >-
+  Research showed visitors didn't grasp the Self Journal's benefits. A new headline aimed at professionals
+  lifted the product's sales by 27% and desktop conversion rate by 74%.
+services:
+  - Landing Page Design & Optimization
+  - Full-Site Testing & Optimization
+metrics:
+  - value: '27%'
+    label: Increase in Self Journal sales
+  - value: '74%'
+    label: Desktop conversion rate increase
+  - value: Improved UX
+    label: Clearer value above the fold
+client: >-
+  BestSelf Co. is a DTC brand of productivity tools and the only company to win both of Shopify's Build a
+  Business and Build a Bigger Business competitions.
+challenge: >-
+  The Self Journal product page had a high bounce rate. Surveys, polls and usability research showed
+  visitors did not understand the product's benefits, so they left before getting hooked.
+approach:
+  - Followed the Testing Trifecta with user testing, heatmap analysis, and polls and surveys on the product page.
+  - Found that visitors rarely scrolled past the fold, and did not understand or trust the product's core benefit.
+  - Learned that most buyers identified as professionals, and tested two new headlines built on that insight.
+  - Wrote the winning headline around helping professionals achieve their goals, backed by social proof on the number of users.
+results: The winning headline increased Self Journal sales by 27% and desktop conversion rate by 74%.
+testimonial:
+  quote: >-
+    SplitBase is great to work with and I'd recommend them to anyone looking for people to dig into analytics,
+    A/B tests etc. The tests they ran increased our total, site-wide sales significantly.
+  name: Cathryn Lavery
+  role: Founder & CEO, BestSelf Co
+hue: 80

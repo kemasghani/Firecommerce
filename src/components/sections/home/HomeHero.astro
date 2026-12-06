@@ -1,0 +1,237 @@
+---
+/**
+ * Homepage hero: headline (the LCP element: text only, so it renders without any image request),
+ * a case-study card marquee, and the "outcomes" path with its three milestones.
+ */
+import Button from '@/components/ui/Button.astro';
+import Marquee from '@/components/ui/Marquee.astro';
+import Media from '@/components/ui/Media.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { hero, caseCards, outcomes } from '@/data/home';
+import { ctas } from '@/data/site';
+
+// Marker positions inside the outcomes SVG (viewBox 1440×440), left → right.
+const markers = [
+  { x: 193, y: 250 },
+  { x: 678, y: 185 },
+  { x: 1157, y: 139 },
+];
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__decor" aria-hidden="true">
+    <span class="hero__orb"></span>
+    <svg class="hero__lines" viewBox="0 0 300 900" fill="none" preserveAspectRatio="xMaxYMin meet">
+      <g stroke="var(--c-line)" stroke-width="1" opacity="0.75">
+        <path d="M300 160 C 240 260, 170 330, 150 520 S 120 800, 60 900" />
+        <path d="M300 180 C 248 275, 182 345, 163 528 S 134 805, 74 900" />
+        <path d="M300 200 C 256 290, 194 360, 176 536 S 148 810, 88 900" />
+      </g>
+    </svg>
+  </div>
+
+  <div class="container hero__inner">
+    <p class="eyebrow">{hero.eyebrow}</p>
+    <h1 id="hero-title" class="h1 hero__title">{hero.title}</h1>
+    <p class="lead hero__body">{hero.body}</p>
+    <Button href={ctas.discovery.href} size="lg">{ctas.discovery.label}</Button>
+  </div>
+
+  <div class="hero__cards">
+    <Marquee duration={45} gap="1.5rem" label="Client results">
+      {
+        caseCards.map((c) => (
+          <a href={c.href} class="case">
+            <Media variant="photo" tone="dark" alt="" hue={c.hue} label={`${c.brand} photo`} class="case__bg" />
+            <span class="case__brand">{c.brand}</span>
+            <span class="case__result">{c.result}</span>
+          </a>
+        ))
+      }
+    </Marquee>
+  </div>
+
+  <div class="outcomes">
+    <svg class="outcomes__path" viewBox="0 0 1440 440" preserveAspectRatio="none" fill="none" aria-hidden="true">
+      <g stroke="var(--c-line)" stroke-width="1">
+        <path vector-effect="non-scaling-stroke" d="M1262 0 C 1250 90, 1220 125, 1157 135 L 760 135 C 720 140, 700 170, 640 182 L 260 245 C 120 260, 60 320, 15 440" />
+        <path vector-effect="non-scaling-stroke" d="M1276 0 C 1264 96, 1232 139, 1165 149 L 768 149 C 728 154, 708 184, 648 196 L 268 259 C 132 274, 74 332, 29 440" />
+        <path vector-effect="non-scaling-stroke" d="M1248 0 C 1236 84, 1208 111, 1149 121 L 752 121 C 712 126, 692 156, 632 168 L 252 231 C 108 246, 46 308, 1 440" />
+      </g>
+    </svg>
+    <ol class="outcomes__list" role="list">
+      {
+        outcomes.map((label, i) => (
+          <li class="outcomes__item" style={`--x: ${(markers[i]!.x / 1440) * 100}%; --y: ${(markers[i]!.y / 440) * 100}%`}>
+            <span class="outcomes__dot">
+              <Icon name="trend-up" size={16} />
+            </span>
+            <span class="outcomes__label">{label}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-top: clamp(2.5rem, 1rem + 4vw, 3.5rem);
+    isolation: isolate;
+  }
+  .hero__decor {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .hero__orb {
+    position: absolute;
+    left: -14rem;
+    top: -12rem;
+    width: 46rem;
+    height: 46rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 60% 60%, #ebe4db 0%, #ede7e0 55%, transparent 56%);
+  }
+  .hero__lines {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: min(22vw, 300px);
+    height: auto;
+  }
+  .hero__inner {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 1.5rem;
+  }
+  .hero__title {
+    max-width: 58rem;
+    margin-top: 1.25rem;
+  }
+  .hero__body {
+    max-width: 63rem;
+    margin-bottom: 1.5rem;
+  }
+  .hero__cards {
+    margin-top: clamp(3rem, 2rem + 3vw, 4.5rem);
+  }
+
+  /* case cards */
+  .case {
+    position: relative;
+    display: grid;
+    align-content: space-between;
+    width: clamp(18rem, 14rem + 12vw, 25.2rem);
+    aspect-ratio: 403 / 282;
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    overflow: hidden;
+    color: #fff;
+    isolation: isolate;
+  }
+  .case :global(.case__bg) {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    z-index: -1;
+    transition: scale 0.6s var(--ease-out);
+  }
+  .case:hover :global(.case__bg) {
+    scale: 1.04;
+  }
+  .case :global(.media__hint) {
+    display: none;
+  }
+  .case__brand {
+    margin-top: 2.5rem;
+    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .case__result {
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 0.62);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--c-ink-strong);
+    font-size: clamp(1rem, 0.95rem + 0.25vw, 1.25rem);
+    line-height: 1.3;
+  }
+
+  /* outcomes path */
+  .outcomes {
+    position: relative;
+    height: clamp(20rem, 15rem + 14vw, 27.5rem);
+    margin-top: 3rem;
+  }
+  .outcomes__path {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .outcomes__item {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    translate: -1.3rem -1.3rem;
+    display: grid;
+    justify-items: start;
+    gap: 0.6rem;
+  }
+  .outcomes__dot {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    border: 1px solid var(--c-line);
+    background: var(--c-bg);
+    color: var(--c-sienna-text);
+  }
+  .outcomes__label {
+    font-weight: 500;
+    color: var(--c-ink);
+    font-size: 1.0625rem;
+    white-space: nowrap;
+  }
+  @media (max-width: 767px) {
+    .hero__inner {
+      justify-items: start;
+      text-align: left;
+    }
+    .outcomes {
+      height: auto;
+      margin-top: 2.5rem;
+      padding-inline: var(--gutter);
+    }
+    .outcomes__path {
+      display: none;
+    }
+    .outcomes__list {
+      display: grid;
+      gap: 1.25rem;
+      border-left: 1px solid var(--c-line);
+      padding-left: 1.5rem;
+      margin-left: 1.3rem;
+    }
+    .outcomes__item {
+      position: static;
+      translate: none;
+      grid-auto-flow: column;
+      align-items: center;
+      margin-left: -2.85rem;
+      gap: 1rem;
+    }
+    .outcomes__label {
+      white-space: normal;
+    }
+  }
+</style>

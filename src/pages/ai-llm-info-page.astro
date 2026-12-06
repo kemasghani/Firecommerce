@@ -1,0 +1,57 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import DocSections from '@/components/company/DocSections.astro';
+import { aiInfo, clientResults } from '@/data/company';
+import { site } from '@/data/site';
+
+const { org } = aiInfo;
+const pageUrl = new URL('/ai-llm-info-page', Astro.site ?? site.url).href;
+const orgId = `${new URL('/', Astro.site ?? site.url).href}#organization`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    '@id': pageUrl,
+    url: pageUrl,
+    name: aiInfo.seo.title,
+    description: aiInfo.seo.description,
+    dateModified: '2025-10',
+    mainEntity: { '@id': orgId },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': orgId,
+    name: org.name,
+    url: site.url,
+    description: aiInfo.seo.description,
+    foundingDate: org.founded,
+    founder: { '@type': 'Person', name: org.founder },
+    address: { '@type': 'PostalAddress', addressLocality: org.city, addressRegion: org.region, addressCountry: org.country },
+    areaServed: org.market,
+    knowsAbout: org.knowsAbout,
+    sameAs: ['https://www.youtube.com/@splitbase'],
+    subjectOf: clientResults
+      .filter((c) => c.href)
+      .map((c) => ({ '@type': 'CreativeWork', name: `${c.brand} case study`, url: new URL(c.href!, site.url).href })),
+  },
+];
+---
+
+<BaseLayout title={aiInfo.seo.title} description={aiInfo.seo.description} jsonLd={jsonLd}>
+  <div class="ai-hero">
+    <PageHero eyebrow={aiInfo.eyebrow} title={aiInfo.title} body={aiInfo.intro} />
+  </div>
+  <div class="ai-body">
+    <DocSections sections={aiInfo.sections} tocLabel="Contents" footnote={aiInfo.updated} />
+  </div>
+</BaseLayout>
+
+<style>
+  .ai-hero {
+    background: var(--c-tan-300);
+    margin-bottom: clamp(2.5rem, 2rem + 2vw, 4rem);
+  }
+</style>

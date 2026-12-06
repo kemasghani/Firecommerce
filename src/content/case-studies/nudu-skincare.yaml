@@ -1,0 +1,40 @@
+brand: Nudu
+order: 19
+title: How We Helped Nudu Skincare Increase Adds to Cart by Up to 191%
+result: How We Helped Nudu Skincare Increase Adds to Cart by Up to 191%
+excerpt: >-
+  A research-driven redesign gave the New Zealand luxury skincare brand a more premium site and lifted adds
+  to cart by 191% on mobile and 39.8% on desktop.
+services:
+  - Conversion Research
+  - Data-Driven Web Design
+metrics:
+  - value: '191%'
+    label: Mobile add-to-cart rate increase
+  - value: '39.8%'
+    label: Desktop add-to-cart rate increase
+  - value: Elevated
+    label: Website experience
+client: >-
+  Nudu Skincare (now rebranded to Pellu) is a high-end skincare line made in New Zealand with natural and
+  scientific ingredients, refined through years of research.
+challenge: >-
+  Nudu's site was not converting as well as it wanted, product pages needed work, and the design did not
+  feel premium enough. The team wanted an agency that understood luxury and based decisions on research
+  rather than guesswork.
+approach:
+  - Ran the Conversion Research Blueprint, starting with an audit and setup of Google Analytics and GTM.
+  - Benchmarked the site against the 7 Conversion Pillars using over 300 data points from UX studies.
+  - Used customer surveys, on-site polls, support tickets, live chat, session recordings and user testing to find what held people back.
+  - Redesigned the site through the Redesign Insurance process, grounded in user behavior data and extensive user testing.
+results: >-
+  After launch, adds to cart rose 191.14% on mobile, where most traffic came from, and 39.89% on desktop,
+  with a design the team felt matched its premium brand.
+testimonial:
+  quote: >-
+    SplitBase is clearly familiar with the luxury space. How the design would communicate our brand value and
+    premium feel was probably one of my biggest concerns in the beginning, but it was not an issue at all. And
+    with the improvements we saw, they get it. We really enjoyed working with SplitBase.
+  name: Angela L.
+  role: North American Manager, Nudu
+hue: 160

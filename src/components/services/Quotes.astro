@@ -1,0 +1,56 @@
+---
+import type { QuotesBlock } from '@/data/services';
+import Section from './Section.astro';
+import Heading from './Heading.astro';
+import QuoteCard from './QuoteCard.astro';
+import AsideLine from './Aside.astro';
+
+interface Props {
+  block: QuotesBlock;
+  uid: string;
+}
+const { block: b, uid } = Astro.props;
+const titleId = `${uid}-title`;
+const cols = Math.min(b.items.length, 3);
+---
+
+<Section tone={b.tone} id={b.id} labelledby={b.heading ? titleId : undefined} label="Client testimonials">
+  {b.heading && <Heading title={b.heading} body={b.body} id={titleId} />}
+  {b.featured && <QuoteCard quote={b.featured} size="lg" class="quotes__featured" />}
+  <ul role="list" class="quotes__grid" style={`--cols: ${cols}`}>
+    {b.items.map((q) => <li><QuoteCard quote={q} /></li>)}
+  </ul>
+  {b.aside && <div class="quotes__bar"><AsideLine aside={b.aside} /></div>}
+</Section>
+
+<style>
+  .quotes__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  .quotes__grid > li {
+    min-width: 0;
+  }
+  :global(.quotes__featured) {
+    margin-bottom: 1.5rem;
+  }
+  .quotes__bar {
+    margin-top: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+  }
+  .quotes__bar :global(.aside) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    color: var(--c-ink);
+  }
+  @media (max-width: 900px) {
+    .quotes__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

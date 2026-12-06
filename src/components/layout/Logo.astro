@@ -1,0 +1,22 @@
+---
+/** Text wordmark (placeholder for the brand's logo asset; the original is also a plain wordmark). */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<a href="/" class:list={['logo', className]} aria-label="SplitBase home">
+  <span aria-hidden="true">SplitBase</span>
+</a>
+
+<style>
+  .logo {
+    display: inline-block;
+    font-size: 1.6rem;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    color: var(--c-ink-strong);
+    line-height: 1;
+  }
+</style>

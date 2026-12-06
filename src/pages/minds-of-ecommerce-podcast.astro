@@ -1,0 +1,140 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/ui/Icon.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import EpisodeCard from '@/components/content/EpisodeCard.astro';
+import { getEpisodes } from '@/components/content/queries';
+import { breadcrumbJsonLd } from '@/components/content/utils';
+import { podcastPage as page } from '@/data/content';
+import { site } from '@/data/site';
+
+const episodes = await getEpisodes();
+
+const jsonLd = [
+  breadcrumbJsonLd([
+    { label: 'Home', href: '/' },
+    { label: 'Podcast', href: '/minds-of-ecommerce-podcast' },
+  ]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'PodcastSeries',
+    name: page.heading,
+    description: page.body,
+    url: new URL('/minds-of-ecommerce-podcast', site.url).href,
+    author: { '@type': 'Person', name: 'Raphael Paulin-Daigle' },
+    publisher: { '@type': 'Organization', name: site.name },
+    sameAs: page.listen.map((l) => l.href),
+  },
+];
+---
+
+<BaseLayout title={page.title} description={page.description} jsonLd={jsonLd}>
+  <section class="hero" aria-labelledby="page-title">
+    <div class="container">
+      <div class="hero__panel">
+        <p class="hero__kicker">{episodes.length} episodes</p>
+        <h1 id="page-title" class="h1 hero__title">{page.heading}</h1>
+        <p class="lead hero__body">{page.body}</p>
+        <p class="hero__host">{page.host}</p>
+        <ul role="list" class="hero__listen" aria-label="Listen to the podcast">
+          {
+            page.listen.map((l) => (
+              <li>
+                <a href={l.href} rel="noopener" class="listen">
+                  <Icon name="play" size={14} />
+                  <span>
+                    <span class="visually-hidden">Listen on </span>
+                    {l.short}
+                  </span>
+                  <Icon name="external" size={14} />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--flush-top" aria-labelledby="episodes-title">
+    <div class="container">
+      <SectionHeading title={page.episodesHeading} id="episodes-title" />
+      <ul role="list" class="episodes">
+        {
+          episodes.map((e) => (
+            <li>
+              <EpisodeCard entry={e} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-top: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    padding-bottom: clamp(3rem, 2rem + 4vw, 5rem);
+  }
+  .hero__panel {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+    padding: clamp(2.5rem, 1.5rem + 5vw, 6rem) clamp(1.5rem, 1rem + 5vw, 6rem);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(90% 120% at 100% 0%, rgb(153 113 86 / 0.45) 0%, transparent 60%),
+      linear-gradient(110deg, #1b1e30 0%, var(--c-blue) 100%);
+    color: #fff;
+  }
+  .hero__kicker {
+    padding: 0.4rem 0.9rem;
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 0.12);
+    border: 1px solid rgb(255 255 255 / 0.25);
+    font-size: var(--fs-small);
+    letter-spacing: 0.04em;
+  }
+  .hero__title {
+    color: #fff;
+    font-size: clamp(2.5rem, 1.5rem + 4vw, 4rem);
+  }
+  .hero__body {
+    max-width: 46rem;
+    color: rgb(255 255 255 / 0.85);
+  }
+  .hero__host {
+    color: rgb(255 255 255 / 0.7);
+  }
+  .hero__listen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+  .listen {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.3rem;
+    border-radius: var(--radius-pill);
+    background: #fff;
+    color: var(--c-blue);
+    font-weight: 500;
+    transition: background-color 0.2s var(--ease-out);
+  }
+  .listen:hover {
+    background: var(--c-tan-300);
+  }
+  .listen:focus-visible {
+    outline-color: #fff;
+  }
+  .episodes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: clamp(1rem, 0.5rem + 1.5vw, 1.75rem);
+    margin-top: 2.5rem;
+  }
+</style>

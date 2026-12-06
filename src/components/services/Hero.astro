@@ -1,0 +1,75 @@
+---
+/** Service hero: the shared PageHero (text-first, so the LCP is the headline) plus a CTA row with a text link. */
+import PageHero from '@/components/sections/PageHero.astro';
+import Button from '@/components/ui/Button.astro';
+import Media from '@/components/ui/Media.astro';
+import type { HeroBlock } from '@/data/services';
+import { fmt } from './fmt';
+
+interface Props {
+  block: HeroBlock;
+}
+const { block: b } = Astro.props;
+---
+
+<PageHero title={b.title} eyebrow={b.eyebrow} body={b.lead ? fmt(b.lead) : undefined} layout={b.figure ? 'split' : 'center'}>
+  {b.body?.map((p) => <p class="hero__p" set:html={fmt(p)} />)}
+  <div class="hero__ctas">
+    <Button href={b.primary.href} size="lg">{b.primary.label}</Button>
+    {b.secondary && <a class="hero__link" href={b.secondary.href}>{b.secondary.label}</a>}
+  </div>
+  {b.note && <p class="hero__note">{b.note}</p>}
+  {
+    b.figure && (
+      <Fragment slot="media">
+        <Media alt={b.figure.label} label={b.figure.label} ratio={b.figure.ratio} variant={b.figure.variant ?? 'photo'} tone={b.figure.tone} class="hero__media" />
+      </Fragment>
+    )
+  }
+</PageHero>
+
+<style>
+  .hero__p {
+    color: var(--c-body);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    max-width: 48rem;
+  }
+  .hero__p :global(strong) {
+    color: var(--c-ink);
+    font-weight: 600;
+  }
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: inherit;
+    gap: 1rem 1.75rem;
+    margin-top: 0.5rem;
+  }
+  .hero__link {
+    color: var(--c-blue);
+    font-weight: 500;
+  }
+  .hero__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .hero__note {
+    font-size: 0.9rem;
+    color: var(--c-muted);
+  }
+  :global(.hero__media) {
+    border-radius: var(--radius);
+    max-width: 24rem;
+    margin-inline: auto;
+  }
+  :global(.phero--center) .hero__ctas {
+    justify-content: center;
+  }
+  @media (max-width: 900px) {
+    :global(.phero--center) .hero__ctas {
+      justify-content: flex-start;
+    }
+  }
+</style>

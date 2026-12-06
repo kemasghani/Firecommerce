@@ -1,0 +1,406 @@
+---
+/**
+ * The FAQ directory: topic jump-nav, optional search filter, and every Q&A as a native <details>.
+ *
+ * Interface: pass `topics`. Everything else (anchors, numbering, the search index) is derived here.
+ * Progressive enhancement: without JS the page is a complete, linkable directory and the search box
+ * stays hidden. A ~1 KB script reveals it and filters items in place, announcing the count via aria-live.
+ * FAQPage JSON-LD is the page's job (it is emitted once, through BaseLayout).
+ */
+import Icon from '@/components/ui/Icon.astro';
+import Blocks from './Blocks.astro';
+import type { FaqTopic } from '@/data/companyFaqs';
+
+interface Props {
+  topics: FaqTopic[];
+}
+
+const { topics } = Astro.props;
+const total = topics.reduce((n, t) => n + t.items.length, 0);
+---
+
+<div class="container fd" data-faq-root data-total={total}>
+  <form class="fd__search" role="search" data-faq-search hidden>
+    <label for="faq-q" class="fd__search-label">Search {total} questions</label>
+    <div class="fd__search-field">
+      <Icon name="search" size={20} class="fd__search-icon" />
+      <input
+        id="faq-q"
+        type="search"
+        name="q"
+        placeholder="Try “pricing”, “Shopify” or “subscriptions”"
+        autocomplete="off"
+        spellcheck="false"
+        aria-describedby="faq-status"
+      />
+    </div>
+    <p id="faq-status" class="fd__status" aria-live="polite" aria-atomic="true" data-faq-status></p>
+  </form>
+
+  <aside class="fd__aside">
+    <nav class="fd__nav" aria-labelledby="fd-nav-title">
+      <p id="fd-nav-title" class="fd__nav-title">Topics</p>
+      <ol role="list">
+        {
+          topics.map((t) => (
+            <li data-faq-navitem={t.id}>
+              <a href={`#${t.id}`}>
+                <span>{t.title}</span>
+                <span class="fd__count" data-faq-navcount>{t.items.length}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+  </aside>
+
+  <div class="fd__main">
+
+    {
+      topics.map((t) => (
+        <section class="fd__topic" id={t.id} aria-labelledby={`${t.id}-title`} data-faq-topic>
+          <h2 id={`${t.id}-title`} class="h2 fd__topic-title">
+            {t.title}
+          </h2>
+          {t.notes?.map((n) => (
+            <div class="fd__note" data-faq-note>
+              <h3 class="fd__note-title">{n.title}</h3>
+              <Blocks blocks={n.blocks} level={4} />
+            </div>
+          ))}
+          <div class="fd__list">
+            {t.items.map((item) => (
+              <details class="fd__item" id={item.id} data-faq-item>
+                <summary>
+                  <h3 class="fd__q">
+                    <span class="fd__num">{item.n}.</span>
+                    <span>{item.q}</span>
+                  </h3>
+                  <Icon name="plus" size={20} class="fd__toggle" />
+                </summary>
+                <Blocks blocks={item.a} level={4} class="fd__a" />
+              </details>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+
+    <div class="card fd__empty" data-faq-empty hidden>
+      <p class="fd__empty-title">No questions match your search.</p>
+      <p class="body">Try a broader term, or <a href="/contact">ask us directly</a>.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Progressive enhancement: filter the FAQ directory in place. No dependencies.
+  const root = document.querySelector<HTMLElement>('[data-faq-root]');
+  const form = root?.querySelector<HTMLFormElement>('[data-faq-search]');
+  if (root && form) {
+    const input = form.querySelector('input')!;
+    const status = form.querySelector<HTMLElement>('[data-faq-status]')!;
+    const empty = root.querySelector<HTMLElement>('[data-faq-empty]')!;
+    const total = Number(root.dataset.total);
+    const topics = [...root.querySelectorAll<HTMLElement>('[data-faq-topic]')].map((el) => ({
+      el,
+      notes: [...el.querySelectorAll<HTMLElement>('[data-faq-note]')],
+      nav: root.querySelector<HTMLElement>(`[data-faq-navitem="${el.id}"]`),
+      items: [...el.querySelectorAll<HTMLDetailsElement>('[data-faq-item]')].map((d) => ({
+        d,
+        // Index the rendered text once (question + answer), so the HTML carries no duplicate copy.
+        text: (d.textContent ?? '').toLowerCase().replace(/\s+/g, ' '),
+      })),
+    }));
+    /** Items the filter opened, so clearing the search closes only those. */
+    const openedBySearch = new Set<HTMLDetailsElement>();
+
+    const apply = () => {
+      const terms = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const t of topics) {
+        let inTopic = 0;
+        for (const { d, text } of t.items) {
+          const match = terms.every((term) => text.includes(term));
+          d.hidden = !match;
+          if (match) inTopic++;
+          if (terms.length && match && !d.open) {
+            d.open = true;
+            openedBySearch.add(d);
+          } else if ((!terms.length || !match) && openedBySearch.has(d)) {
+            d.open = false;
+            openedBySearch.delete(d);
+          }
+        }
+        t.el.hidden = inTopic === 0;
+        t.notes.forEach((n) => (n.hidden = terms.length > 0));
+        if (t.nav) {
+          t.nav.hidden = inTopic === 0;
+          t.nav.querySelector('[data-faq-navcount]')!.textContent = String(inTopic);
+        }
+        shown += inTopic;
+      }
+      empty.hidden = shown > 0;
+      status.textContent = terms.length
+        ? `${shown} of ${total} questions match “${input.value.trim()}”.`
+        : '';
+    };
+
+    let frame = 0;
+    input.addEventListener('input', () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(apply);
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      apply();
+    });
+    form.hidden = false;
+  }
+</script>
+
+<style>
+  .fd {
+    display: grid;
+    grid-template-columns: minmax(14rem, 17rem) minmax(0, 52rem);
+    justify-content: center;
+    gap: 2.5rem clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: start;
+    padding-bottom: var(--section-y);
+  }
+  .fd__search {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .fd__aside {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+  }
+  .fd__nav {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+  }
+  .fd__main {
+    grid-column: 2;
+    grid-row: 2;
+    display: grid;
+    /* gap (not sibling margins) so topics hidden by the filter leave no space behind */
+    gap: clamp(3rem, 2.5rem + 2vw, 4.5rem);
+  }
+  .fd__nav {
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    background: var(--c-bg-soft);
+    border: 1px solid var(--c-line-soft);
+    max-height: calc(100dvh - var(--header-h) - 3rem);
+    overflow-y: auto;
+  }
+  .fd__nav-title {
+    font-size: var(--fs-small);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-subtle);
+    margin-bottom: 0.75rem;
+  }
+  .fd__nav ol {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .fd__nav a {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.45rem 0.5rem;
+    border-radius: 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    color: var(--c-ink);
+  }
+  .fd__nav a:hover {
+    background: var(--c-tan-300);
+  }
+  .fd__count {
+    flex: none;
+    min-width: 1.75rem;
+    padding: 0 0.4rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-tan-300);
+    color: var(--c-subtle);
+    font-size: 0.8125rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    align-self: center;
+  }
+  .fd__search {
+    position: sticky;
+    top: calc(var(--header-h) + 0.75rem);
+    z-index: 2;
+    padding: 1rem;
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--c-bg) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--c-line-soft);
+  }
+  .fd__search[hidden] {
+    display: none;
+  }
+  .fd__search-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--c-ink);
+  }
+  .fd__search-field {
+    position: relative;
+  }
+  .fd__search-field :global(.fd__search-icon) {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--c-subtle);
+    pointer-events: none;
+  }
+  .fd__search input {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 1rem 0.75rem 2.9rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--c-line);
+    background: var(--c-bg-soft);
+    color: var(--c-ink-strong);
+    font: inherit;
+  }
+  .fd__search input:focus-visible {
+    outline: 2px solid var(--c-blue);
+    outline-offset: 2px;
+  }
+  .fd__status {
+    margin-top: 0.5rem;
+    font-size: var(--fs-small);
+    color: var(--c-subtle);
+  }
+  .fd__status:empty {
+    display: none;
+  }
+  .fd__topic-title {
+    margin-bottom: 1.25rem;
+    scroll-margin-top: calc(var(--header-h) + 7rem);
+    color: var(--c-ink-strong);
+  }
+  .fd__topic {
+    scroll-margin-top: calc(var(--header-h) + 7rem);
+  }
+  .fd__note {
+    margin-bottom: 1.5rem;
+    padding: 1.5rem 1.75rem;
+    border-radius: var(--radius);
+    background: var(--c-tan-300);
+  }
+  .fd__note-title {
+    margin-bottom: 0.75rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--c-ink-strong);
+  }
+  .fd__list {
+    border-top: 1px solid var(--c-line);
+  }
+  .fd__item {
+    border-bottom: 1px solid var(--c-line);
+    scroll-margin-top: calc(var(--header-h) + 7rem);
+  }
+  .fd__item summary {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.25rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .fd__item summary::-webkit-details-marker {
+    display: none;
+  }
+  .fd__q {
+    display: flex;
+    gap: 0.6rem;
+    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--c-ink-strong);
+  }
+  .fd__num {
+    flex: none;
+    min-width: 2.2rem;
+    color: var(--c-sienna-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .fd__item :global(.fd__toggle) {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--c-subtle);
+    transition: rotate 0.2s var(--ease-out);
+  }
+  .fd__item[open] :global(.fd__toggle) {
+    rotate: 45deg;
+  }
+  .fd__item summary:hover .fd__q {
+    color: var(--c-blue);
+  }
+  .fd__item :global(.fd__a) {
+    padding: 0 2.5rem 1.5rem 2.8rem;
+  }
+  .fd__empty {
+    padding: 1.75rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .fd__empty[hidden] {
+    display: none;
+  }
+  .fd__empty-title {
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--c-ink-strong);
+  }
+  .fd__empty a {
+    color: var(--c-blue);
+    text-decoration: underline;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fd__item :global(.fd__toggle) {
+      transition: none;
+    }
+  }
+  @media (max-width: 900px) {
+    .fd {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .fd__search,
+    .fd__aside,
+    .fd__main {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .fd__search {
+      position: static;
+    }
+    .fd__nav {
+      position: static;
+    }
+    .fd__nav {
+      max-height: none;
+    }
+    .fd__nav ol {
+      grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    }
+    .fd__item :global(.fd__a) {
+      padding: 0 0 1.5rem;
+    }
+  }
+</style>

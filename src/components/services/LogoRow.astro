@@ -1,0 +1,52 @@
+---
+/** A single row of named logos (a page's own list). The full client wall is the shared LogoWall. */
+import Media from '@/components/ui/Media.astro';
+import type { LogosBlock } from '@/data/services';
+import Section from './Section.astro';
+
+interface Props {
+  block: LogosBlock & { logos: string[] };
+  uid: string;
+}
+const { block: b, uid } = Astro.props;
+const titleId = `${uid}-title`;
+---
+
+<Section tone={b.tone} id={b.id} labelledby={b.heading ? titleId : undefined} label="Logos" compact>
+  {b.heading && <h2 id={titleId} class="lr__title">{b.heading}</h2>}
+  <ul role="list" class="lr" style={`--n: ${Math.min(b.logos.length, 9)}`}>
+    {b.logos.map((name) => <li><Media variant="logo" alt={`${name} logo`} label={name} ratio="5 / 2" /></li>)}
+  </ul>
+</Section>
+
+<style>
+  .lr__title {
+    margin-bottom: 1.75rem;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c-sienna-text);
+  }
+  .lr {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 1rem 2rem;
+    max-width: 72rem;
+    margin-inline: auto;
+  }
+  .lr li {
+    filter: grayscale(1);
+  }
+  @media (max-width: 900px) {
+    .lr {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 480px) {
+    .lr {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

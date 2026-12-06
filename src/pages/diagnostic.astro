@@ -1,0 +1,265 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Media from '@/components/ui/Media.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import LogoWall from '@/components/sections/LogoWall.astro';
+import Testimonials from '@/components/sections/Testimonials.astro';
+import Faq from '@/components/sections/Faq.astro';
+import DemoForm from '@/components/funnels/DemoForm.astro';
+import SchedulerCard from '@/components/funnels/SchedulerCard.astro';
+import { diagnosticPage as page } from '@/data/funnels';
+import { site } from '@/data/site';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Free CRO Diagnostic',
+  serviceType: 'Conversion rate optimization consultation',
+  description: page.description,
+  provider: { '@type': 'Organization', name: site.name, url: site.url },
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+---
+
+<BaseLayout title={page.title} description={page.description} jsonLd={jsonLd}>
+  <section class="dhero" aria-labelledby="dhero-title">
+    <div class="container">
+      <header class="dhero__head">
+        <h1 id="dhero-title" class="h1">{page.heading}</h1>
+        <p class="lead">{page.body}</p>
+      </header>
+      <div class="dhero__book" id="form">
+        <SchedulerCard {...page.scheduler} />
+        <div class="dhero__form card">
+          <h2 class="h3 dhero__ftitle">{page.formTitle}</h2>
+          <DemoForm
+            id="diagnostic-form"
+            label="Request your free CRO diagnostic"
+            fields={page.fields}
+            submit={page.submit}
+            success={page.success}
+            columns={2}
+            fullButton
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <LogoWall heading={page.logosHeading} />
+
+  <section class="section section--flush-top" aria-labelledby="benefits-title">
+    <div class="container">
+      <SectionHeading title={page.benefits.title} id="benefits-title" />
+      <ul role="list" class="benefits">
+        {
+          page.benefits.items.map((b) => (
+            <li class="benefit">
+              <span class="benefit__icon">
+                <Icon name={b.icon} size={18} />
+              </span>
+              <h3 class="h3">{b.title}</h3>
+              <p class="body">{b.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="center-cta">
+        <Button href="#form" size="lg" icon="arrow-right">{page.cta}</Button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--flush-top" aria-labelledby="fit-title">
+    <div class="container">
+      <div class="fit panel">
+        <div class="fit__copy">
+          <h2 id="fit-title" class="h2">{page.fit.title}</h2>
+          <p class="body">{page.fit.body}</p>
+          <p class="body">{page.fit.lead}</p>
+        </div>
+        <ul role="list" class="fit__list">
+          {
+            page.fit.items.map((item) => (
+              <li class="fit__item">
+                <span class="fit__check">
+                  <Icon name="check" size={14} strokeWidth={2.5} />
+                </span>
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+        <div class="fit__cta">
+          <Button href="#form" size="lg" icon="arrow-right">{page.cta}</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Testimonials heading={page.testimonialsHeading} />
+
+  <section class="section section--flush-top" aria-labelledby="founder-title">
+    <div class="container">
+      <div class="founder panel">
+        <div class="founder__copy">
+          <h2 id="founder-title" class="h2">{page.founder.title}</h2>
+          {page.founder.paragraphs.map((p) => <p class="body">{p}</p>)}
+          <Button href="#form" size="lg" icon="arrow-right">{page.cta}</Button>
+        </div>
+        <Media alt="Raphael Paulin-Daigle, founder of SplitBase" label="Raphael Paulin-Daigle" ratio="4 / 5" class="founder__photo" />
+      </div>
+    </div>
+  </section>
+
+  <Faq title={page.faqTitle} items={page.faqs} />
+
+  <section class="section section--flush-top" aria-labelledby="dclose-title">
+    <div class="container">
+      <div class="dclose panel">
+        <h2 id="dclose-title" class="h2">{page.closing}</h2>
+        <Button href="#form" size="lg" icon="arrow-right">{page.cta}</Button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .dhero {
+    padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) clamp(1rem, 0.5rem + 2vw, 2rem);
+    background: radial-gradient(70% 60% at 50% 0%, var(--c-bg-soft) 0%, transparent 70%);
+  }
+  .dhero__head {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 52rem;
+    margin: 0 auto clamp(2rem, 1.5rem + 2vw, 3rem);
+    text-align: center;
+  }
+  .dhero__book {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 1.5rem;
+    max-width: 64rem;
+    margin-inline: auto;
+    scroll-margin-top: 2rem;
+  }
+  .dhero__form {
+    padding: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+  }
+  .dhero__ftitle {
+    margin-bottom: 1.25rem;
+  }
+
+  .benefits {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .benefit {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    padding: 1.75rem;
+    border-radius: var(--radius);
+    background: var(--c-card);
+  }
+  .benefit__icon {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-bottom: 1.5rem;
+    border-radius: 50%;
+    background: var(--c-blue);
+    color: #fff;
+  }
+  .center-cta {
+    display: flex;
+    justify-content: center;
+    margin-top: 2rem;
+  }
+
+  .fit {
+    display: grid;
+    gap: 2rem;
+    padding: clamp(1.75rem, 1rem + 3vw, 3.5rem);
+  }
+  .fit__copy {
+    display: grid;
+    gap: 1rem;
+    max-width: 34rem;
+  }
+  .fit__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.25rem;
+  }
+  .fit__item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius);
+    background: var(--c-bg-soft);
+    box-shadow: 0 2px 0 0 var(--c-line);
+    color: var(--c-ink-strong);
+    line-height: 1.35;
+  }
+  .fit__check {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--c-blue);
+    color: #fff;
+  }
+  .fit__cta {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .founder {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 1rem + 3vw, 4rem);
+    align-items: center;
+    padding: clamp(1.5rem, 1rem + 2vw, 2rem);
+    padding-left: clamp(1.5rem, 1rem + 3vw, 3rem);
+  }
+  .founder__copy {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+  .founder :global(.founder__photo) {
+    border-radius: var(--radius);
+  }
+
+  .dclose {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem) clamp(1.5rem, 1rem + 3vw, 3.5rem);
+  }
+
+  @media (max-width: 900px) {
+    .dhero__book,
+    .benefits,
+    .founder {
+      grid-template-columns: 1fr;
+    }
+    .fit__list {
+      grid-template-columns: 1fr;
+    }
+    .fit__cta {
+      justify-content: flex-start;
+    }
+  }
+</style>

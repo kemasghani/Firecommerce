@@ -1,0 +1,22 @@
+---
+/**
+ * One cell of a <FilterGrid>. `filters` maps facet keys to the item's value(s), as plain labels:
+ *   <FilterItem filters={{ type: 'Cart', device: 'Desktop', industry: undefined }}>…</FilterItem>
+ */
+import { slug } from './utils';
+
+interface Props {
+  filters: Record<string, string | readonly string[] | undefined>;
+  class?: string;
+}
+
+const { filters, class: className } = Astro.props;
+const attrs = Object.fromEntries(
+  Object.entries(filters).map(([key, value]) => [
+    `data-f-${key}`,
+    ([] as string[]).concat(value ?? []).map(slug).join(' '),
+  ]),
+);
+---
+
+<li data-filter-item class={className} {...attrs}><slot /></li>

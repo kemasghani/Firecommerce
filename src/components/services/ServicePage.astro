@@ -1,0 +1,126 @@
+---
+/**
+ * Renders a whole service route from one `ServicePage` object (src/data/services.ts):
+ * BaseLayout + SEO + Service/Breadcrumb JSON-LD + every block in order.
+ *
+ * Block → implementation:
+ *  hero → ./Hero · logos → LogoWall (shared) or LogoRow · testimonials → Testimonials (shared)
+ *  ctaBand → CtaBand (shared) · everything else → the matching component in this folder.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LogoWall from '@/components/sections/LogoWall.astro';
+import Testimonials from '@/components/sections/Testimonials.astro';
+import CtaBand from '@/components/sections/CtaBand.astro';
+import { site } from '@/data/site';
+import type { ServicePage } from '@/data/services';
+import Hero from './Hero.astro';
+import Metrics from './Metrics.astro';
+import LogoRow from './LogoRow.astro';
+import Quotes from './Quotes.astro';
+import Split from './Split.astro';
+import Cards from './Cards.astro';
+import Pillars from './Pillars.astro';
+import Accordion from './Accordion.astro';
+import Gallery from './Gallery.astro';
+import Cases from './Cases.astro';
+import Fit from './Fit.astro';
+import Table from './Table.astro';
+import Pricing from './Pricing.astro';
+import Versus from './Versus.astro';
+import Roi from './Roi.astro';
+import DemoForm from './DemoForm.astro';
+import FaqSplit from './FaqSplit.astro';
+import Cta from './Cta.astro';
+import Prose from './Prose.astro';
+
+interface Props {
+  page: ServicePage;
+}
+const { page } = Astro.props;
+const base = Astro.site ?? site.url;
+const url = new URL(page.path, base).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: page.name,
+    serviceType: page.name,
+    description: page.description,
+    url,
+    areaServed: 'Worldwide',
+    provider: { '@type': 'Organization', name: site.name, url: site.url },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', base).href },
+      { '@type': 'ListItem', position: 2, name: page.name, item: url },
+    ],
+  },
+];
+---
+
+<BaseLayout title={page.title} description={page.description} jsonLd={jsonLd}>
+  <div class="svc-page">
+    {
+      page.blocks.map((block, i) => {
+        const uid = `b${i}`;
+        switch (block.kind) {
+          case 'hero':
+            return <Hero block={block} />;
+          case 'metrics':
+            return <Metrics block={block} />;
+          case 'logos':
+            return block.logos ? (
+              <LogoRow block={{ ...block, logos: block.logos }} uid={uid} />
+            ) : (
+              <LogoWall heading={block.heading} limit={block.limit} />
+            );
+          case 'quotes':
+            return <Quotes block={block} uid={uid} />;
+          case 'testimonials':
+            return (
+              <Testimonials
+                heading={block.heading}
+                items={block.items?.map((q) => ({ ...q, brand: q.brand ?? q.name }))}
+              />
+            );
+          case 'split':
+            return <Split block={block} uid={uid} />;
+          case 'cards':
+            return <Cards block={block} uid={uid} />;
+          case 'pillars':
+            return <Pillars block={block} uid={uid} />;
+          case 'accordion':
+            return <Accordion block={block} uid={uid} />;
+          case 'gallery':
+            return <Gallery block={block} uid={uid} />;
+          case 'cases':
+            return <Cases block={block} uid={uid} />;
+          case 'fit':
+            return <Fit block={block} uid={uid} />;
+          case 'table':
+            return <Table block={block} uid={uid} />;
+          case 'pricing':
+            return <Pricing block={block} uid={uid} />;
+          case 'versus':
+            return <Versus block={block} uid={uid} />;
+          case 'roi':
+            return <Roi block={block} uid={uid} />;
+          case 'form':
+            return <DemoForm block={block} uid={uid} />;
+          case 'faq':
+            return <FaqSplit block={block} uid={uid} />;
+          case 'cta':
+            return <Cta block={block} uid={uid} />;
+          case 'ctaBand':
+            return <CtaBand title={block.title} body={block.body} checklist={block.checklist} cta={block.cta} />;
+          case 'prose':
+            return <Prose block={block} uid={uid} />;
+        }
+      })
+    }
+  </div>
+</BaseLayout>

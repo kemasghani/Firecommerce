@@ -1,0 +1,221 @@
+---
+/**
+ * Filterable card grid. Interface: give it facets and fill the slot with <FilterItem> children.
+ *
+ *   <FilterGrid label="Filter posts" facets={[{ key: 'category', label: 'Category', options }]} noun={['post', 'posts']}>
+ *     {posts.map((p) => <FilterItem filters={{ category: p.data.categories }}><PostCard … /></FilterItem>)}
+ *   </FilterGrid>
+ *
+ * - Each facet renders as a row of native radio "pills" (an "All" option first), so keyboard and
+ *   screen-reader behaviour is the browser's. Facets combine with AND; values inside a facet with OR.
+ * - Option labels and item values are matched through the same `slug()`, so callers pass plain labels.
+ * - A ~0.6 KB script hides non-matching items and announces the count in a polite live region.
+ *   Without JS every item stays visible (the full list is the server-rendered default).
+ */
+import { slug } from './utils';
+
+export interface Facet {
+  /** Lowercase identifier, e.g. "category". Must match the keys passed to <FilterItem filters>. */
+  key: string;
+  label: string;
+  options: readonly string[];
+  /** Label of the reset option. Defaults to "All". */
+  allLabel?: string;
+}
+
+interface Props {
+  facets: Facet[];
+  /** Accessible name for the controls. */
+  label: string;
+  /** Singular and plural noun for the live count, e.g. ['post', 'posts']. */
+  noun: [string, string];
+  /** Total items (for the initial, server-rendered count). */
+  total: number;
+  /** Minimum card width before the grid wraps. */
+  min?: string;
+}
+
+const { facets, label, noun, total, min = '18rem' } = Astro.props;
+const uid = `fg-${slug(label)}`;
+const countText = (n: number) => `Showing ${n} ${n === 1 ? noun[0] : noun[1]}`;
+---
+
+<filter-grid class="fg" data-one={noun[0]} data-many={noun[1]}>
+  <form class="fg__controls" aria-label={label}>
+    {
+      facets.map((f) => (
+        <fieldset class="fg__facet">
+          <legend class="fg__legend">{f.label}</legend>
+          <div class="fg__options">
+            <label class="fg__pill">
+              <input type="radio" name={f.key} value="" checked />
+              <span>{f.allLabel ?? 'All'}</span>
+            </label>
+            {f.options.map((o) => (
+              <label class="fg__pill">
+                <input type="radio" name={f.key} value={slug(o)} />
+                <span>{o}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))
+    }
+  </form>
+
+  <p class="fg__status" role="status" aria-live="polite" id={`${uid}-status`} data-status>{countText(total)}</p>
+
+  <ul role="list" class="fg__grid" style={`--fg-min: ${min}`} aria-describedby={`${uid}-status`}>
+    <slot />
+  </ul>
+
+  <div class="fg__empty" data-empty hidden>
+    <p>Nothing matches those filters yet.</p>
+    <button type="button" class="fg__clear" data-clear>Clear filters</button>
+  </div>
+</filter-grid>
+
+<script>
+  class FilterGrid extends HTMLElement {
+    connectedCallback() {
+      const form = this.querySelector('form')!;
+      const items = [...this.querySelectorAll<HTMLElement>('[data-filter-item]')];
+      const status = this.querySelector<HTMLElement>('[data-status]')!;
+      const empty = this.querySelector<HTMLElement>('[data-empty]')!;
+      const { one, many } = this.dataset;
+
+      const apply = () => {
+        const active = [...new FormData(form)].filter(([, v]) => v !== '') as [string, string][];
+        let shown = 0;
+        for (const item of items) {
+          const match = active.every(([key, value]) => (item.dataset[`f-${key}`.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())] ?? '').split(' ').includes(value));
+          item.hidden = !match;
+          if (match) shown++;
+        }
+        status.textContent = `Showing ${shown} ${shown === 1 ? one : many}`;
+        empty.hidden = shown > 0;
+      };
+
+      form.addEventListener('change', apply);
+      this.querySelector('[data-clear]')?.addEventListener('click', () => {
+        form.reset();
+        apply();
+        form.querySelector<HTMLInputElement>('input:checked')?.focus();
+      });
+      // Restore state after back/forward navigation (the browser may keep checked radios).
+      apply();
+    }
+  }
+  customElements.define('filter-grid', FilterGrid);
+</script>
+
+<style>
+  .fg {
+    display: block;
+  }
+  .fg__controls {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .fg__facet {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    border: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .fg__legend {
+    float: left;
+    padding: 0;
+    margin-right: 0.25rem;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--c-subtle);
+    min-width: 6.5rem;
+  }
+  .fg__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .fg__pill {
+    position: relative;
+    cursor: pointer;
+  }
+  .fg__pill input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .fg__pill span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--c-line-soft);
+    background: var(--c-bg-soft);
+    color: var(--c-muted);
+    font-size: 0.95rem;
+    line-height: 1.2;
+    transition:
+      background-color 0.2s var(--ease-out),
+      color 0.2s var(--ease-out),
+      border-color 0.2s var(--ease-out);
+  }
+  .fg__pill:hover span {
+    border-color: var(--c-line);
+    color: var(--c-ink);
+  }
+  .fg__pill input:checked + span {
+    background: var(--c-blue);
+    border-color: var(--c-blue);
+    color: #fff;
+  }
+  .fg__pill input:focus-visible + span {
+    outline: 2px solid var(--c-blue);
+    outline-offset: 3px;
+  }
+  .fg__status {
+    margin-bottom: 1.25rem;
+    font-size: var(--fs-small);
+    color: var(--c-subtle);
+  }
+  .fg__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--fg-min)), 1fr));
+    gap: clamp(1rem, 0.5rem + 1.5vw, 1.75rem);
+  }
+  .fg__grid > :global([hidden]) {
+    display: none;
+  }
+  .fg__empty {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    padding: 3rem 1rem;
+    text-align: center;
+    color: var(--c-body);
+  }
+  .fg__empty[hidden] {
+    display: none;
+  }
+  .fg__clear {
+    color: var(--c-blue);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  @media (max-width: 640px) {
+    .fg__legend {
+      float: none;
+      width: 100%;
+    }
+  }
+</style>

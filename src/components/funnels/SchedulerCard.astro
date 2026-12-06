@@ -1,0 +1,116 @@
+---
+/**
+ * Static stand-in for the original's embedded scheduler (no third-party iframe, no script).
+ * The mini calendar is decorative; the native form beside it is the real way to book.
+ */
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  title: string;
+  meta: string[];
+  note: string;
+}
+
+const { title, meta, note } = Astro.props;
+const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+const slots = ['10:00', '11:30', '14:00', '15:30'];
+---
+
+<aside class="sched" aria-label="Diagnostic call details">
+  <div class="sched__head">
+    <span class="sched__icon"><Icon name="calendar" size={22} /></span>
+    <p class="sched__title">{title}</p>
+  </div>
+  <ul role="list" class="sched__meta">
+    {
+      meta.map((m) => (
+        <li>
+          <Icon name="check" size={16} strokeWidth={2.5} />
+          {m}
+        </li>
+      ))
+    }
+  </ul>
+  <div class="sched__cal" aria-hidden="true">
+    <div class="sched__days">
+      {days.map((d, i) => <span class:list={['sched__day', { 'is-on': i === 1 }]}>{d}</span>)}
+    </div>
+    <div class="sched__slots">
+      {slots.map((s) => <span class="sched__slot">{s}</span>)}
+    </div>
+  </div>
+  <p class="sched__note">{note}</p>
+</aside>
+
+<style>
+  .sched {
+    display: grid;
+    align-content: start;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+    border-radius: var(--radius);
+    background: var(--c-blue);
+    color: #fff;
+  }
+  .sched__head {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  .sched__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.12);
+  }
+  .sched__title {
+    font-size: var(--fs-h3);
+    line-height: 1.25;
+  }
+  .sched__meta {
+    display: grid;
+    gap: 0.6rem;
+    color: rgb(255 255 255 / 0.85);
+  }
+  .sched__meta li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .sched__cal {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: var(--radius-sm);
+    background: rgb(255 255 255 / 0.08);
+  }
+  .sched__days,
+  .sched__slots {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.4rem;
+  }
+  .sched__slots {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .sched__day,
+  .sched__slot {
+    padding: 0.5rem 0.25rem;
+    border-radius: 0.5rem;
+    text-align: center;
+    font-size: 0.85rem;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    color: rgb(255 255 255 / 0.8);
+  }
+  .sched__day.is-on {
+    background: #fff;
+    color: var(--c-blue);
+  }
+  .sched__note {
+    font-size: 0.95rem;
+    color: rgb(255 255 255 / 0.8);
+  }
+</style>

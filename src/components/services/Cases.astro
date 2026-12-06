@@ -1,0 +1,423 @@
+---
+/**
+ * Case studies in three looks:
+ *  - rows: metric card + story (CRO services)
+ *  - showcase: big panel with highlights, callouts and a client quote (redesigns)
+ *  - quotes: swipeable quote panels with a headline metric (landing pages)
+ */
+import Icon from '@/components/ui/Icon.astro';
+import Media from '@/components/ui/Media.astro';
+import type { CasesBlock } from '@/data/services';
+import { initials } from '@/lib/text';
+import Section from './Section.astro';
+import Heading from './Heading.astro';
+import { fmt } from './fmt';
+
+interface Props {
+  block: CasesBlock;
+  uid: string;
+}
+const { block: b, uid } = Astro.props;
+const titleId = `${uid}-title`;
+---
+
+<Section tone={b.tone} id={b.id} labelledby={titleId}>
+  <Heading title={b.title} body={b.body} id={titleId} />
+
+  {
+    b.style === 'rows' && (
+      <ol role="list" class="rows">
+        {b.items.map((c) => (
+          <li class="row">
+            <div class="row__card">
+              <div class="row__logo">
+                <Media variant="logo" alt={`${c.brand} logo`} label={c.brand} ratio="3 / 1" />
+              </div>
+              {c.metric && (
+                <p class="row__metric">
+                  {c.metric.value}
+                  {c.metric.unit && <span>{c.metric.unit}</span>}
+                </p>
+              )}
+              {c.metric && <p class="row__label">{c.metric.label}</p>}
+            </div>
+            <div class="row__story">
+              <h3 class="h3 row__title">{c.title}</h3>
+              {c.body?.map((p) => <p set:html={fmt(p)} />)}
+              {c.href && <a class="row__link" href={c.href}>{c.linkLabel ?? 'Read the case study'}</a>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+
+  {
+    b.style === 'showcase' && (
+      <ol role="list" class="show">
+        {b.items.map((c) => (
+          <li class="show__item">
+            <div class="show__panel">
+              <Media alt={`${c.brand} redesign, desktop and mobile`} label={`${c.brand} redesign`} ratio="4 / 3" variant="screen" class="show__media" />
+              <div class="show__copy">
+                <div class="show__logo">
+                  <Media variant="logo" alt={`${c.brand} logo`} label={c.brand} ratio="3 / 1" />
+                </div>
+                <h3 class="h2 show__title">{c.title}</h3>
+                {c.body?.map((p) => <p class="show__p" set:html={fmt(p)} />)}
+                {c.highlights && (
+                  <ul role="list" class="show__hl">
+                    {c.highlights.map((h) => (
+                      <li>
+                        <span class="show__check" aria-hidden="true"><Icon name="check" size={12} strokeWidth={2.75} /></span>
+                        {h}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+            {c.callouts && (
+              <ul role="list" class="show__callouts">
+                {c.callouts.map((t, i) => (
+                  <li>
+                    <Media alt="" label={`${c.brand} detail ${i + 1}`} ratio="16 / 10" variant="screen" class="show__thumb" />
+                    <p set:html={fmt(t)} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {c.quote && (
+              <figure class="show__quote">
+                <figcaption class="show__who">
+                  <Media variant="avatar" alt="" label={initials(c.quote.name)} ratio="1" class="show__avatar" />
+                  <span>
+                    <span class="show__name">{c.quote.name}</span>
+                    <span class="show__role">{c.quote.role}</span>
+                  </span>
+                </figcaption>
+                <div>
+                  <blockquote><p>“{c.quote.quote}”</p></blockquote>
+                  {c.quote.result && <p class="show__result">{c.quote.result}</p>}
+                  {c.href && <a class="row__link" href={c.href}>{c.linkLabel ?? 'Read the case study →'}<span class="visually-hidden"> about {c.brand}</span></a>}
+                </div>
+              </figure>
+            )}
+          </li>
+        ))}
+      </ol>
+    )
+  }
+
+  {
+    b.style === 'quotes' && (
+      <ol role="list" class="qp" tabindex="0" aria-label="Landing page case studies">
+        {b.items.map((c) => (
+          <li class="qp__item">
+            <div class="qp__copy">
+              <p class="qp__eyebrow">Case Study</p>
+              <h3 class="visually-hidden">{c.title}</h3>
+              {c.quote && (
+                <figure class="qp__fig">
+                  <blockquote><p set:html={`“${fmt(c.quote.quote)}”`} /></blockquote>
+                  <figcaption class="qp__who">
+                    <span>
+                      <span class="show__name">{c.quote.name}</span>
+                      <span class="show__role">{c.quote.role}</span>
+                    </span>
+                    <span class="qp__logo"><Media variant="logo" alt={`${c.brand} logo`} label={c.brand} ratio="4 / 1" /></span>
+                  </figcaption>
+                </figure>
+              )}
+              {c.href && <a class="row__link" href={c.href}>{c.linkLabel}</a>}
+              {c.metric && (
+                <p class="qp__metric">
+                  <span class="qp__metric-value">{c.metric.value}</span>
+                  <span class="qp__metric-label">{c.metric.label}</span>
+                </p>
+              )}
+            </div>
+            <Media alt={`${c.brand} landing page, desktop and mobile`} label={`${c.brand} landing page`} ratio="1 / 1" variant="screen" class="qp__media" />
+          </li>
+        ))}
+      </ol>
+    )
+  }
+</Section>
+
+<style>
+  /* rows */
+  .rows {
+    display: grid;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    gap: clamp(2rem, 1rem + 4vw, 6rem);
+    align-items: start;
+    padding-block: clamp(2rem, 1.5rem + 2vw, 3rem);
+    border-bottom: 1px solid var(--c-line-soft);
+  }
+  .row:first-child {
+    padding-top: 0;
+  }
+  .row__card {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    border-radius: var(--radius);
+    background: var(--c-bg-soft);
+    box-shadow: var(--shadow-card);
+  }
+  .row__logo {
+    width: 8rem;
+    filter: grayscale(1);
+  }
+  .row__metric {
+    margin-top: 2rem;
+    font-size: clamp(2rem, 1.5rem + 1.5vw, 2.75rem);
+    line-height: 1.1;
+    color: var(--c-ink);
+    letter-spacing: -0.02em;
+  }
+  .row__metric span {
+    margin-left: 0.4rem;
+    font-size: 0.9rem;
+    letter-spacing: 0;
+    color: var(--c-muted);
+  }
+  .row__label {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--c-line);
+    font-size: 0.9rem;
+    color: var(--c-body);
+  }
+  .row__story {
+    display: grid;
+    gap: 1rem;
+    color: var(--c-body);
+    line-height: 1.6;
+  }
+  .row__title {
+    color: var(--c-ink);
+  }
+  .row__link {
+    justify-self: start;
+    color: var(--c-blue);
+    font-weight: 500;
+    font-size: 0.95rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* showcase */
+  .show {
+    display: grid;
+    gap: clamp(3rem, 2rem + 4vw, 6rem);
+  }
+  .show__item {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .show__panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 1rem + 3vw, 4rem);
+    align-items: center;
+    padding: clamp(1.5rem, 1rem + 2vw, 3rem);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(110deg, var(--c-tan-300), var(--c-tan-400));
+  }
+  :global(.show__media) {
+    border-radius: var(--radius);
+  }
+  .show__copy {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  .show__logo {
+    width: 9rem;
+    filter: grayscale(1);
+  }
+  .show__title {
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  }
+  .show__p {
+    color: var(--c-body);
+    line-height: 1.55;
+  }
+  .show__hl {
+    display: grid;
+    gap: 0.6rem;
+    width: 100%;
+  }
+  .show__hl li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 1rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-bg-soft);
+    color: var(--c-ink);
+    font-size: 0.95rem;
+  }
+  .show__check {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--c-blue);
+    color: #fff;
+  }
+  .show__callouts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  .show__callouts li {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+    color: var(--c-body);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .show__callouts :global(strong) {
+    color: var(--c-ink);
+  }
+  :global(.show__thumb) {
+    border-radius: var(--radius);
+  }
+  .show__quote {
+    display: grid;
+    grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr);
+    gap: 1.5rem 2.5rem;
+    align-items: center;
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2.25rem);
+    border: 1px solid var(--c-line-soft);
+    border-radius: var(--radius);
+    background: var(--c-bg-soft);
+  }
+  .show__quote blockquote {
+    font-size: clamp(1.05rem, 1rem + 0.4vw, 1.25rem);
+    color: var(--c-ink);
+    line-height: 1.45;
+  }
+  .show__who {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .show__who :global(.show__avatar) {
+    width: 2.75rem;
+    flex: none;
+    border-radius: 50%;
+  }
+  .show__name {
+    display: block;
+    color: var(--c-ink);
+    font-weight: 500;
+  }
+  .show__role {
+    display: block;
+    color: var(--c-muted);
+    font-size: 0.875rem;
+  }
+  .show__result {
+    margin-block: 0.75rem;
+    color: var(--c-body);
+    font-size: 0.95rem;
+  }
+
+  /* quote panels */
+  .qp {
+    position: relative; /* contains the visually-hidden headings inside the scroller */
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    gap: 1.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    padding-bottom: 1rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-line) transparent;
+  }
+  .qp__item {
+    scroll-snap-align: start;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: clamp(1.5rem, 1rem + 3vw, 4rem);
+    align-items: center;
+    padding: clamp(1.5rem, 1rem + 3vw, 3.5rem);
+    border-radius: var(--radius-lg);
+    background: var(--c-bg-soft);
+  }
+  .qp__copy {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+  .qp__eyebrow {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c-sienna-text);
+  }
+  .qp__fig blockquote {
+    color: var(--c-ink);
+    font-size: clamp(1.05rem, 1rem + 0.35vw, 1.2rem);
+    line-height: 1.5;
+  }
+  .qp__who {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--c-line-soft);
+  }
+  .qp__logo {
+    flex: none;
+    width: 9rem;
+    filter: grayscale(1);
+  }
+  .qp__metric {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 12rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius);
+    background: var(--c-tan-300);
+  }
+  .qp__metric-value {
+    font-size: 2rem;
+    line-height: 1.1;
+    color: var(--c-sienna-text);
+  }
+  .qp__metric-label {
+    font-size: 0.85rem;
+    color: var(--c-muted);
+  }
+  :global(.qp__media) {
+    border-radius: var(--radius);
+  }
+  @media (max-width: 900px) {
+    .row,
+    .show__panel,
+    .show__quote,
+    .qp__item {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .show__callouts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .qp {
+      grid-auto-columns: 92%;
+    }
+  }
+</style>

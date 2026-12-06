@@ -1,0 +1,137 @@
+---
+import { jsonLd as serializeJsonLd } from '@/lib/text';
+/**
+ * FAQ with a sticky intro column and native <details> answers (first open), like the original.
+ * Answers stay in the DOM, so they're indexable; emits FAQPage JSON-LD.
+ */
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import type { FaqBlock } from '@/data/services';
+import Section from './Section.astro';
+import AsideLine from './Aside.astro';
+
+interface Props {
+  block: FaqBlock;
+  uid: string;
+}
+const { block: b, uid } = Astro.props;
+const titleId = `${uid}-title`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: b.items.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') },
+  })),
+};
+---
+
+<Section tone={b.tone} id={b.id} labelledby={titleId}>
+  <div class="fq">
+    <div class="fq__intro">
+      <h2 id={titleId} class="h2 fq__title">{b.title}</h2>
+      {b.body && <p class="fq__body">{b.body}</p>}
+      <Button href={b.cta.href}>{b.cta.label}</Button>
+      {b.asides?.map((a) => <AsideLine aside={a} />)}
+    </div>
+    <div class="fq__list">
+      {
+        b.items.map((f, i) => (
+          <details class="fq__item" open={i === 0}>
+            <summary class="fq__q">
+              <h3 class="fq__qt">{f.q}</h3>
+              <span class="fq__icon" aria-hidden="true">
+                <Icon name="plus" size={16} class="fq__plus" />
+                <Icon name="minus" size={16} class="fq__minus" />
+              </span>
+            </summary>
+            <p class="fq__a" set:html={f.a} />
+          </details>
+        ))
+      }
+    </div>
+  </div>
+  <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
+</Section>
+
+<style>
+  .fq {
+    display: grid;
+    grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.45fr);
+    gap: clamp(2rem, 1rem + 3vw, 4rem);
+    align-items: start;
+  }
+  .fq__intro {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+  }
+  .fq__title {
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  }
+  .fq__body {
+    color: var(--c-body);
+  }
+  .fq__list {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .fq__item {
+    border-radius: var(--radius);
+    background: var(--c-tan-300);
+    box-shadow: 0 2px 0 0 var(--c-line-soft);
+  }
+  .fq__q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.15rem 1.25rem 1.15rem 1.5rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .fq__q::-webkit-details-marker {
+    display: none;
+  }
+  .fq__qt {
+    font-size: clamp(1.02rem, 0.98rem + 0.2vw, 1.15rem);
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--c-ink);
+  }
+  .fq__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    border: 1px solid var(--c-line);
+    background: var(--c-bg-soft);
+    color: var(--c-ink);
+  }
+  .fq__item :global(.fq__minus),
+  .fq__item[open] :global(.fq__plus) {
+    display: none;
+  }
+  .fq__item[open] :global(.fq__minus) {
+    display: block;
+  }
+  .fq__a {
+    padding: 0 1.5rem 1.35rem;
+    color: var(--c-body);
+    font-size: 0.975rem;
+    line-height: 1.6;
+  }
+  @media (max-width: 900px) {
+    .fq {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .fq__intro {
+      position: static;
+    }
+  }
+</style>

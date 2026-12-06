@@ -1,0 +1,104 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Button from '@/components/ui/Button.astro';
+import CaseStudyCard from '@/components/content/CaseStudyCard.astro';
+import QuoteCard from '@/components/content/QuoteCard.astro';
+import { getCaseStudies, caseStudyHref } from '@/components/content/queries';
+import { breadcrumbJsonLd } from '@/components/content/utils';
+import { caseStudiesPage as page } from '@/data/content';
+import { site } from '@/data/site';
+
+const studies = await getCaseStudies();
+const featured = page.featuredQuotes.flatMap(({ slug, badge }) => {
+  const entry = studies.find((s) => s.id === slug);
+  return entry?.data.testimonial ? [{ entry, badge, testimonial: entry.data.testimonial }] : [];
+});
+
+const jsonLd = [
+  breadcrumbJsonLd([
+    { label: 'Home', href: '/' },
+    { label: 'Case Studies', href: '/case-studies' },
+  ]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: page.indexHeading,
+    itemListElement: studies.map((s, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: s.data.result,
+      url: new URL(caseStudyHref(s), site.url).href,
+    })),
+  },
+];
+---
+
+<BaseLayout title={page.title} description={page.description} jsonLd={jsonLd}>
+  <PageHero title={page.heading} body={page.body} primary={page.heroCta} />
+
+  <section class="section section--flush-top" aria-labelledby="quotes-title">
+    <div class="container">
+      <SectionHeading title={page.quotesHeading} id="quotes-title" />
+      <ul role="list" class="quotes">
+        {
+          featured.map(({ entry, badge, testimonial }) => (
+            <li>
+              <QuoteCard brand={entry.data.brand} badge={badge} {...testimonial} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--flush-top" aria-labelledby="index-title">
+    <div class="container">
+      <SectionHeading title={page.indexHeading} id="index-title" />
+      <ul role="list" class="grid">
+        {
+          studies.map((s) => (
+            <li>
+              <CaseStudyCard entry={s} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--flush-top" aria-labelledby="closing-title">
+    <div class="container">
+      <div class="panel closing">
+        <h2 id="closing-title" class="h2">{page.closing.title}</h2>
+        <Button href={page.closing.cta.href} size="lg" icon="arrow-right">{page.closing.cta.label}</Button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .quotes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: clamp(1rem, 0.5rem + 1.5vw, 1.75rem);
+    margin-top: 2.5rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: clamp(1rem, 0.5rem + 1.5vw, 1.75rem);
+    margin-top: 2.5rem;
+  }
+  .closing {
+    display: grid;
+    justify-items: center;
+    gap: 1.75rem;
+    padding: clamp(2.5rem, 1.5rem + 4vw, 4.5rem) clamp(1.5rem, 1rem + 4vw, 5rem);
+    text-align: center;
+  }
+  .closing h2 {
+    max-width: 30ch;
+  }
+</style>

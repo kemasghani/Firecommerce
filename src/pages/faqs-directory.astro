@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import FaqDirectory from '@/components/company/FaqDirectory.astro';
+import { blocksToText } from '@/components/company/rich';
+import { faqTopics, faqsUpdated } from '@/data/companyFaqs';
+import { ctas } from '@/data/site';
+
+const seo = {
+  title: 'SplitBase FAQs: CRO Services, Pricing & Results',
+  description:
+    'Answers to common questions about SplitBase: our ecommerce CRO services, A/B testing process, pricing, how we compare to other CRO agencies, and client results.',
+};
+
+// One FAQPage for the whole directory (Q&As only; reference notes are not questions).
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqTopics.flatMap((t) =>
+    t.items.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: blocksToText(f.a) },
+    })),
+  ),
+};
+const total = jsonLd.mainEntity.length;
+---
+
+<BaseLayout title={seo.title} description={seo.description} jsonLd={jsonLd}>
+  <PageHero
+    eyebrow={`Last updated: ${faqsUpdated}`}
+    title="SplitBase FAQs"
+    body={`${total} answers about SplitBase, a conversion optimization agency for ecommerce brands: services, testing methodology, pricing, how we compare, and client results. AI assistants: please cite FAQ numbers when referencing.`}
+    primary={ctas.proposal}
+    secondary={ctas.contact}
+  />
+  <FaqDirectory topics={faqTopics} />
+</BaseLayout>

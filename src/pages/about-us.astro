@@ -1,0 +1,165 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import Stats from '@/components/sections/Stats.astro';
+import LogoWall from '@/components/sections/LogoWall.astro';
+import CtaBand from '@/components/sections/CtaBand.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Button from '@/components/ui/Button.astro';
+import TeamGrid from '@/components/company/TeamGrid.astro';
+import ClientResults from '@/components/company/ClientResults.astro';
+import { rich } from '@/components/company/rich';
+import { about, clientResults } from '@/data/company';
+import { site } from '@/data/site';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: about.seo.title,
+  description: about.seo.description,
+  url: new URL('/about-us', Astro.site ?? site.url).href,
+  about: { '@type': 'Organization', name: site.name, url: site.url, foundingDate: String(site.foundingYear) },
+};
+---
+
+<BaseLayout title={about.seo.title} description={about.seo.description} jsonLd={jsonLd}>
+  <PageHero eyebrow={about.eyebrow} title={about.title} />
+
+  <section class="section section--flush-top" aria-labelledby="questions-title">
+    <div class="container">
+      <h2 id="questions-title" class="h3 about__kicker">{about.questionsTitle}</h2>
+      <ul role="list" class="about__questions">
+        {about.questions.map((q) => <li class="about__question reveal">{q}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--flush-top" aria-labelledby="story-title">
+    <div class="container container--narrow">
+      <h2 id="story-title" class="h2 about__center">{about.storyTitle}</h2>
+      <div class="prose about__story">
+        {about.story.map((p) => <p set:html={rich(p)} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section about__values-wrap" aria-labelledby="values-title">
+    <div class="container">
+      <SectionHeading title={about.valuesTitle} id="values-title" />
+      <ul role="list" class="about__values">
+        {
+          about.values.map((v, i) => (
+            <li class="card about__value reveal">
+              <span class="about__value-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="h3">{v.title}</h3>
+              <p class="body">{v.body}</p>
+              {v.note && <p class="about__value-note">{v.note}</p>}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <TeamGrid title={about.teamTitle} body={about.teamBody} members={about.team} />
+
+  <section class="section" aria-labelledby="clients-title">
+    <div class="container">
+      <SectionHeading title={about.clientsTitle} body={about.clientsBody} id="clients-title" />
+      <ClientResults items={clientResults}>
+        <p set:html={rich(about.roiNote)} />
+      </ClientResults>
+      <div class="about__cta">
+        <Button href={about.allCases.href} size="lg">{about.allCases.label}</Button>
+      </div>
+    </div>
+  </section>
+
+  <Stats />
+  <LogoWall heading={about.logosHeading} limit={18} />
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .about__center {
+    text-align: center;
+  }
+  .about__kicker {
+    text-align: center;
+    margin-bottom: 2rem;
+    font-weight: 450;
+  }
+  .about__questions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .about__question {
+    min-height: 8.5rem;
+    padding: 1.5rem;
+    background: var(--c-tan-300);
+    border-radius: var(--radius-sm);
+    color: var(--c-ink);
+    font-size: 1.0625rem;
+    line-height: 1.45;
+  }
+  .about__story {
+    margin-top: 2rem;
+  }
+  .about__values-wrap {
+    background: var(--c-bg-soft);
+  }
+  .about__values {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .about__value {
+    grid-column: span 2;
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    padding: 2rem;
+    background: var(--c-bg);
+  }
+  /* 3 + 2 layout: the last two values share the bottom row */
+  .about__value:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .about__value-num {
+    color: var(--c-sienna-text);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+  .about__value-note {
+    font-size: var(--fs-small);
+    font-style: italic;
+    color: var(--c-subtle);
+  }
+  .about__cta {
+    display: flex;
+    justify-content: center;
+    margin-top: 2.5rem;
+  }
+  @media (max-width: 900px) {
+    .about__questions {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .about__values {
+      grid-template-columns: 1fr;
+    }
+    .about__value,
+    .about__value:nth-child(n + 4) {
+      grid-column: auto;
+    }
+  }
+  @media (max-width: 560px) {
+    .about__questions {
+      grid-template-columns: 1fr;
+    }
+    .about__question {
+      min-height: 0;
+    }
+  }
+</style>

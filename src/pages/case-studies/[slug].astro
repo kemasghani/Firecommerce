@@ -1,0 +1,268 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Media from '@/components/ui/Media.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Breadcrumbs from '@/components/content/Breadcrumbs.astro';
+import QuoteCard from '@/components/content/QuoteCard.astro';
+import CaseStudyCard from '@/components/content/CaseStudyCard.astro';
+import { caseStudyHref, getCaseStudies, nextCaseStudies, type CaseStudy } from '@/components/content/queries';
+import { articleJsonLd, breadcrumbJsonLd } from '@/components/content/utils';
+import { caseStudyDetail as copy } from '@/data/content';
+
+export async function getStaticPaths() {
+  const all = await getCaseStudies();
+  return all.map((study) => ({ params: { slug: study.id }, props: { study, all } }));
+}
+
+interface Props {
+  study: CaseStudy;
+  all: CaseStudy[];
+}
+
+const { study, all } = Astro.props;
+const { brand, title, excerpt, services, metrics, client, challenge, approach, results, testimonial, hue } = study.data;
+const path = caseStudyHref(study);
+const more = nextCaseStudies(all, study);
+
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Case Studies', href: '/case-studies' },
+  { label: brand, href: path },
+];
+const jsonLd = [
+  articleJsonLd({ headline: title, description: excerpt, path, section: services }),
+  breadcrumbJsonLd(crumbs),
+];
+---
+
+<BaseLayout title={`${title} | SplitBase`} description={excerpt} jsonLd={jsonLd}>
+  <section class="hero" aria-labelledby="page-title">
+    <div class="container">
+      <Breadcrumbs crumbs={crumbs} class="hero__crumbs" />
+      <div class:list={['hero__inner', { 'hero__inner--split': testimonial }]}>
+        <div class="hero__copy">
+          <Media variant="logo" alt={`${brand} logo`} label={brand} ratio="4 / 1" class="hero__logo" />
+          <h1 id="page-title" class="h1 hero__title">{title}</h1>
+          <ul role="list" class="hero__services" aria-label="Services provided">
+            {services.map((s) => <li>{s}</li>)}
+          </ul>
+          <Button href="#story" variant="outline" icon="arrow-down">{copy.continueLabel}</Button>
+        </div>
+        {testimonial && <QuoteCard {...testimonial} />}
+      </div>
+    </div>
+  </section>
+
+  <section class="metrics" aria-label="Key results">
+    <div class="container">
+      <dl class="metrics__list panel">
+        {
+          metrics.map((m) => (
+            <div class="metrics__item">
+              <dt class="metrics__label">{m.label}</dt>
+              <dd class="metrics__value">{m.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <div class="section story" id="story">
+    <div class="container container--narrow story__inner">
+      <section class="story__block">
+        <h2 id="story-client" class="h2">{copy.sections.client}</h2>
+        <p class="body">{client}</p>
+      </section>
+      <section class="story__block">
+        <h2 class="h2">{copy.sections.challenge}</h2>
+        <p class="body">{challenge}</p>
+      </section>
+      <Media alt="" label={`${brand} project imagery`} ratio="16 / 9" hue={hue} class="story__media" />
+      <section class="story__block">
+        <h2 class="h2">{copy.sections.approach}</h2>
+        <ul role="list" class="story__steps">
+          {
+            approach.map((a) => (
+              <li>
+                <span class="story__check">
+                  <Icon name="check" size={14} strokeWidth={2.5} />
+                </span>
+                {a}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+      <section class="story__block story__results panel">
+        <h2 class="h2">{copy.sections.results}</h2>
+        <p class="body">{results}</p>
+        {
+          testimonial && (
+            <blockquote class="story__quote">
+              <p>“{testimonial.quote}”</p>
+              <footer>
+                — {testimonial.name}, {testimonial.role}
+              </footer>
+            </blockquote>
+          )
+        }
+        <p class="body story__closing">{copy.closing.body}</p>
+        <Button href={copy.closing.cta.href} size="lg">{copy.closing.cta.label}</Button>
+      </section>
+    </div>
+  </div>
+
+  <section class="section section--flush-top" aria-labelledby="more-title">
+    <div class="container">
+      <h2 id="more-title" class="h2 more__title">{copy.moreHeading}</h2>
+      <ul role="list" class="more__grid">
+        {
+          more.map((s) => (
+            <li>
+              <CaseStudyCard entry={s} variant="more" />
+            </li>
+          ))
+        }
+      </ul>
+      <p class="more__all">
+        <Button href="/case-studies" variant="outline">View all case studies</Button>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-top: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    padding-bottom: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
+  }
+  .hero :global(.hero__crumbs) {
+    margin-bottom: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  }
+  .hero__inner {
+    display: grid;
+    gap: clamp(2rem, 1rem + 4vw, 4.5rem);
+    align-items: center;
+  }
+  .hero__inner--split {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  .hero__copy {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+  .hero__copy :global(.hero__logo) {
+    width: 10rem;
+    justify-items: start;
+  }
+  .hero__services {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .hero__services li {
+    padding: 0.4rem 0.9rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-bg-soft);
+    border: 1px solid var(--c-line-soft);
+    color: var(--c-muted);
+    font-size: var(--fs-small);
+  }
+  .metrics__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1.5rem;
+    padding: clamp(1.75rem, 1rem + 3vw, 3rem);
+  }
+  .metrics__item {
+    display: grid;
+    align-content: start;
+    gap: 0.4rem;
+    text-align: center;
+  }
+  .metrics__value {
+    order: -1;
+    font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+    line-height: 1.1;
+    color: var(--c-blue);
+    letter-spacing: -0.02em;
+  }
+  .metrics__label {
+    color: var(--c-body);
+  }
+  .story__inner {
+    display: grid;
+    gap: clamp(2rem, 1.5rem + 2vw, 3rem);
+  }
+  .story__block {
+    display: grid;
+    gap: 1rem;
+  }
+  .story__inner :global(.story__media) {
+    border-radius: var(--radius-lg);
+  }
+  .story__steps {
+    display: grid;
+    gap: 0.9rem;
+    color: var(--c-body);
+    font-size: 1.0625rem;
+  }
+  .story__steps li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+  .story__check {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: 0.1rem;
+    border-radius: 50%;
+    background: var(--c-blue);
+    color: #fff;
+  }
+  .story__results {
+    justify-items: start;
+    gap: 1.25rem;
+    padding: clamp(1.75rem, 1rem + 3vw, 3rem);
+  }
+  .story__quote {
+    border-left: 2px solid var(--c-sienna);
+    padding-left: 1.25rem;
+    color: var(--c-ink);
+    font-size: 1.1rem;
+    line-height: 1.55;
+  }
+  .story__quote footer {
+    margin-top: 0.5rem;
+    font-size: var(--fs-small);
+    color: var(--c-subtle);
+  }
+  .story__closing {
+    font-weight: 500;
+  }
+  .more__title {
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+  .more__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: clamp(1rem, 0.5rem + 1.5vw, 1.75rem);
+  }
+  .more__all {
+    display: flex;
+    justify-content: center;
+    margin-top: 2.5rem;
+  }
+  @media (max-width: 900px) {
+    .hero__inner--split {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

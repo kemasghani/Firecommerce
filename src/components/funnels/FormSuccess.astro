@@ -1,0 +1,54 @@
+---
+/** The inline success state every demo form reveals after a valid submit (see demo-form.ts). */
+import Icon from '@/components/ui/Icon.astro';
+import type { FormSuccess } from '@/data/funnels';
+
+interface Props {
+  success: FormSuccess;
+}
+const { success } = Astro.props;
+---
+
+<div class="fs" role="status" tabindex="-1" data-form-success hidden>
+  <span class="fs__icon"><Icon name="check" size={22} strokeWidth={2.5} /></span>
+  <p class="fs__title">{success.title}</p>
+  <p class="fs__body">{success.body}</p>
+  <slot />
+</div>
+
+<style>
+  .fs {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    border-radius: var(--radius);
+    background: var(--c-bg-soft);
+    border: 1px solid var(--c-line-soft);
+  }
+  .fs[hidden] {
+    display: none;
+  }
+  .fs:focus-visible {
+    outline-offset: 4px;
+  }
+  .fs__icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--c-success);
+    color: #fff;
+  }
+  .fs__title {
+    font-size: var(--fs-h3);
+    color: var(--c-ink);
+    line-height: 1.3;
+  }
+  .fs__body {
+    color: var(--c-body);
+    max-width: 38ch;
+  }
+</style>

@@ -1,0 +1,41 @@
+---
+/** Section title + optional intro. Centered on desktop, left-aligned on mobile like the original. */
+interface Props {
+  title: string;
+  body?: string;
+  as?: 'h1' | 'h2' | 'h3';
+  align?: 'center' | 'left';
+  /** Keep centered on mobile too. */
+  centerMobile?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const { title, body, as: Tag = 'h2', align = 'center', centerMobile = false, id, class: className } = Astro.props;
+---
+
+<header class:list={['sh', `sh--${align}`, { 'sh--center-mobile': centerMobile }, className]}>
+  <Tag class="h2 sh__title" id={id}>{title}</Tag>
+  {body && <p class="lead sh__body">{body}</p>}
+  <slot />
+</header>
+
+<style>
+  .sh {
+    max-width: 52rem;
+    margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  }
+  .sh--center {
+    margin-inline: auto;
+    text-align: center;
+  }
+  .sh__body {
+    margin-top: 1.25rem;
+  }
+  @media (max-width: 767px) {
+    .sh--center:not(.sh--center-mobile) {
+      text-align: left;
+      margin-inline: 0;
+    }
+  }
+</style>

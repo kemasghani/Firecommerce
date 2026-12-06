@@ -1,0 +1,63 @@
+---
+import { headlineStats, type Stat } from '@/data/proof';
+
+interface Props {
+  items?: Stat[];
+}
+const { items = headlineStats } = Astro.props;
+---
+
+<section class="section stats" aria-label="Results at a glance">
+  <div class="container">
+    <dl class="stats__grid">
+      {
+        items.map((s) => (
+          <div class="stats__item reveal">
+            <dt class="stats__value">{s.value}</dt>
+            <dd class="stats__body">{s.body}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .stats__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .stats__item {
+    padding-inline: 0 1.5rem;
+  }
+  .stats__item + .stats__item {
+    border-left: 1px solid var(--c-line);
+    padding-left: 1.5rem;
+  }
+  .stats__value {
+    font-size: clamp(2.75rem, 2rem + 3vw, 4.25rem);
+    line-height: 1.1;
+    color: var(--c-ink);
+    letter-spacing: -0.025em;
+    font-weight: 450;
+  }
+  .stats__body {
+    margin-top: 1.5rem;
+    color: var(--c-body);
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    max-width: 26rem;
+  }
+  @media (max-width: 767px) {
+    .stats__grid {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+    .stats__item + .stats__item {
+      border-left: 0;
+      padding-left: 0;
+      border-top: 1px solid var(--c-line);
+      padding-top: 2.5rem;
+    }
+  }
+</style>

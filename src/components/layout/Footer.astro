@@ -1,0 +1,150 @@
+---
+import Logo from './Logo.astro';
+import Button from '@/components/ui/Button.astro';
+import { footerColumns, legalLinks, ctas, site } from '@/data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <Logo />
+        <div class="footer__contact">
+          <p>Questions?</p>
+          <Button href={ctas.contact.href}>{ctas.contact.label}</Button>
+        </div>
+      </div>
+      {
+        footerColumns.map((col) => (
+          <nav class="footer__col" aria-label={col.title}>
+            <p class="footer__title">{col.title}</p>
+            <ul role="list" class="footer__list">
+              {col.links.map((l) => (
+                <li>
+                  <a href={l.href}>{l.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+    <div class="footer__legal">
+      <p>Copyright © {year} {site.name}. All rights reserved.</p>
+      {legalLinks.map((l) => <a href={l.href}>{l.label}</a>)}
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+  .footer__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--c-line-soft);
+    border-bottom: 1px solid var(--c-line-soft);
+  }
+  .footer__grid > * {
+    padding: 4rem 4rem 4rem 0;
+  }
+  .footer__grid > * + * {
+    border-left: 1px solid var(--c-line-soft);
+    padding-left: 4rem;
+  }
+  .footer__brand {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3rem;
+  }
+  .footer__contact {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    color: var(--c-ink);
+  }
+  .footer__contact :global(.btn) {
+    min-width: 12rem;
+  }
+  .footer__title {
+    color: var(--c-ink);
+    font-weight: 500;
+    margin-bottom: 1.25rem;
+  }
+  .footer__list {
+    display: grid;
+    gap: 0.9rem;
+  }
+  .footer__list a {
+    position: relative;
+    display: inline-block;
+    padding-left: 1.4rem;
+    color: var(--c-ink-strong);
+    line-height: 1.35;
+    transition: color 0.2s;
+  }
+  .footer__list a::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.5em;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--c-sienna);
+  }
+  .footer__list a:hover {
+    color: var(--c-sienna-text);
+  }
+  .footer__legal {
+    display: grid;
+    gap: 0.25rem;
+    padding-top: 1.5rem;
+    font-size: 0.8125rem;
+    color: var(--c-muted);
+  }
+  .footer__legal a {
+    color: var(--c-sienna-text);
+    justify-self: start;
+  }
+  @media (max-width: 991px) {
+    .footer__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .footer__brand {
+      grid-column: 1 / -1;
+      border-bottom: 1px solid var(--c-line-soft);
+    }
+    .footer__grid > * {
+      padding: 2.5rem 1.5rem 2.5rem 0;
+    }
+    .footer__grid > :nth-child(2) {
+      border-left: 0;
+      padding-left: 0;
+    }
+    .footer__grid > :nth-child(3) {
+      padding-left: 1.5rem;
+    }
+  }
+  @media (max-width: 600px) {
+    .footer__grid {
+      grid-template-columns: 1fr;
+    }
+    .footer__grid > * + * {
+      border-left: 0;
+      padding-left: 0;
+      border-top: 1px solid var(--c-line-soft);
+    }
+    .footer__grid > :nth-child(3) {
+      padding-left: 0;
+    }
+    .footer__brand {
+      border-bottom: 0;
+    }
+  }
+</style>

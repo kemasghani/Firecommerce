@@ -1,0 +1,61 @@
+---
+import Media from '@/components/ui/Media.astro';
+import { clientLogos } from '@/data/proof';
+
+interface Props {
+  /** Heading id; override when the section appears twice on one page. */
+  headingId?: string;
+  heading?: string;
+  logos?: string[];
+  /** Max number of logos to show. */
+  limit?: number;
+}
+
+const { heading, logos = clientLogos, limit, headingId = 'logos-title' } = Astro.props;
+const list = typeof limit === 'number' ? logos.slice(0, limit) : logos;
+---
+
+<section class="section logos" aria-labelledby={heading ? headingId : undefined}>
+  <div class="container">
+    {heading && <h2 id={headingId} class="logos__title">{heading}</h2>}
+    <ul role="list" class="logos__grid">
+      {
+        list.map((name) => (
+          <li>
+            <Media variant="logo" alt={`${name} logo`} label={name} ratio="5 / 2" />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .logos__title {
+    text-align: center;
+    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+    color: var(--c-ink);
+    margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  }
+  .logos__grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1.25rem 2.5rem;
+    max-width: 68rem;
+    margin-inline: auto;
+  }
+  .logos__grid li {
+    filter: grayscale(1);
+  }
+  @media (max-width: 991px) {
+    .logos__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 600px) {
+    .logos__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem 1.25rem;
+    }
+  }
+</style>

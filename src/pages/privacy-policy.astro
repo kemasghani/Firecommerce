@@ -1,0 +1,11 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import DocSections from '@/components/company/DocSections.astro';
+import { privacy } from '@/data/company';
+---
+
+<BaseLayout title={privacy.seo.title} description={privacy.seo.description}>
+  <PageHero eyebrow={privacy.eyebrow} title={privacy.title} body={privacy.intro} />
+  <DocSections sections={privacy.sections} footnote={privacy.updated} />
+</BaseLayout>

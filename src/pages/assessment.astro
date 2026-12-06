@@ -1,0 +1,458 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Media from '@/components/ui/Media.astro';
+import LogoWall from '@/components/sections/LogoWall.astro';
+import Faq from '@/components/sections/Faq.astro';
+import VennDiagram from '@/components/sections/home/VennDiagram.astro';
+import ResultCard from '@/components/funnels/ResultCard.astro';
+import Quiz from '@/components/funnels/Quiz.astro';
+import { STAGES } from '@/components/funnels/assessment-scoring';
+import { assessmentPage as page, questions } from '@/data/funnels-assessment';
+import { inline } from '@/lib/text';
+import { site } from '@/data/site';
+
+const { hero, sample } = page;
+const metaIcons = ['check', 'calendar', 'mail'] as const;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Quiz',
+  name: 'CRO Opportunity Assessment',
+  description: page.description,
+  about: 'Conversion rate optimization maturity for ecommerce brands',
+  numberOfQuestions: questions.length,
+  timeRequired: 'PT4M',
+  isAccessibleForFree: true,
+  provider: { '@type': 'Organization', name: site.name, url: site.url },
+};
+---
+
+<BaseLayout title={page.title} description={page.description} jsonLd={jsonLd}>
+  <section class="ahero" aria-labelledby="ahero-title">
+    <div class="container ahero__inner">
+      <div class="ahero__copy">
+        <p class="eyebrow">{hero.eyebrow}</p>
+        <h1 id="ahero-title" class="ahero__title">
+          {hero.titleBefore} <mark>{hero.titleMark}</mark>
+          {hero.titleAfter}
+        </h1>
+        <p class="lead">{hero.body}</p>
+        <Button href="#quiz" size="lg" icon="arrow-right">{hero.cta}</Button>
+        <ul role="list" class="ameta">
+          {
+            hero.meta.map((m, i) => (
+              <li>
+                <Icon name={metaIcons[i] ?? 'check'} size={15} />
+                {m}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <ResultCard percent={sample.percent} areas={sample.areas} sample class="ahero__card" />
+    </div>
+  </section>
+
+  <LogoWall heading={page.logosHeading} limit={18} />
+
+  <section class="section section--flush-top" id="what-you-get" aria-labelledby="get-title">
+    <div class="container">
+      <header class="ahead">
+        <h2 id="get-title" class="h2">{page.whatYouGet.title}</h2>
+        <p class="lead">{page.whatYouGet.body}</p>
+      </header>
+      <div class="get">
+        <ResultCard percent={sample.percent} areas={sample.areas} show={['areas']} sample as="h3" />
+        <div class="get__blocks">
+          {
+            page.whatYouGet.blocks.map((b) => (
+              <div class="get__block">
+                <h3 class="h3">{b.title}</h3>
+                <p class="body">{b.body}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--flush-top" id="stages" aria-labelledby="stages-title">
+    <div class="container">
+      <div class="stages panel">
+        <header class="ahead">
+          <h2 id="stages-title" class="h2">{page.stagesSection.title}</h2>
+          <p class="lead">{page.stagesSection.body}</p>
+        </header>
+        <ol role="list" class="stages__list">
+          {
+            STAGES.map((s) => (
+              <li class="stages__item" data-stage={s.index}>
+                <span class="stages__num" aria-hidden="true">
+                  {s.index}
+                </span>
+                <h3 class="stages__name">
+                  <span class="visually-hidden">Stage {s.index}: </span>
+                  {s.name}
+                </h3>
+                <p class="stages__range">
+                  <span class="stages__dot" aria-hidden="true" />
+                  {s.min}–{s.max}%
+                </p>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="stages__note">{page.stagesSection.note}</p>
+        <Button href="#quiz" size="lg" icon="arrow-right">{page.stagesSection.cta}</Button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--flush-top" aria-labelledby="how-title">
+    <div class="container">
+      <header class="ahead">
+        <h2 id="how-title" class="h2">{page.howItWorks.title}</h2>
+      </header>
+      <ol role="list" class="how">
+        {
+          page.howItWorks.steps.map((s, i) => (
+            <li class="how__step">
+              <span class="how__num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <h3 class="how__title">{s.title}</h3>
+              <p class="body">{s.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div id="quiz" class="quiz-anchor">
+        <Quiz />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--flush-top" aria-labelledby="method-title">
+    <div class="container method">
+      <VennDiagram class="method__venn" />
+      <div class="method__copy">
+        <h2 id="method-title" class="h2">{page.method.title}</h2>
+        <p class="body" set:html={inline(page.method.body)} />
+        <figure class="method__quote">
+          <blockquote>{page.method.quote}</blockquote>
+          <figcaption>
+            <Media variant="avatar" alt="" label="JC" ratio="1" class="method__avatar" />
+            <span>
+              <span class="method__name">{page.method.name}</span>
+              <span class="method__role">{page.method.role}</span>
+            </span>
+            <span class="method__result">{page.method.result}</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <div id="faq">
+    <Faq title={page.faqTitle} items={page.faqs} />
+  </div>
+
+  <section class="section section--flush-top" aria-labelledby="aclose-title">
+    <div class="container aclose">
+      <figure class="aclose__fig">
+        <Media alt="Raphael Paulin-Daigle, founder of SplitBase" label="Raphael Paulin-Daigle" ratio="3 / 4" class="aclose__photo" />
+        <figcaption>{page.closing.caption}</figcaption>
+      </figure>
+      <div class="aclose__copy">
+        <h2 id="aclose-title" class="h2">{page.closing.title}</h2>
+        <p class="body">{page.closing.body}</p>
+        <Button href="#quiz" size="lg" icon="arrow-right">{hero.cta}</Button>
+        <ul role="list" class="ameta">
+          {
+            hero.meta.map((m, i) => (
+              <li>
+                <Icon name={metaIcons[i] ?? 'check'} size={15} />
+                {m}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .ahero {
+    padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) clamp(2rem, 1rem + 3vw, 4rem);
+  }
+  .ahero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: center;
+  }
+  .ahero__copy {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+  .ahero__title {
+    font-size: clamp(2.5rem, 1.6rem + 3.4vw, 3.75rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+  .ahero__title mark,
+  .ahero__copy mark {
+    padding: 0 0.15em;
+    border-radius: 0.3rem;
+    background: var(--c-tan-400);
+    color: inherit;
+    white-space: nowrap;
+  }
+  .ameta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    font-size: 0.875rem;
+    color: var(--c-muted);
+  }
+  .ameta li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .ahead {
+    display: grid;
+    gap: 1rem;
+    max-width: 44rem;
+    margin: 0 auto clamp(2rem, 1.5rem + 2vw, 3.5rem);
+    text-align: center;
+  }
+
+  .get {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: center;
+  }
+  .get__blocks {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .get__block {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .stages {
+    display: grid;
+    justify-items: center;
+    gap: 2rem;
+    padding: clamp(2rem, 1rem + 4vw, 4.5rem) clamp(1.25rem, 1rem + 3vw, 4rem);
+    text-align: center;
+  }
+  .stages .ahead {
+    margin-bottom: 0;
+  }
+  .stages__list {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+    width: 100%;
+  }
+  .stages__list::before {
+    content: '';
+    position: absolute;
+    top: 1.25rem;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: var(--c-line);
+  }
+  .stages__item {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.6rem;
+  }
+  .stages__num {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: 1px solid var(--c-line);
+    background: var(--c-bg-soft);
+    color: var(--c-ink);
+    margin-bottom: 0.75rem;
+  }
+  .stages__name {
+    font-size: 1.15rem;
+    line-height: 1.25;
+  }
+  .stages__range {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+    color: var(--c-muted);
+  }
+  .stages__dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--c-sienna);
+  }
+  [data-stage='4'] .stages__dot,
+  [data-stage='5'] .stages__dot {
+    background: var(--c-success);
+  }
+  .stages__note {
+    color: var(--c-body);
+  }
+
+  .how {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-bottom: clamp(2.5rem, 2rem + 2vw, 4rem);
+  }
+  .how__step {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+  }
+  .how__num {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    border: 1px solid var(--c-line);
+    color: var(--c-ink);
+    font-size: 0.9rem;
+  }
+  .how__title {
+    font-size: 1.3rem;
+  }
+  .quiz-anchor {
+    scroll-margin-top: 1.5rem;
+  }
+
+  .method {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: center;
+  }
+  .method :global(.method__venn) {
+    width: 100%;
+    max-width: 32rem;
+    margin-inline: auto;
+  }
+  .method__copy {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .method__quote {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    background: var(--c-card);
+  }
+  .method__quote blockquote {
+    font-size: 1.15rem;
+    line-height: 1.45;
+    color: var(--c-ink-strong);
+  }
+  .method__quote figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  .method__quote :global(.method__avatar) {
+    width: 2.75rem;
+    flex: none;
+  }
+  .method__name,
+  .method__role {
+    display: block;
+  }
+  .method__name {
+    font-weight: 500;
+    color: var(--c-ink);
+  }
+  .method__role {
+    font-size: 0.9rem;
+    color: var(--c-muted);
+  }
+  .method__result {
+    margin-left: auto;
+    padding: 0.3rem 0.8rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-bg-soft);
+    font-size: 0.875rem;
+    color: var(--c-success-text);
+  }
+
+  .aclose {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: center;
+    max-width: calc(68rem + var(--gutter) * 2);
+  }
+  .aclose__fig {
+    display: grid;
+    gap: 0.75rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--c-muted);
+  }
+  .aclose__fig :global(.aclose__photo) {
+    border-radius: var(--radius);
+  }
+  .aclose__copy {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .ahero__inner,
+    .get,
+    .method,
+    .aclose {
+      grid-template-columns: 1fr;
+    }
+    .how {
+      grid-template-columns: 1fr;
+    }
+    .stages__list {
+      grid-template-columns: 1fr;
+      justify-items: start;
+      text-align: left;
+    }
+    .stages__list::before {
+      display: none;
+    }
+    .stages__item {
+      grid-template-columns: auto 1fr;
+      justify-items: start;
+      column-gap: 1rem;
+    }
+    .stages__num {
+      grid-row: span 2;
+      margin-bottom: 0;
+    }
+  }
+</style>

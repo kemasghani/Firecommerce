@@ -1,0 +1,172 @@
+---
+/**
+ * Exclusive accordion built on native <details name="…">: one panel open at a time, keyboard and
+ * screen-reader support for free, zero JS. The first item starts open.
+ */
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Media from '@/components/ui/Media.astro';
+import type { AccordionBlock } from '@/data/services';
+import Section from './Section.astro';
+import { fmt } from './fmt';
+
+interface Props {
+  block: AccordionBlock;
+  uid: string;
+}
+const { block: b, uid } = Astro.props;
+const titleId = `${uid}-title`;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<Section tone={b.tone} id={b.id} labelledby={b.title ? titleId : undefined} label="Service details">
+  {
+    b.title && b.body && !b.figure && (
+      <header class="acc__head">
+        <h2 id={titleId} class="h2" set:html={fmt(b.title)} />
+        <p class="lead" set:html={fmt(b.body)} />
+      </header>
+    )
+  }
+  {
+    b.title && b.body && b.figure && (
+      <header class="acc__head acc__head--split">
+        <h2 id={titleId} class="h2 acc__title" set:html={fmt(b.title)} />
+        <p class="lead" set:html={fmt(b.body)} />
+      </header>
+    )
+  }
+  <div class:list={['acc', { 'acc--reverse': b.reverse, 'acc--solo': !b.figure }]}>
+    <div class="acc__main">
+      {b.title && !b.body && <h2 id={titleId} class="h2 acc__title" set:html={fmt(b.title)} />}
+      <div class="acc__list">
+        {
+          b.items.map((it, i) => (
+            <details name={`${uid}-acc`} class="acc__item" open={i === 0}>
+              <summary class="acc__sum">
+                {b.numbered && <span class="acc__num">{pad(i + 1)}</span>}
+                <span class="acc__q">{it.title}</span>
+                <span class="acc__icon" aria-hidden="true">
+                  <Icon name="plus" size={18} class="acc__plus" />
+                  <Icon name="minus" size={18} class="acc__minus" />
+                </span>
+              </summary>
+              <p class="acc__body" set:html={fmt(it.body)} />
+            </details>
+          ))
+        }
+      </div>
+      {b.cta && <Button href={b.cta.href}>{b.cta.label}</Button>}
+    </div>
+    {
+      b.figure && (
+        <div class="acc__fig">
+          <Media alt={b.figure.label} label={b.figure.label} ratio={b.figure.ratio} variant={b.figure.variant ?? 'photo'} tone={b.figure.tone} class="acc__media" />
+        </div>
+      )
+    }
+  </div>
+</Section>
+
+<style>
+  .acc__head {
+    display: grid;
+    gap: 1rem;
+    max-width: 48rem;
+    margin: 0 auto clamp(2rem, 1.5rem + 2vw, 3.5rem);
+    text-align: center;
+  }
+  .acc__head--split {
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(1.5rem, 1rem + 3vw, 4rem);
+    max-width: none;
+    text-align: left;
+  }
+  .acc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: center;
+  }
+  .acc--solo {
+    grid-template-columns: minmax(0, 52rem);
+    justify-content: center;
+  }
+  .acc--reverse .acc__fig {
+    order: -1;
+  }
+  .acc__main {
+    display: grid;
+    gap: 1.75rem;
+    justify-items: start;
+  }
+  .acc__title {
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  }
+  .acc__list {
+    width: 100%;
+    border-top: 1px solid var(--c-line);
+  }
+  .acc__item {
+    border-bottom: 1px solid var(--c-line);
+  }
+  .acc__sum {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 1.15rem;
+    cursor: pointer;
+    list-style: none;
+    color: var(--c-ink);
+    font-size: 1.1rem;
+    line-height: 1.35;
+  }
+  .acc__sum::-webkit-details-marker {
+    display: none;
+  }
+  .acc__num {
+    font-size: 0.8rem;
+    color: var(--c-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .acc__q {
+    flex: 1;
+  }
+  .acc__icon {
+    display: grid;
+    flex: none;
+    color: var(--c-ink);
+  }
+  .acc__item :global(.acc__minus),
+  .acc__item[open] :global(.acc__plus) {
+    display: none;
+  }
+  .acc__item[open] :global(.acc__minus) {
+    display: block;
+  }
+  .acc__body {
+    padding: 0 0 1.35rem;
+    color: var(--c-body);
+    line-height: 1.6;
+  }
+  .acc__body :global(strong) {
+    color: var(--c-ink);
+  }
+  :global(.acc__media) {
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+  }
+  @media (max-width: 900px) {
+    .acc,
+    .acc__head--split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .acc--reverse .acc__fig {
+      order: 0;
+    }
+    .acc__head {
+      text-align: left;
+      margin-inline: 0;
+    }
+  }
+</style>

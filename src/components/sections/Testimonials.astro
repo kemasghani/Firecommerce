@@ -1,0 +1,175 @@
+---
+/**
+ * Testimonial carousel built on native CSS scroll-snap: swipe/trackpad/keyboard work without JS.
+ * A ~0.4 KB script only adds the prev/next buttons and their disabled states.
+ */
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Media from '@/components/ui/Media.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { initials } from '@/lib/text';
+import { testimonials as all, type Testimonial } from '@/data/proof';
+
+interface Props {
+  /** Heading id; override when the section appears twice on one page. */
+  headingId?: string;
+  heading?: string;
+  items?: Testimonial[];
+}
+
+const { heading, items = all, headingId = 'testi-title' } = Astro.props;
+---
+
+<section class="section testi" aria-labelledby={heading ? headingId : undefined} aria-roledescription="carousel">
+  <div class="container">
+    {heading && <SectionHeading title={heading} id={headingId} />}
+    <div class="testi__viewport" data-carousel>
+      <ul role="list" class="testi__track" data-track tabindex="0" aria-label="Testimonials">
+        {
+          items.map((t, i) => (
+            <li class="testi__card card" aria-roledescription="slide" aria-label={`${i + 1} of ${items.length}`}>
+              <figure>
+                <figcaption class="testi__who">
+                  <Media variant="avatar" alt="" label={initials(t.name)} ratio="1" class="testi__avatar" />
+                  <span>
+                    <span class="testi__name">{t.name}</span>
+                    <span class="testi__role">{t.role}</span>
+                  </span>
+                </figcaption>
+                <blockquote class="testi__quote">{t.quote}</blockquote>
+                {t.result && <p class="testi__result">{t.result}</p>}
+              </figure>
+              <Media variant="logo" alt={`${t.brand} logo`} label={t.brand} ratio="3 / 1" class="testi__logo" />
+            </li>
+          ))
+        }
+      </ul>
+      <div class="testi__nav">
+        <button class="testi__btn" data-prev aria-label="Previous testimonials" disabled>
+          <Icon name="chevron-left" />
+        </button>
+        <button class="testi__btn" data-next aria-label="Next testimonials">
+          <Icon name="chevron-right" />
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const step = () => (track.firstElementChild as HTMLElement | null)?.offsetWidth ?? track.clientWidth;
+    const gap = () => parseFloat(getComputedStyle(track).columnGap) || 0;
+    const sync = () => {
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    };
+    prev.addEventListener('click', () => track.scrollBy({ left: -(step() + gap()), behavior: 'smooth' }));
+    next.addEventListener('click', () => track.scrollBy({ left: step() + gap(), behavior: 'smooth' }));
+    track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+    sync();
+  });
+</script>
+
+<style>
+  .testi__track {
+    --per-view: 3;
+    --gap: 2rem;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - var(--gap) * (var(--per-view) - 1)) / var(--per-view));
+    gap: var(--gap);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-block: 0.25rem;
+  }
+  .testi__track::-webkit-scrollbar {
+    display: none;
+  }
+  .testi__card {
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 1.5rem;
+    min-height: 24rem;
+  }
+  .testi__who {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--c-line-soft);
+  }
+  .testi__who :global(.testi__avatar) {
+    width: 3.375rem;
+    flex: none;
+  }
+  .testi__name {
+    display: block;
+    font-weight: 500;
+    color: var(--c-ink);
+  }
+  .testi__role {
+    display: block;
+    font-size: 0.95rem;
+    color: var(--c-muted);
+  }
+  .testi__quote {
+    color: var(--c-body);
+    font-size: 1.0625rem;
+    line-height: 1.45;
+  }
+  .testi__result {
+    margin-top: 1.5rem;
+    font-weight: 500;
+    color: var(--c-ink);
+    font-size: 1.0625rem;
+  }
+  .testi__card :global(.testi__logo) {
+    width: 8rem;
+    justify-items: start;
+  }
+  .testi__nav {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .testi__btn {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    border: 1px solid var(--c-line);
+    color: var(--c-ink);
+    background: var(--c-bg-soft);
+    transition: background-color 0.2s, opacity 0.2s;
+  }
+  .testi__btn:hover:not(:disabled) {
+    background: var(--c-tan-400);
+  }
+  .testi__btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  @media (max-width: 991px) {
+    .testi__track {
+      --per-view: 2;
+      --gap: 1.25rem;
+    }
+  }
+  @media (max-width: 600px) {
+    .testi__track {
+      --per-view: 1.12;
+      --gap: 1rem;
+    }
+  }
+</style>

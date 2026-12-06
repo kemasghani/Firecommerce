@@ -1,0 +1,67 @@
+---
+/**
+ * Scattered team-photo collage. Positions are expressed in container-query units (cqw), so the
+ * whole composition scales as one piece. The box height is reserved, so there's no CLS.
+ */
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Media from '@/components/ui/Media.astro';
+import { team } from '@/data/home';
+
+// x, y, size: measured on a 1280px-wide reference layout.
+const tiles = [
+  [73, 8, 92], [0, 80, 92], [182, 188, 163], [345, 237, 80],
+  [443, 26, 92], [516, 102, 157], [653, 242, 92], [768, 44, 92],
+  [848, 81, 108], [1063, 27, 126], [1118, 190, 162], [1036, 239, 99],
+] as const;
+const toCqw = (px: number) => `${(px / 1280) * 100}cqw`;
+---
+
+<section class="section team" aria-labelledby="team-title">
+  <div class="container">
+    <SectionHeading title={team.title} body={team.body} id="team-title" centerMobile />
+    <ul role="list" class="team__collage" aria-label="SplitBase team members">
+      {
+        tiles.map(([x, y, s], i) => (
+          <li class="team__tile" style={`left:${toCqw(x)};top:${toCqw(y)};width:${toCqw(s)}`}>
+            <Media alt={`Team member ${i + 1}`} label={`Team ${i + 1}`} ratio="1" hue={20 + i * 9} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .team__collage {
+    position: relative;
+    container-type: inline-size;
+    width: 100%;
+    /* 400px tall on the 1280px reference layout */
+    aspect-ratio: 1280 / 400;
+  }
+  .team__tile {
+    position: absolute;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+    filter: sepia(0.15);
+  }
+  @media (max-width: 767px) {
+    .team__collage {
+      aspect-ratio: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+    .team__tile {
+      position: static;
+      width: auto !important;
+    }
+    .team__tile:nth-child(n + 7) {
+      display: none;
+    }
+    .team__tile:nth-child(even) {
+      translate: 0 1rem;
+    }
+  }
+</style>

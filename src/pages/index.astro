@@ -1,0 +1,29 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import HomeHero from '@/components/sections/home/HomeHero.astro';
+import Results from '@/components/sections/home/Results.astro';
+import Method from '@/components/sections/home/Method.astro';
+import Programs from '@/components/sections/home/Programs.astro';
+import Team from '@/components/sections/home/Team.astro';
+import LogoWall from '@/components/sections/LogoWall.astro';
+import Testimonials from '@/components/sections/Testimonials.astro';
+import Stats from '@/components/sections/Stats.astro';
+import Faq from '@/components/sections/Faq.astro';
+import CtaBand from '@/components/sections/CtaBand.astro';
+import Partners from '@/components/sections/Partners.astro';
+import { logosHeading, testimonialsHeading, faqs } from '@/data/home';
+---
+
+<BaseLayout>
+  <HomeHero />
+  <Results />
+  <LogoWall heading={logosHeading} />
+  <Method />
+  <Testimonials heading={testimonialsHeading} />
+  <Programs />
+  <Team />
+  <Stats />
+  <Faq title={faqs.title} items={faqs.items} />
+  <CtaBand />
+  <Partners />
+</BaseLayout>

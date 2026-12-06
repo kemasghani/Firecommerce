@@ -1,0 +1,133 @@
+---
+/**
+ * Hero for interior pages. Text-first (so the LCP is text), with an optional media slot on the right.
+ * - centered (default when there's no media slot) or split (when slot="media" is provided)
+ * - optional primary + secondary CTA, optional eyebrow and bullet list
+ */
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import type { Link } from '@/data/site';
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  body?: string;
+  bullets?: string[];
+  primary?: Link;
+  secondary?: Link;
+  /** Force a layout. Defaults to `split` when slot="media" is filled. */
+  layout?: 'center' | 'split';
+}
+
+const { title, eyebrow, body, bullets, primary, secondary } = Astro.props;
+const hasMedia = Astro.slots.has('media');
+const layout = Astro.props.layout ?? (hasMedia ? 'split' : 'center');
+---
+
+<section class:list={['phero', `phero--${layout}`]} aria-labelledby="page-title">
+  <div class="container phero__inner">
+    <div class="phero__copy">
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <h1 id="page-title" class="h1 phero__title">{title}</h1>
+      {body && <p class="lead phero__body" set:html={body} />}
+      {
+        bullets && (
+          <ul role="list" class="phero__bullets">
+            {bullets.map((b) => (
+              <li>
+                <span class="phero__check"><Icon name="check" size={14} strokeWidth={2.5} /></span>
+                {b}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <slot />
+      {
+        (primary || secondary) && (
+          <div class="phero__ctas">
+            {primary && <Button href={primary.href} size="lg">{primary.label}</Button>}
+            {secondary && <Button href={secondary.href} size="lg" variant="outline">{secondary.label}</Button>}
+          </div>
+        )
+      }
+    </div>
+    {hasMedia && <div class="phero__media"><slot name="media" /></div>}
+  </div>
+</section>
+
+<style>
+  .phero {
+    padding-top: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
+    padding-bottom: clamp(3rem, 2rem + 4vw, 6rem);
+  }
+  .phero__inner {
+    display: grid;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: center;
+  }
+  .phero--split .phero__inner {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+  .phero__copy {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+  .phero--center .phero__copy {
+    justify-items: center;
+    text-align: center;
+    max-width: 60rem;
+    margin-inline: auto;
+  }
+  .phero__title {
+    margin-top: 0.25rem;
+  }
+  .phero__body :global(a) {
+    color: var(--c-blue);
+    text-decoration: underline;
+  }
+  .phero__bullets {
+    display: grid;
+    gap: 0.75rem;
+    text-align: left;
+    color: var(--c-ink);
+  }
+  .phero__bullets li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+  .phero__check {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: 0.05rem;
+    border-radius: 50%;
+    background: var(--c-blue);
+    color: #fff;
+  }
+  .phero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+  .phero--center .phero__ctas {
+    justify-content: center;
+  }
+  @media (max-width: 900px) {
+    .phero--split .phero__inner {
+      grid-template-columns: 1fr;
+    }
+    .phero--center .phero__copy {
+      justify-items: start;
+      text-align: left;
+    }
+    .phero--center .phero__ctas {
+      justify-content: flex-start;
+    }
+  }
+</style>

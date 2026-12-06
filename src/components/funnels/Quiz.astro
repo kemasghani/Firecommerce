@@ -1,0 +1,493 @@
+---
+/**
+ * The CRO Opportunity Assessment quiz, as progressive enhancement:
+ * - No JS: all 22 questions render as one long native form (radio groups with `required`).
+ * - With JS: one question per step (stepper.ts), a progress bar split by area, Back/Next,
+ *   number keys to pick an answer, Enter to continue, then a results panel (aria-live) filled from
+ *   `scoreAssessment`. No email gate.
+ */
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import ResultCard from './ResultCard.astro';
+import { AREAS, STAGES } from './assessment-scoring';
+import { questions, parts, QUESTION_LEAD, stageCopy, areaTips } from '@/data/funnels-assessment';
+
+const total = questions.length;
+const partRanges = parts.map((p) => {
+  const start = questions.findIndex((q) => q.part === p.key);
+  const count = questions.filter((q) => q.part === p.key).length;
+  return { ...p, start, count };
+});
+const partName = (key: string) => parts.find((p) => p.key === key)?.name ?? '';
+const zero = { patterns: 0, proof: 0, perception: 0 };
+---
+
+<div class="quiz">
+  <form class="quiz__card" data-quiz aria-label="CRO Opportunity Assessment questions">
+    <div class="quiz__top" data-step-nav hidden>
+      <div class="quiz__status">
+        <p class="quiz__count" aria-live="polite">
+          <span data-q-num>Question 1</span> of {total}
+        </p>
+        <p class="quiz__left" data-q-left>About 4 min left</p>
+      </div>
+      <div
+        class="quiz__bar"
+        role="progressbar"
+        aria-label="Assessment progress"
+        aria-valuemin="1"
+        aria-valuemax={total}
+        aria-valuenow="1"
+        data-q-bar
+      >
+        {
+          partRanges.map((p) => (
+            <div class="quiz__seg" style={`flex: ${p.count} 1 0; --start: ${p.start}; --count: ${p.count}`}>
+              <span class="quiz__track">
+                <span class="quiz__fill" />
+              </span>
+              {p.key !== 'final' && (
+                <span class="quiz__seg-name" aria-hidden="true">
+                  {p.name}
+                </span>
+              )}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <noscript>
+      <p class="quiz__noscript">Answer all {total} questions below. Scoring runs in your browser, so turn on JavaScript to see your results.</p>
+    </noscript>
+
+    {
+      questions.map((q, i) => (
+        <fieldset class="quiz__q" data-step data-part={q.part} data-max={q.options.length}>
+          <legend class="quiz__legend">
+            <span class="quiz__title" data-step-title tabindex="-1">
+              {q.lead !== false && <span class="quiz__lead">{QUESTION_LEAD}</span>}
+              <span class="quiz__topic">{q.topic}</span>
+            </span>
+          </legend>
+          <p class="quiz__meta">
+            {partName(q.part)} · Question {i + 1} of {total}
+          </p>
+          <div class="quiz__opts">
+            {q.notApplicable && (
+              <label class="quiz__opt">
+                <input type="radio" name={q.id} value="na" required />
+                <span class="quiz__radio" aria-hidden="true" />
+                <span class="quiz__text">{q.notApplicable}</span>
+                <kbd class="quiz__key" aria-hidden="true">1</kbd>
+              </label>
+            )}
+            {q.options.map((opt, k) => (
+              <label class="quiz__opt">
+                <input type="radio" name={q.id} value={k + 1} required />
+                <span class="quiz__radio" aria-hidden="true" />
+                <span class="quiz__text">{opt}</span>
+                <kbd class="quiz__key" aria-hidden="true">{k + 1 + (q.notApplicable ? 1 : 0)}</kbd>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))
+    }
+
+    <div class="quiz__actions">
+      <div data-step-nav hidden>
+        <Button variant="outline" data-step-back aria-label="Previous question">
+          <Icon name="chevron-left" size={18} />
+          Back
+        </Button>
+      </div>
+      <Button type="submit" size="lg" data-step-submit data-next-label="Next" data-done-label="See my results">See my results</Button>
+    </div>
+  </form>
+
+  <section class="quiz__results" data-quiz-results aria-live="polite" aria-labelledby="quiz-results-title" hidden>
+    <h2 class="h2 quiz__rtitle" id="quiz-results-title" tabindex="-1">Your CRO Opportunity Assessment results</h2>
+    <ResultCard percent={0} areas={zero} show={['summary', 'areas']} as="h3" />
+
+    <div class="quiz__insight card">
+      <h3 class="h3">What this stage means</h3>
+      {
+        STAGES.map((s) => (
+          <p class="body" data-stage-copy={s.index}>
+            {stageCopy[s.index]}
+          </p>
+        ))
+      }
+      <h3 class="h3">
+        Where to start:{' '}
+        {AREAS.map((a) => (
+          <span data-area-name={a.key}>{a.name}</span>
+        ))}
+      </h3>
+      {
+        AREAS.map((a) => (
+          <p class="body" data-area-tip={a.key}>
+            {areaTips[a.key]}
+          </p>
+        ))
+      }
+    </div>
+
+    <div class="quiz__next">
+      <Button href="/diagnostic" size="lg" icon="arrow-right">Book a free 1-on-1 diagnostic call</Button>
+      <Button variant="outline" size="lg" data-quiz-retake>Retake the assessment</Button>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { createStepper } from './stepper';
+  import { scoreAssessment } from './assessment-scoring';
+  import type { Answer, AssessmentResult, PartKey } from './assessment-scoring';
+
+  const form = document.querySelector<HTMLFormElement>('form[data-quiz]');
+  const results = document.querySelector<HTMLElement>('[data-quiz-results]');
+
+  if (form && results) {
+    const steps = [...form.querySelectorAll<HTMLElement>('[data-step]')];
+    const $ = (sel: string, root: ParentNode = results) => root.querySelector<HTMLElement>(sel)!;
+    const text = (sel: string, value: string | number, root?: ParentNode) => ($(sel, root).textContent = String(value));
+    const bar = $('[data-q-bar]', form);
+    let timer = 0;
+
+    // Segment fills are pure CSS from --q (see .quiz__fill).
+    const stepper = createStepper(form, {
+      onChange(i, total) {
+        text('[data-q-num]', `Question ${i + 1}`, form);
+        text('[data-q-left]', i === total - 1 ? 'Last question' : `About ${Math.max(1, Math.round(((total - i) * 11) / 60))} min left`, form);
+        bar.style.setProperty('--q', String(i));
+        bar.setAttribute('aria-valuenow', String(i + 1));
+      },
+    });
+
+    // Pick an answer and move on (pointer click or number key). Arrow keys only change the selection.
+    const pick = (radio: HTMLInputElement) => {
+      radio.checked = true;
+      clearTimeout(timer);
+      if (stepper.index < steps.length - 1) timer = window.setTimeout(() => form.requestSubmit(), 220);
+    };
+    form.addEventListener('click', (e) => {
+      // detail > 0 means a real pointer click (keyboard-generated clicks have detail 0).
+      const radio = (e.target as Element).closest('label')?.querySelector<HTMLInputElement>('input[type="radio"]');
+      if (radio && e.detail > 0) pick(radio);
+    });
+    form.addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || !/^[1-9]$/.test(e.key)) return;
+      const radio = steps[stepper.index]?.querySelectorAll<HTMLInputElement>('input[type="radio"]')[+e.key - 1];
+      if (!radio) return;
+      e.preventDefault();
+      radio.focus();
+      pick(radio);
+    });
+
+    // Text goes in through data-r hooks; everything else (colors, flags, copy, fills) is CSS keyed off
+    // data attributes and custom properties.
+    const render = (r: AssessmentResult) => {
+      const card = $('.rc');
+      results.dataset.stage = card.dataset.stage = String(r.stage.index);
+      results.dataset.opp = card.dataset.opp = r.opportunity;
+      card.dataset.strong = r.strongest;
+      card.style.setProperty('--p', String(r.percent));
+      text('[data-r="score"]', r.percent);
+      text('[data-r="stage"]', r.stage.name);
+      for (const a of r.areas) {
+        const row = $(`[data-area="${a.key}"]`);
+        row.dataset.stage = String(a.stage.index);
+        row.style.setProperty('--p', String(a.percent));
+        text('[data-r="pct"]', a.percent, row);
+        text('[data-r="astage"]', a.stage.name, row);
+      }
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const answers: Answer[] = steps.map((s) => {
+        const v = s.querySelector<HTMLInputElement>('input:checked')?.value;
+        return { part: s.dataset.part as PartKey, points: v && v !== 'na' ? +v : null, max: +s.dataset.max! };
+      });
+      render(scoreAssessment(answers));
+      results.hidden = false;
+      form.hidden = true;
+      const title = $('#quiz-results-title');
+      title.focus({ preventScroll: true });
+      title.scrollIntoView({ block: 'start' });
+    });
+
+    $('[data-quiz-retake]').addEventListener('click', () => {
+      form.reset();
+      results.hidden = true;
+      form.hidden = false;
+      stepper.go(0);
+      form.scrollIntoView({ block: 'start' });
+    });
+  }
+</script>
+
+<style>
+  .quiz {
+    max-width: 47.5rem;
+    margin-inline: auto;
+  }
+  .quiz__card {
+    display: grid;
+    gap: 2.5rem;
+    padding: clamp(1.25rem, 0.75rem + 2vw, 2.5rem);
+    border-radius: var(--radius);
+    background: var(--c-bg-soft);
+    border: 1px solid var(--c-line-soft);
+    box-shadow: var(--shadow-soft);
+  }
+  .quiz__card[hidden],
+  .quiz__results[hidden],
+  [data-step-nav][hidden] {
+    display: none;
+  }
+  .quiz__card[data-stepped] {
+    gap: 1.75rem;
+  }
+
+  .quiz__top {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .quiz__status {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.875rem;
+  }
+  .quiz__count {
+    color: var(--c-ink);
+  }
+  .quiz__left {
+    color: var(--c-muted);
+  }
+  .quiz__bar {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .quiz__seg {
+    min-width: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .quiz__track {
+    height: 0.375rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-tan-400);
+    overflow: hidden;
+  }
+  .quiz__fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--c-blue);
+    transform-origin: left;
+    transform: scaleX(clamp(0, (var(--q, 0) - var(--start)) / var(--count), 1));
+    transition: transform 0.4s var(--ease-out);
+  }
+  .quiz__seg-name {
+    font-size: 0.75rem;
+    color: var(--c-muted);
+    white-space: nowrap;
+  }
+
+  .quiz__noscript {
+    padding: 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--c-tan-300);
+    color: var(--c-ink);
+  }
+
+  .quiz__q {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  .quiz__q[hidden] {
+    display: none;
+  }
+  .quiz__legend {
+    float: left; /* keeps the legend inside the fieldset's normal flow */
+    width: 100%;
+    padding: 0;
+    margin-bottom: 1.25rem;
+  }
+  .quiz__title {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .quiz__title:focus {
+    outline: none;
+  }
+  .quiz__lead {
+    font-size: 1rem;
+    color: var(--c-muted);
+  }
+  .quiz__topic {
+    font-size: clamp(1.3rem, 1.1rem + 0.9vw, 1.85rem);
+    line-height: 1.22;
+    letter-spacing: -0.015em;
+    color: var(--c-ink-strong);
+    text-wrap: balance;
+  }
+  .quiz__meta {
+    clear: both;
+    margin-bottom: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--c-muted);
+  }
+  [data-stepped] .quiz__meta {
+    display: none;
+  }
+  .quiz__opts {
+    clear: both;
+    display: grid;
+    border-top: 1px solid var(--c-line-soft);
+  }
+  .quiz__opt {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 1rem 0.75rem;
+    border-bottom: 1px solid var(--c-line-soft);
+    cursor: pointer;
+    transition: background-color 0.15s var(--ease-out);
+  }
+  .quiz__opt:hover {
+    background: rgb(255 255 255 / 0.55);
+  }
+  .quiz__opt input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .quiz__radio {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin-top: 0.1rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--c-line);
+    background: #fff;
+    transition: border-color 0.15s var(--ease-out);
+  }
+  .quiz__radio::after {
+    content: '';
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--c-blue);
+    opacity: 0;
+    transition: opacity 0.15s var(--ease-out);
+  }
+  .quiz__opt:has(:checked) {
+    background: #fff;
+  }
+  .quiz__opt:has(:checked) .quiz__radio {
+    border-color: var(--c-blue);
+  }
+  .quiz__opt:has(:checked) .quiz__radio::after {
+    opacity: 1;
+  }
+  .quiz__opt:has(:focus-visible) {
+    outline: 2px solid var(--c-blue);
+    outline-offset: -2px;
+    border-radius: 0.375rem;
+  }
+  .quiz__text {
+    flex: 1;
+    color: var(--c-ink-strong);
+    line-height: 1.4;
+  }
+  .quiz__key {
+    display: none;
+    flex: none;
+    min-width: 1.4rem;
+    padding: 0 0.35rem;
+    border: 1px solid var(--c-line-soft);
+    border-radius: 0.35rem;
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1.35rem;
+    text-align: center;
+    color: var(--c-muted);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    [data-stepped] .quiz__key {
+      display: block;
+    }
+  }
+
+  .quiz__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: flex-end;
+  }
+  [data-stepped] .quiz__actions {
+    justify-content: space-between;
+  }
+
+  .quiz__results {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .quiz__rtitle {
+    text-align: center;
+  }
+  .quiz__rtitle:focus {
+    outline: none;
+  }
+  .quiz__insight {
+    display: grid;
+    gap: 0.75rem;
+    padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  }
+  .quiz__insight .h3 + .body {
+    margin-bottom: 0.75rem;
+  }
+  /* Only the copy for the current stage and the weakest area shows (keys set by the script). */
+  [data-stage-copy],
+  [data-area-tip],
+  [data-area-name] {
+    display: none;
+  }
+  [data-stage='1'] [data-stage-copy='1'],
+  [data-stage='2'] [data-stage-copy='2'],
+  [data-stage='3'] [data-stage-copy='3'],
+  [data-stage='4'] [data-stage-copy='4'],
+  [data-stage='5'] [data-stage-copy='5'],
+  [data-opp='patterns'] [data-area-tip='patterns'],
+  [data-opp='proof'] [data-area-tip='proof'],
+  [data-opp='perception'] [data-area-tip='perception'] {
+    display: block;
+  }
+  [data-opp='patterns'] [data-area-name='patterns'],
+  [data-opp='proof'] [data-area-name='proof'],
+  [data-opp='perception'] [data-area-name='perception'] {
+    display: inline;
+  }
+  .quiz__next {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .quiz__fill {
+      transition: none;
+    }
+  }
+</style>

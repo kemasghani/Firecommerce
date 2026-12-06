@@ -1,0 +1,332 @@
+---
+/**
+ * Grid of cards: what's included, process steps, pain points, results by category, team roles.
+ * `style` picks the look; the markup (heading + list of h3 cards) stays the same for every look.
+ */
+import Button from '@/components/ui/Button.astro';
+import Icon, { type IconName } from '@/components/ui/Icon.astro';
+import type { CardsBlock, Card } from '@/data/services';
+import Section from './Section.astro';
+import Heading from './Heading.astro';
+import AsideLine from './Aside.astro';
+import { fmt } from './fmt';
+
+interface Props {
+  block: CardsBlock;
+  uid: string;
+}
+const { block: b, uid } = Astro.props;
+const titleId = `${uid}-title`;
+const style = b.style ?? 'card';
+const cols = b.columns ?? 3;
+const icons: Record<NonNullable<Card['marker']>, IconName> = {
+  cross: 'close',
+  check: 'check',
+  search: 'search',
+  trend: 'trend-up',
+  cart: 'refresh',
+};
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<Section tone={b.tone} id={b.id} labelledby={titleId}>
+  <div class:list={['cards', { 'cards--side': b.headingSide }]}>
+    <Heading title={b.title} body={b.body} eyebrow={b.eyebrow} id={titleId} align={b.headingSide ? 'left' : 'center'} />
+    <ol role="list" class:list={['cards__grid', `cards__grid--${style}`]} style={`--cols: ${cols}`}>
+      {
+        b.items.map((c, i) => (
+          <li class="cc">
+            {style === 'numbered' || style === 'divided' ? (
+              <span class="cc__num" aria-hidden="true" data-n={pad(i + 1)}></span>
+            ) : null}
+            {style === 'timeline' && <span class="cc__dot" aria-hidden="true"><Icon name="trend-up" size={14} /></span>}
+            {c.marker && (
+              <span class:list={['cc__marker', `cc__marker--${c.marker}`]} aria-hidden="true">
+                <Icon name={icons[c.marker]} size={14} strokeWidth={2.25} />
+              </span>
+            )}
+            {c.label && (c.title ? <p class="cc__label">{c.label}</p> : <h3 class="cc__label cc__label--title">{c.label}</h3>)}
+            {c.title && <h3 class="cc__title">{c.href ? <a href={c.href}>{c.title}</a> : c.title}</h3>}
+            {c.body && <p class="cc__body" set:html={fmt(c.body)} />}
+            {
+              c.list && (
+                <ul role="list" class="cc__list">
+                  {c.list.map((x) => (
+                    <li>
+                      <Icon name="check" size={14} strokeWidth={2.25} />
+                      <span set:html={fmt(x)} />
+                    </li>
+                  ))}
+                </ul>
+              )
+            }
+            {
+              c.stats && (
+                <ul role="list" class="cc__stats">
+                  {c.stats.map((s) => (
+                    <li>
+                      <a href={s.href ?? '/case-studies'} class="cc__stat">
+                        <span class="cc__stat-value">{s.value}</span>
+                        <span class="cc__stat-label">{s.label}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )
+            }
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  {
+    (b.cta || b.aside) && (
+      <div class="cards__actions">
+        {b.aside && <AsideLine aside={b.aside} />}
+        {b.cta && <Button href={b.cta.href}>{b.cta.label}</Button>}
+      </div>
+    )
+  }
+</Section>
+
+<style>
+  .cards--side {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 1rem + 3vw, 4rem);
+    align-items: start;
+  }
+  .cards--side :global(.bh) {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+  }
+  .cards__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .cc {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  /* card */
+  .cards__grid--card .cc,
+  .cards__grid--numbered .cc {
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    background: #fffdfa;
+    box-shadow: 0 2px 0 0 var(--c-line-soft);
+  }
+  :global(.svc--soft) .cards__grid--card .cc,
+  :global(.svc--tan) .cards__grid--card .cc {
+    background: var(--c-bg);
+  }
+  :global(.svc--plain) .cards__grid--card .cc {
+    background: var(--c-bg-soft);
+  }
+
+  /* numbered process */
+  /* Decorative ordinal drawn by CSS, so it never reaches the accessibility tree or contrast checks. */
+  .cc__num::before {
+    content: attr(data-n);
+  }
+  .cc__num {
+    font-size: 0.85rem;
+    color: var(--c-sienna-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .cards__grid--divided {
+    gap: 0;
+  }
+  .cards__grid--divided .cc {
+    padding: 0 clamp(1rem, 0.5rem + 2vw, 2.5rem);
+  }
+  .cards__grid--divided .cc + .cc {
+    border-left: 1px solid var(--c-line);
+  }
+  .cards__grid--divided .cc:first-child {
+    padding-left: 0;
+  }
+  .cards__grid--divided .cc__num {
+    font-size: clamp(3rem, 2rem + 3vw, 4.5rem);
+    line-height: 1;
+    color: var(--c-tan-500);
+    margin-bottom: 1rem;
+  }
+
+  /* plain */
+  .cards__grid--plain {
+    gap: 2rem;
+  }
+  .cards__grid--plain .cc {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--c-line);
+  }
+
+  /* timeline */
+  .cards__grid--timeline {
+    gap: 2rem;
+  }
+  .cards__grid--timeline .cc {
+    padding-top: 2.75rem;
+  }
+  .cards__grid--timeline .cc::before {
+    content: '';
+    position: absolute;
+    top: 0.9rem;
+    left: 2.25rem;
+    right: 0;
+    border-top: 1px dashed var(--c-line);
+  }
+  .cards__grid--timeline .cc:last-child::before {
+    display: none;
+  }
+  .cc__dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 50%;
+    border: 1px solid var(--c-line);
+    background: var(--c-bg-soft);
+    color: var(--c-sienna-text);
+  }
+
+  .cc__marker {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-bottom: 0.5rem;
+    border-radius: 50%;
+    background: var(--c-line);
+    color: #fff;
+  }
+  .cc__marker--check {
+    background: var(--c-blue);
+  }
+  .cc__label {
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+  }
+  .cc__label--title {
+    font-size: 1.1rem;
+    letter-spacing: 0;
+    text-transform: none;
+    font-weight: 500;
+    color: var(--c-ink);
+  }
+  .cc__title {
+    font-size: clamp(1.1rem, 1rem + 0.35vw, 1.3rem);
+    line-height: 1.3;
+    color: var(--c-ink);
+  }
+  .cc__title a:hover {
+    text-decoration: underline;
+  }
+  .cc__body {
+    color: var(--c-body);
+    font-size: 0.975rem;
+    line-height: 1.55;
+  }
+  .cc__body :global(strong) {
+    color: var(--c-ink);
+  }
+  .cc__list {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+  .cc__list li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    color: var(--c-body);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .cc__list li :global(svg) {
+    flex: none;
+    margin-top: 0.25rem;
+    color: var(--c-blue);
+  }
+  .cc__list :global(strong) {
+    color: var(--c-ink);
+  }
+  .cc__stats {
+    display: grid;
+    margin-top: 0.25rem;
+    border-top: 1px solid var(--c-line);
+  }
+  .cc__stats li + li {
+    border-top: 1px solid var(--c-line-soft);
+  }
+  .cc__stat {
+    display: grid;
+    gap: 0.2rem;
+    padding-block: 0.9rem;
+  }
+  .cc__stat-value {
+    font-size: 1.5rem;
+    color: var(--c-ink);
+    letter-spacing: -0.01em;
+  }
+  .cc__stat-label {
+    font-size: 0.85rem;
+    color: var(--c-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--c-line);
+    text-underline-offset: 3px;
+  }
+  .cc__stat:hover .cc__stat-label {
+    color: var(--c-blue);
+  }
+  .cards__actions {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+    text-align: center;
+  }
+  @media (max-width: 991px) {
+    .cards--side {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cards--side :global(.bh) {
+      position: static;
+    }
+    .cards__grid {
+      grid-template-columns: repeat(min(var(--cols), 2), minmax(0, 1fr));
+    }
+    .cards__grid--divided .cc + .cc {
+      border-left: 0;
+    }
+    .cards__grid--divided {
+      gap: 2rem;
+    }
+    .cards__grid--divided .cc {
+      padding: 0;
+    }
+    .cards__grid--timeline .cc::before {
+      display: none;
+    }
+  }
+  @media (max-width: 600px) {
+    .cards__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cards__actions {
+      justify-items: start;
+      text-align: left;
+    }
+  }
+</style>

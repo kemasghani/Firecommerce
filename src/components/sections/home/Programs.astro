@@ -1,0 +1,124 @@
+---
+/**
+ * "3 ways" expanding cards. The first card is open by default. Hovering or focusing another card
+ * expands it instead (pure CSS `:has()` + flex-grow). On narrow screens every card is open.
+ */
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { programs } from '@/data/home';
+---
+
+<section class="section programs" aria-labelledby="programs-title">
+  <div class="container">
+    <SectionHeading title={programs.title} id="programs-title" />
+    <ul role="list" class="programs__list">
+      {
+        programs.items.map((p, i) => (
+          <li class:list={['prog', { 'is-default': i === 0 }]}>
+            <div class="prog__head">
+              <span class="prog__icon">
+                <Icon name={p.icon} size={20} />
+              </span>
+              {p.tag && <span class="prog__tag">{p.tag}</span>}
+            </div>
+            <div class="prog__content">
+              <h3 class="prog__title">{p.title}</h3>
+              <p class="prog__body">{p.body}</p>
+              <Button href={p.href} full>
+                Explore the program
+                <span class="visually-hidden">: {p.title}</span>
+              </Button>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .programs__list {
+    display: flex;
+    gap: 1.5rem;
+    min-height: 28rem;
+  }
+  .prog {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 2rem;
+    border-radius: var(--radius);
+    background: var(--c-tan-300);
+    transition:
+      flex-grow 0.5s var(--ease-out),
+      background-color 0.3s;
+  }
+  .prog.is-default,
+  .programs__list:has(.prog:is(:hover, :focus-within)) .prog:is(:hover, :focus-within) {
+    flex-grow: 1.75;
+    background: var(--c-tan-400);
+  }
+  .programs__list:has(.prog:is(:hover, :focus-within)) .prog.is-default:not(:hover, :focus-within) {
+    flex-grow: 1;
+    background: var(--c-tan-300);
+  }
+  .prog__head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 2.5rem;
+  }
+  .prog__icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--c-blue);
+    color: #fff;
+  }
+  .prog__tag {
+    color: var(--c-muted);
+    white-space: nowrap;
+  }
+  .prog__content {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .prog__title {
+    font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.75rem);
+    line-height: 1.2;
+    min-height: 2.4em;
+  }
+  .prog__body {
+    color: var(--c-body);
+    line-height: 1.35;
+    /* Fixed block height keeps all cards aligned and avoids reflow while they resize. */
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  @media (max-width: 991px) {
+    .programs__list {
+      flex-direction: column;
+      min-height: 0;
+    }
+    .prog,
+    .prog.is-default {
+      flex-grow: 1 !important;
+      background: var(--c-tan-400) !important;
+    }
+    .prog__title {
+      min-height: 0;
+    }
+    .prog__body {
+      -webkit-line-clamp: unset;
+    }
+  }
+</style>

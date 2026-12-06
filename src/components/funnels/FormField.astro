@@ -1,0 +1,183 @@
+---
+/**
+ * Renders one `Field` from src/data/funnels.ts with a real <label> (or <fieldset>/<legend> for
+ * choice groups) and native validation attributes. Every funnel form is built from this.
+ */
+import type { Field } from '@/data/funnels';
+
+interface Props {
+  field: Field;
+  /** Prefix for ids so two forms on a page never collide. */
+  idPrefix: string;
+  /** Hide a choice group's legend visually (when a step title already labels it). */
+  hideLegend?: boolean;
+}
+
+const { field, idPrefix, hideLegend = false } = Astro.props;
+const id = `${idPrefix}-${field.name}`;
+const hintId = field.hint ? `${id}-hint` : undefined;
+const req = field.required ?? false;
+// Narrow once here: TS loses discriminated-union narrowing across nested JSX ternaries.
+const input = field.kind === 'text' || field.kind === 'email' || field.kind === 'tel' || field.kind === 'url' ? field : null;
+---
+
+{
+  field.kind === 'radio' || field.kind === 'checkbox' ? (
+    <fieldset
+      class="ff ff--group ff--wide"
+      data-require-one={field.kind === 'checkbox' && req ? '' : undefined}
+      aria-describedby={hintId}
+    >
+      <legend class:list={['ff__label', { 'visually-hidden': hideLegend }]}>
+        {field.label}
+        {req && <span aria-hidden="true"> *</span>}
+      </legend>
+      {field.hint && <p class="ff__hint" id={hintId}>{field.hint}</p>}
+      <div class="ff__choices">
+        {field.choices.map((c) => (
+          <label class="ff__choice">
+            <input type={field.kind} name={field.name} value={c.value} required={field.kind === 'radio' && req} />
+            <span>{c.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  ) : (
+    <div class:list={['ff', { 'ff--wide': field.wide || field.kind === 'textarea' }]}>
+      <label class="ff__label" for={id}>
+        {field.label}
+        {req && <span aria-hidden="true"> *</span>}
+      </label>
+      {field.hint && <p class="ff__hint" id={hintId}>{field.hint}</p>}
+      {field.kind === 'textarea' ? (
+        <textarea
+          class="ff__control"
+          id={id}
+          name={field.name}
+          rows={field.rows ?? 4}
+          required={req}
+          placeholder={field.placeholder}
+          aria-describedby={hintId}
+        />
+      ) : field.kind === 'select' ? (
+        <select class="ff__control" id={id} name={field.name} required={req} aria-describedby={hintId}>
+          <option value="">{field.placeholder ?? 'Select'}</option>
+          {field.choices.map((c) => (
+            <option value={c.value}>{c.label}</option>
+          ))}
+        </select>
+      ) : input ? (
+        <input
+          class="ff__control"
+          id={id}
+          type={input.kind}
+          name={input.name}
+          required={req}
+          autocomplete={input.autocomplete}
+          placeholder={input.placeholder}
+          minlength={input.minlength}
+          aria-describedby={hintId}
+        />
+      ) : null}
+    </div>
+  )
+}
+
+<style>
+  .ff {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  fieldset.ff {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .ff__label {
+    font-size: 0.95rem;
+    color: var(--c-ink);
+    padding: 0;
+  }
+  .ff__hint {
+    font-size: var(--fs-small);
+    color: var(--c-muted);
+  }
+  .ff__control {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--c-line-soft);
+    border-radius: 0.375rem;
+    background: #fff;
+    color: var(--c-ink-strong);
+    transition: border-color 0.15s var(--ease-out);
+  }
+  textarea.ff__control {
+    resize: vertical;
+    min-height: 7.5rem;
+  }
+  select.ff__control {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--c-muted) 50%),
+      linear-gradient(135deg, var(--c-muted) 50%, transparent 50%);
+    background-position:
+      calc(100% - 1.25rem) 50%,
+      calc(100% - 0.9rem) 50%;
+    background-size: 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+    padding-right: 2.5rem;
+  }
+  .ff__control:hover {
+    border-color: var(--c-line);
+  }
+  .ff__control:focus-visible {
+    outline: 2px solid var(--c-blue);
+    outline-offset: 1px;
+    border-color: var(--c-blue);
+  }
+  .ff__control:user-invalid {
+    border-color: var(--c-error);
+  }
+  .ff__choices {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 0.25rem;
+  }
+  .ff__choice {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--c-line-soft);
+    border-radius: var(--radius-sm);
+    background: var(--c-bg-soft);
+    color: var(--c-ink-strong);
+    cursor: pointer;
+    transition:
+      border-color 0.15s var(--ease-out),
+      background-color 0.15s var(--ease-out);
+  }
+  .ff__choice:hover {
+    border-color: var(--c-line);
+  }
+  .ff__choice:has(:checked) {
+    border-color: var(--c-blue);
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--c-blue);
+  }
+  .ff__choice:has(:focus-visible) {
+    outline: 2px solid var(--c-blue);
+    outline-offset: 2px;
+  }
+  .ff__choice input {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--c-blue);
+  }
+  .ff__choice input:focus-visible {
+    outline: none;
+  }
+</style>

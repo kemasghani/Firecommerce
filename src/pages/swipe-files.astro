@@ -1,0 +1,100 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import Media from '@/components/ui/Media.astro';
+import FilterGrid from '@/components/content/FilterGrid.astro';
+import FilterItem from '@/components/content/FilterItem.astro';
+import SwipeCard from '@/components/content/SwipeCard.astro';
+import NewsletterForm from '@/components/content/NewsletterForm.astro';
+import { breadcrumbJsonLd } from '@/components/content/utils';
+import { swipeDevices, swipeIndustries, swipePage as page, swipeTypes } from '@/data/content';
+import { swipes } from '@/data/content-swipes';
+
+const jsonLd = [
+  breadcrumbJsonLd([
+    { label: 'Home', href: '/' },
+    { label: 'Swipe Files', href: '/swipe-files' },
+  ]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: page.title,
+    description: page.description,
+  },
+];
+
+const facets = [
+  { key: 'type', label: 'Page Types', options: swipeTypes, allLabel: 'All Types' },
+  { key: 'industry', label: 'Industries', options: swipeIndustries, allLabel: 'All Industries' },
+  { key: 'device', label: 'Devices', options: swipeDevices, allLabel: 'All Devices' },
+];
+---
+
+<BaseLayout title={page.title} description={page.description} jsonLd={jsonLd}>
+  <PageHero title={page.heading} body={page.body}>
+    <Media slot="media" variant="screen" alt="" label="Swipe file collage" ratio="5 / 4" hue={28} class="hero-media" />
+  </PageHero>
+
+  <section class="section section--flush-top" aria-labelledby="form-top-title">
+    <div class="container">
+      <div class="panel signup">
+        <div>
+          <h2 id="form-top-title" class="h3">{page.formHeading}</h2>
+          <p class="body">{page.formBody}</p>
+        </div>
+        <NewsletterForm id="swipe-top" success={page.formSuccess} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--flush-top" aria-labelledby="gallery-title">
+    <div class="container">
+      <h2 id="gallery-title" class="h2 gallery__title">Browse the swipe file</h2>
+      <FilterGrid label={page.filterLabel} facets={facets} noun={['example', 'examples']} total={swipes.length} min="clamp(9.5rem, 40vw, 16rem)">
+        {
+          swipes.map((s) => (
+            <FilterItem filters={{ type: s.type, industry: s.industry, device: s.device }}>
+              <SwipeCard item={s} />
+            </FilterItem>
+          ))
+        }
+      </FilterGrid>
+    </div>
+  </section>
+
+  <section class="section section--flush-top" aria-labelledby="form-bottom-title">
+    <div class="container">
+      <div class="panel signup">
+        <div>
+          <h2 id="form-bottom-title" class="h3">{page.formHeading}</h2>
+          <p class="body">{page.formBody}</p>
+        </div>
+        <NewsletterForm id="swipe-bottom" success={page.formSuccess} />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  :global(.hero-media) {
+    border-radius: var(--radius-lg);
+  }
+  .signup {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: clamp(1.5rem, 1rem + 3vw, 3.5rem);
+    align-items: center;
+    padding: clamp(1.75rem, 1rem + 3vw, 3rem);
+  }
+  .signup h2 {
+    margin-bottom: 0.5rem;
+  }
+  .gallery__title {
+    margin-bottom: 1.75rem;
+  }
+  @media (max-width: 900px) {
+    .signup {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
