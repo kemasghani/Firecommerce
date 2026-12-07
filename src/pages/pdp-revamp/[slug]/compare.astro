@@ -50,6 +50,7 @@ const meta = [store.country, product.collection, store.theme, store.revenue && `
           <a href="#log-title">Change log</a>
         </nav>
       </div>
+      <p class="cmp-source">Before: the live store, captured 7 Dec 2026 with cookie banners hidden. After: our redesign of the same product.</p>
 
       <div class="cmp-view" id="mobile">
         <h3 class="cmp-sub">Mobile <span>(390 px, iPhone)</span></h3>
@@ -162,6 +163,11 @@ const meta = [store.country, product.collection, store.theme, store.revenue && `
   }
   .cmp-jump a:hover {
     background: var(--c-white);
+  }
+  .cmp-source {
+    margin: -0.5rem 0 2rem;
+    font-size: 0.88rem;
+    color: var(--c-muted);
   }
   .cmp-view {
     scroll-margin-top: 6rem;
