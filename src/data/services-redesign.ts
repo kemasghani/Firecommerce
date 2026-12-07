@@ -1,5 +1,5 @@
 import type { ServicePage } from './services';
-import { caseHref, faqDirectory } from './services-shared';
+import { caseOf, faqDirectory, galleryOf } from './services-shared';
 
 const proposal = { label: 'Get a Free Proposal', href: '/get-proposal' };
 
@@ -20,18 +20,8 @@ export const ecommerceWebsiteRedesign: ServicePage = {
       ],
       primary: { label: 'Book Free Discovery Call', href: '/get-proposal' },
     },
-    {
-      kind: 'gallery',
-      items: [
-        { brand: 'Transparent Labs', title: '+73% subscription rate after the Transparent Labs rebuild' },
-        { brand: 'Grinds', title: 'Grinds, elevated with no performance dip at launch' },
-        { brand: 'Riddle', title: '$2.4M+ annual impact from CRO and the Riddle redesign' },
-        { brand: 'Fontana Candle Co.', title: '+11.3% conversion rate after the Fontana relaunch' },
-        { brand: 'Renpho', title: 'Renpho, one system for dozens of products' },
-        { brand: 'Vyper', title: 'Vyper, a $625 shop chair made an easy yes' },
-      ],
-    },
-    { kind: 'logos', heading: 'Leading 8- & 9-Figure Ecommerce Brands that Trust SplitBase' },
+    { kind: 'gallery', items: galleryOf('glass-slipper', 'lume', 'collectors-watches', 'kachel', 'body-basics', 'really-well-made') },
+    { kind: 'logos', heading: 'Product pages we have redesigned' },
     {
       kind: 'split',
       panel: true,
@@ -98,109 +88,10 @@ export const ecommerceWebsiteRedesign: ServicePage = {
     },
     {
       kind: 'cases',
-      title: 'Some of our recent data-driven redesign projects',
-      body: 'From brands that didn’t want to compromise on aesthetics or performance.',
+      title: 'Some of our recent product page redesigns',
+      body: 'Real Shopify stores, rebuilt on their own products and photos. Concepts for prospects, so the numbers are lab measurements, not revenue.',
       style: 'showcase',
-      items: [
-        {
-          brand: 'Transparent Labs',
-          title: 'A year of CRO and a redesign built from test results',
-          body: ['The site had grown in layers on an aging theme. We ran their CRO program first, then rebuilt the site on what the tests proved.'],
-          highlights: ['+73% subscription rate', 'A 40% faster site', 'A clean theme, years of app bloat removed'],
-          callouts: [
-            '**The subscription-first buy box** that won a year of A/B tests, deployed in a new PDP template.',
-            '**An interactive Starter Kit** that unlocks the moment shoppers choose Subscribe.',
-            '**Product comparisons** built and tested from customer feedback.',
-          ],
-          quote: {
-            quote: 'Improvements in subscription and overall site performance have allowed us to open up top of funnel budgets and invest more in growth.',
-            name: 'Joe Cornfield',
-            role: 'CMO, Transparent Labs',
-            result: '+73% subscription rate (22% to 38%+), +12% average conversion rate and a 40% faster site',
-          },
-          href: caseHref('transparent-labs'),
-          linkLabel: 'Read the case study →',
-        },
-        {
-          brand: 'Grinds',
-          title: 'More flavors, clearer choices and bigger orders',
-          body: ['Grinds kept adding flavors and product lines, but the old site didn’t keep up. Shoppers couldn’t tell the products apart, and nothing nudged them toward bigger packs.'],
-          highlights: ['A pack-size and subscribe buy box', 'A bundle builder and cross-sells', 'Pages that finally match the brand'],
-          callouts: [
-            '**A pack-size buy box** where the per-can price drops as the pack grows.',
-            '**A build-your-own bundle flow** to mix favorite flavors into one pack.',
-            '**Brand-aligned feature sections** for each product’s selling points.',
-          ],
-          quote: {
-            quote: 'We’ve worked with SplitBase on a bunch of projects (landing pages, CRO, site redesign and navigation), and they’ve crushed it every time.',
-            name: 'Patrick Pezet',
-            role: 'CEO, Grinds',
-            result: 'Elevated brand, with no performance dip after launch',
-          },
-          href: caseHref('grinds'),
-          linkLabel: 'Read the case study →',
-        },
-        {
-          brand: 'Renpho',
-          title: 'One clear system for dozens of product categories',
-          body: ['Every Renpho product has its own features, so they needed one product page system that could flex for all of them and still convert.'],
-          highlights: ['One master product page template', 'Flexible product feature boxes for each product type', 'Problem-first storytelling from customer data'],
-          callouts: [
-            '**Modular benefit sections** that adapt to each product’s features.',
-            '**Unique collection pages** that help customers find the right product.',
-            '**Problem-first education** to increase adds to cart and conversions.',
-          ],
-        },
-        {
-          brand: 'Riddle',
-          title: 'A routine-based website to convert new and existing shoppers',
-          body: ['The layering system confused first-time shoppers. We tested key elements on the old site first, then carried every winner into the redesign.'],
-          highlights: ['“How to Riddle” routine on every product page', 'Offer testing to accelerate new customer acquisition', '$2.4M+ annual impact'],
-          callouts: [
-            '**The How to Riddle routine**, explaining the 3-step layering system.',
-            '**A Riddle vs. traditional perfume comparison** of oils and sprays.',
-            '**A sample-kit-first offer** that gives shoppers a low-risk first order.',
-          ],
-          quote: {
-            quote: 'They redesigned our website using insights from the testing we conducted together, resulting in a site that is both visually beautiful and highly functional for our customers.',
-            name: 'Chelsea Voge-Venzke',
-            role: 'Founder & CEO, Riddle',
-            result: '7x ROI in the first three months and $2.4M+ annual impact from CRO and the redesign',
-          },
-          href: caseHref('riddle-oil'),
-          linkLabel: 'Read the case study →',
-        },
-        {
-          brand: 'Vyper',
-          title: 'A site that makes a $625 shop chair an easy yes',
-          body: ['Vyper is building a lifestyle brand, not just selling shop chairs. The site had to convey the brand’s story while making their products the clear choice.'],
-          highlights: ['Problem-to-solution storytelling', 'Side-by-side chair comparisons', 'Proof from the pros, in photos and video'],
-          callouts: [
-            '**A “Your problems, our solution” section** that starts with the pains every mechanic knows.',
-            '**Side-by-side chair comparisons** of heights, lifts and specs.',
-            '**A CRO-led product page strategy** that plans the order of every section.',
-          ],
-        },
-        {
-          brand: 'Fontana Candle Co.',
-          title: 'A cleaner, faster store that lifted conversion and AOV',
-          body: ['Mobile shoppers needed four taps to reach a best-seller, and bare PDPs and tech conflicts hurt performance. Customer research became the backbone of the redesign.'],
-          highlights: ['Bundle-first strategy that increased AOV', 'Product education to clarify the value propositions', 'Re-imagined navigation based on how customers shopped'],
-          callouts: [
-            '**A bundle-forward strategy** that raised average order value by $8.25.',
-            '**Navigation built on analytics and heatmap data**: one or two taps instead of four.',
-            '**Product pages built around purchase triggers**, right in the buy box.',
-          ],
-          quote: {
-            quote: 'Thanks to SplitBase, we now have a website that not only supports our growth but also delivers a seamless, enjoyable shopping experience for our customers.',
-            name: 'Katie Roering',
-            role: 'Co-Founder, Fontana Candle Co.',
-            result: '+11.3% conversion rate (4.88% to 5.43%) and +$8.25 average order value',
-          },
-          href: caseHref('fontana'),
-          linkLabel: 'Read the case study →',
-        },
-      ],
+      items: [caseOf('glass-slipper'), caseOf('lume'), caseOf('collectors-watches'), caseOf('vsr-imports')],
     },
     {
       kind: 'versus',

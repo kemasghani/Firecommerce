@@ -1,5 +1,5 @@
 ---
-/** Swipe-file thumbnail. Screens are tall captures, so the box is portrait (mobile) or landscape (desktop). */
+/** Swipe-file thumbnail: our redesign's first screen, portrait (mobile) or landscape (desktop). Links to the compare view. */
 import Media from '@/components/ui/Media.astro';
 import { swipeTitle, type SwipeItem } from '@/data/content-swipes';
 
@@ -8,27 +8,32 @@ interface Props {
 }
 
 const { item } = Astro.props;
+const { work: w, device } = item;
+const mobile = device === 'Mobile';
 const title = swipeTitle(item);
 ---
 
 <figure class="sw">
   <div class="sw__frame">
     <Media
-      variant="screen"
-      alt={`${title} screenshot`}
-      label={`${item.brand} · ${item.type}`}
-      ratio={item.device === 'Mobile' ? '9 / 16' : '4 / 3'}
-      class={`sw__media sw__media--${item.device.toLowerCase()}`}
+      src={w.shots[mobile ? 'after-mobile-fold' : 'after-desktop-fold']}
+      alt={`${title}, first screen`}
+      ratio={mobile ? '390 / 844' : '1440 / 900'}
+      position="top"
+      width={mobile ? 300 : 560}
+      sizes={mobile ? '9rem' : '(min-width: 900px) 16rem, 40vw'}
+      class={`sw__media sw__media--${device.toLowerCase()}`}
     />
   </div>
   <figcaption class="sw__caption">
-    <span class="sw__title">{title}</span>
-    <span class="sw__tags">{item.type} · {item.device}</span>
+    <a class="sw__title" href={`${w.compareHref}#${device.toLowerCase()}`}>{w.brand}: {w.product}</a>
+    <span class="sw__tags">{w.industry} · {w.style} · {device}</span>
   </figcaption>
 </figure>
 
 <style>
   .sw {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 1rem;
@@ -60,6 +65,16 @@ const title = swipeTitle(item);
     display: grid;
     gap: 0.3rem;
     padding: 0 0.5rem;
+  }
+  .sw__title::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+  }
+  .sw:has(.sw__title:focus-visible) {
+    outline: 2px solid var(--c-blue);
+    outline-offset: 3px;
   }
   .sw__title {
     font-size: 1.05rem;

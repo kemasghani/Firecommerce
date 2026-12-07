@@ -1,5 +1,6 @@
 import type { ServicePage } from './services';
 import { quotes, resultTiles, faqDirectory } from './services-shared';
+import { workBySlug } from './work';
 
 const getAudit = { label: 'Get Your CRO Audit', href: '/get-proposal' };
 
@@ -21,7 +22,7 @@ export const croAudit: ServicePage = {
       figure: { label: 'CRO audit deck: funnel drop-off by device', ratio: '4 / 3', variant: 'screen' },
     },
     { kind: 'metrics', items: resultTiles },
-    { kind: 'logos', heading: 'Leading 8- & 9-Figure Ecommerce Brands that Trust SplitBase', limit: 18 },
+    { kind: 'logos', heading: 'Product pages we have audited and redesigned', limit: 18 },
     {
       kind: 'split',
       panel: true,
@@ -31,7 +32,7 @@ export const croAudit: ServicePage = {
         'SplitBase’s CRO audit answers that first. It’s a two-week review of your store’s data that shows where visitors drop off and why they leave. Every finding comes with what to do next: a fix your developers can ship, or a change worth A/B testing.',
       ],
       cta: getAudit,
-      figure: { type: 'media', label: 'Session recording with drop-off annotations', ratio: '5 / 4', variant: 'screen' },
+      figure: { type: 'media', label: 'Hella Heels product page as we found it, before our audit', ratio: '5 / 4', variant: 'screen', shot: workBySlug('hella-heels').shots['before-desktop-fold'] },
     },
     {
       kind: 'cards',

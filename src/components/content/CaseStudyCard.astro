@@ -1,33 +1,41 @@
 ---
 /**
- * Case-study teaser. The whole card is clickable through one stretched link on the heading,
- * so screen readers hear a single, descriptive link per card.
- *  - `index` (default): brand + headline result, like the original's index grid.
- *  - `more`: detail-page headline + teaser, like the "More Case Studies" row.
+ * Redesign teaser. The whole card is clickable through one stretched link on the heading,
+ * so screen readers hear a single, descriptive link per card. Image: our redesign's first desktop screen.
+ *  - `index` (default): brand + measured headline result.
+ *  - `more`: product + strategy, like the "More redesigns" row.
  */
 import Media from '@/components/ui/Media.astro';
 import Icon from '@/components/ui/Icon.astro';
-import { caseStudyHref, type CaseStudy } from './queries';
+import type { Work } from '@/data/work';
 
 interface Props {
-  entry: CaseStudy;
+  entry: Work;
   variant?: 'index' | 'more';
 }
 
 const { entry, variant = 'index' } = Astro.props;
-const { brand, result, title, excerpt, hue } = entry.data;
-const headline = variant === 'more' ? title : result;
+const headline = variant === 'more' ? entry.product : entry.headline;
 ---
 
 <article class:list={['csc', `csc--${variant}`]}>
-  <Media alt="" label={`${brand} imagery`} ratio="16 / 10" hue={hue} class="csc__media" />
+  <Media
+    src={entry.shots['after-desktop-fold']}
+    alt=""
+    ratio="16 / 10"
+    position="top"
+    width={720}
+    sizes="(min-width: 1100px) 26rem, (min-width: 640px) 45vw, 92vw"
+    class="csc__media"
+  />
   <div class="csc__body">
-    <p class="csc__brand">{brand}</p>
+    <p class="csc__brand">{entry.brand}</p>
     <h3 class="csc__title">
-      <a href={caseStudyHref(entry)} class="csc__link">{headline}</a>
+      <a href={entry.href} class="csc__link">{headline}</a>
     </h3>
-    {variant === 'more' && <p class="csc__excerpt">{excerpt}</p>}
-    <span class="csc__cta" aria-hidden="true">Read Case Study <Icon name="arrow-right" size={16} /></span>
+    {variant === 'more' && <p class="csc__excerpt">{entry.strategy}</p>}
+    <p class="csc__tags">{entry.industry} · {entry.style} style · {entry.changes.length} changes</p>
+    <span class="csc__cta" aria-hidden="true">See the redesign <Icon name="arrow-right" size={16} /></span>
   </div>
 </article>
 
@@ -88,6 +96,10 @@ const headline = variant === 'more' ? title : result;
   .csc:has(.csc__link:focus-visible) {
     outline: 2px solid var(--c-blue);
     outline-offset: 3px;
+  }
+  .csc__tags {
+    font-size: var(--fs-small);
+    color: var(--c-muted);
   }
   .csc__excerpt {
     color: var(--c-body);

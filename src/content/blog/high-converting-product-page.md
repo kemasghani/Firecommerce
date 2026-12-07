@@ -46,6 +46,6 @@ Images should do more than look attractive. Show the product in use, show scale 
 
 ## Where to start
 
-Audit your top-selling product page against these five elements and note where it falls short. Then prioritize changes based on where your analytics and recordings show the most hesitation. For a real-world example of product page work driving results, see our [Laura Geller case study](/case-studies/laura-geller).
+Audit your top-selling product page against these five elements and note where it falls short. Then prioritize changes based on where your analytics and recordings show the most hesitation. For a real-world example of product page work driving results, see our [Glass Slipper Formals redesign](/case-studies/glass-slipper), where every change is listed with the reason behind it.
 
 Small improvements on your highest-traffic product pages often deliver more revenue than any other page on your site.

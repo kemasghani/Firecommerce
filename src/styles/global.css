@@ -7,6 +7,19 @@
   --c-bg-soft: #f8f5f0;
   --c-white: #fff;
   --c-device: #1c1d22; /* phone-frame bezel around mobile screenshots */
+  /* Night bands: the homepage product showcase and the explainer video share these. */
+  --c-night: #15161b;
+  --c-night-2: #1f2027; /* panels on night */
+  --c-night-line: #2e3038;
+  --c-night-ink: #f6f5f2;
+  --c-night-muted: #b4afa6; /* ≥7:1 on night */
+  --c-ember: #d9733f; /* accent: on night only for text (≥5:1); fills anywhere */
+  --c-ember-text: #a4501f; /* ember for text on light surfaces: ≥4.5:1 */
+  /* Before/after chart series (validated: lightness, chroma, CVD ΔE ≥ 19, contrast ≥ 3:1). */
+  --c-series-before: #4f66b0;
+  --c-series-after: #c25a26;
+  --c-series-before-night: #6a80c8;
+  --c-series-after-night: #d9733f;
   --c-card: #ebe3da;
   --c-tan-300: #ede4da;
   --c-tan-400: #e5dbd0;

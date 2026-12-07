@@ -22,7 +22,7 @@ const { block: b } = Astro.props;
   {
     b.figure && (
       <Fragment slot="media">
-        <Media alt={b.figure.label} label={b.figure.label} ratio={b.figure.ratio} variant={b.figure.variant ?? 'photo'} tone={b.figure.tone} class="hero__media" />
+        <Media src={b.figure.shot} position={b.figure.position ?? 'top'} width={720} sizes="(min-width: 900px) 40vw, 92vw" priority alt={b.figure.label} label={b.figure.label} ratio={b.figure.ratio} variant={b.figure.variant ?? 'photo'} tone={b.figure.tone} class="hero__media" />
       </Fragment>
     )
   }

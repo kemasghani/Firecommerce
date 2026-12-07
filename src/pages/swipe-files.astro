@@ -7,8 +7,12 @@ import FilterItem from '@/components/content/FilterItem.astro';
 import SwipeCard from '@/components/content/SwipeCard.astro';
 import NewsletterForm from '@/components/content/NewsletterForm.astro';
 import { breadcrumbJsonLd } from '@/components/content/utils';
-import { swipeDevices, swipeIndustries, swipePage as page, swipeTypes } from '@/data/content';
+import { swipeDevices, swipePage as page } from '@/data/content';
 import { swipes } from '@/data/content-swipes';
+import { industries, pick } from '@/data/work';
+
+const styles = [...new Set(swipes.map((s) => s.work.style))].sort();
+const heroShot = pick('kachel')[0]!.shots['after-desktop-fold'];
 
 const jsonLd = [
   breadcrumbJsonLd([
@@ -24,15 +28,15 @@ const jsonLd = [
 ];
 
 const facets = [
-  { key: 'type', label: 'Page Types', options: swipeTypes, allLabel: 'All Types' },
-  { key: 'industry', label: 'Industries', options: swipeIndustries, allLabel: 'All Industries' },
+  { key: 'industry', label: 'Industries', options: industries, allLabel: 'All Industries' },
+  { key: 'style', label: 'Styles', options: styles, allLabel: 'All Styles' },
   { key: 'device', label: 'Devices', options: swipeDevices, allLabel: 'All Devices' },
 ];
 ---
 
 <BaseLayout title={page.title} description={page.description} jsonLd={jsonLd}>
   <PageHero title={page.heading} body={page.body}>
-    <Media slot="media" variant="screen" alt="" label="Swipe file collage" ratio="5 / 4" hue={28} class="hero-media" />
+    <Media slot="media" src={heroShot} alt="Kachel product page redesign, desktop first screen" ratio="1440 / 900" position="top" width={900} sizes="(min-width: 900px) 40vw, 92vw" priority class="hero-media" />
   </PageHero>
 
   <section class="section section--flush-top" aria-labelledby="form-top-title">
@@ -53,7 +57,7 @@ const facets = [
       <FilterGrid label={page.filterLabel} facets={facets} noun={['example', 'examples']} total={swipes.length} min="clamp(9.5rem, 40vw, 16rem)">
         {
           swipes.map((s) => (
-            <FilterItem filters={{ type: s.type, industry: s.industry, device: s.device }}>
+            <FilterItem filters={{ industry: s.work.industry, style: s.work.style, device: s.device }}>
               <SwipeCard item={s} />
             </FilterItem>
           ))

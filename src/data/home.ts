@@ -1,12 +1,5 @@
-/** Homepage copy. Sections receive these objects as props. */
-
-export interface CaseCard {
-  brand: string;
-  result: string;
-  href: string;
-  /** Hue (0–360) for the placeholder photo, so each card looks distinct until real photos exist. */
-  hue: number;
-}
+/** Homepage copy. Sections receive these objects as props. Work shown here comes from src/data/work.ts. */
+import { pick, portfolio, work, type Work } from './work';
 
 export interface Program {
   icon: 'refresh' | 'tools' | 'cursor';
@@ -30,30 +23,91 @@ export interface Faq {
 }
 
 export const hero = {
-  eyebrow: 'Conversion Rate Optimization (CRO) Agency for Ecommerce',
-  title: 'Brand-Aligned CRO Agency for 8 & 9 Figure Ecommerce Brands',
-  body: "Your ad spend is growing, but conversion rates aren't keeping up. Somewhere between ad click and checkout, millions in revenue slip away. We help DTC brands convert more of the traffic they're already paying for using our 3Ps Method.",
+  eyebrow: 'Product page CRO for Shopify brands',
+  title: 'Product pages that turn paid clicks into revenue',
+  body: 'Your ads bring the traffic. The product page decides whether it buys. We audit, redesign and measure Shopify product pages around one job: more visitors reaching checkout. Here are 20 real before & afters.',
 };
 
-export const caseCards: CaseCard[] = [
-  { brand: 'Riddle Oil', result: '7 figures in revenue through CRO and a website redesign', href: '/case-studies/riddle-oil', hue: 18 },
-  { brand: 'Dr. Squatch', result: '$800,000+/Month in revenue from conversion optimization', href: '/case-studies/dr-squatch', hue: 95 },
-  { brand: 'Hyperice', result: '78x ROI on CRO initiatives', href: '/case-studies/hyperice', hue: 220 },
-  { brand: 'Ancestral Supplements', result: '39% Increase in subscriptions', href: '/case-studies/ancestral-supplements', hue: 35 },
-  { brand: 'Laura Geller', result: 'Landing pages increased conversions by 43%', href: '/case-studies/laura-geller', hue: 350 },
-];
+/* ------------------------------------------------ PDP showcase: product window, data board, steps, film */
 
+/** The hero's product window: an audit thread per store on the left, our redesigns on the right. */
+export const studio = {
+  label: 'Product page audit',
+  threads: pick('lume', 'glass-slipper', 'collectors-watches', 'hella-heels').map((w) => ({
+    work: w,
+    prompt: `Audit the ${w.brand} product page`,
+    findings: w.changes.slice(0, 3),
+  })),
+  grid: pick('lume', 'glass-slipper', 'collectors-watches', 'hella-heels', 'body-basics', 'kachel', 'vsr-imports', 'dovetail-social'),
+};
+
+/** Every redesign as a before/after pair of full-length mobile pages. Biggest speed gap first. */
+export const wall = {
+  eyebrow: `${portfolio.stores} before & afters`,
+  title: 'Every product page, top to bottom',
+  body: 'The live page next to our redesign, on a phone, scrolling all the way down. Open any pair to compare it side by side.',
+  stores: [...work].sort((a, b) => (a.vitals?.before.perf ?? 100) - (b.vitals?.before.perf ?? 100)),
+};
+
+/** The data board: industry research (src/data/research.ts) next to our own numbers. */
+export const intel = {
+  eyebrow: 'The data',
+  title: 'Where the product page loses the sale',
+  body: 'Most of what makes shoppers leave can be answered before they ever reach checkout. Here is what that looks like on 20 real stores.',
+};
+
+/** Sticky steps: from a leaking product page to one that sells (one store, followed through). */
+export const steps = {
+  eyebrow: 'How it works',
+  title: 'From a leaking product page to one that sells',
+  store: 'hella-heels',
+  items: [
+    {
+      title: 'Find where the page leaks',
+      body: 'We read the live page the way a first-time buyer does, on a phone, and log every place a question goes unanswered or a promise contradicts the policy.',
+      points: ['Mixed promises next to the buy button', 'Sizing, delivery and returns hidden in policies', 'A first image that loads in seconds, not instantly'],
+      shot: 'before-desktop-fold',
+    },
+    {
+      title: 'Rebuild it around the buy',
+      body: 'The answers move into the buy box: a full size grid with stock per size, a size finder, delivery dates and the real return window, in the brand’s own style.',
+      points: ['Every option visible, sold-out sizes marked', 'One clear call to action, repeated on scroll', 'Proof and policies beside the button, not below the fold'],
+      shot: 'after-desktop-fold',
+    },
+    {
+      title: 'Explain and measure every change',
+      body: 'Each change ships with what was there, what we did and why. Then both pages go through the same Lighthouse lab test.',
+      points: ['A written reason and source for each change', 'Before and after, side by side, mobile and desktop', 'Speed measured on both pages, never estimated'],
+      shot: 'after-mobile-full',
+    },
+  ] as const,
+};
+
+export const film = {
+  title: 'How we rebuild a product page, in 50 seconds',
+  body: 'The live LÜME page, the problems we found, the redesign and the lab numbers. No voice-over: it plays muted.',
+  src: '/video/firecommerce-pdp.mp4',
+  poster: '/video/firecommerce-pdp.webp',
+};
+
+/** Redesigns in the hero marquee: a spread of industries and art directions. */
 export const outcomes = ['Increase CVR, AOV & LTV', 'Increase Subscriptions', 'Elevate Your Brand'];
 
+/** Three phones in the results panel: our redesigns' first mobile screens. */
+export const resultScreens: Work[] = pick('lume', 'glass-slipper', 'body-basics');
+
 export const results = {
-  title: 'Results so good 95% of brands keep working with us after 6 months',
+  title: `${portfolio.stores} real product pages, rebuilt for conversion`,
   paragraphs: [
-    "Surface-level testing delivers surface-level results. We optimize what actually drives revenue: offer strategy, purchasing paths, and product education. That's why winning brands work with SplitBase.",
-    'We help brand owners, VPs and Directors of Ecommerce hit their goals.',
+    `We took ${portfolio.stores} live Shopify product pages in ${portfolio.countries} countries, kept each store’s own products, policies and photos, and rebuilt them around what makes people buy: clear offers, honest delivery promises, sizing help and proof. ${portfolio.changes} changes in total, each with the reason behind it.`,
+    portfolio.measured
+      ? `Measured in the lab on the same products: the average mobile Lighthouse score went from ${portfolio.perfBefore} to ${portfolio.perfAfter}, and the main image now shows in ${portfolio.lcpAfter.toFixed(1)} s instead of ${portfolio.lcpBefore.toFixed(1)} s.`
+      : 'Every redesign ships under our performance budget: Lighthouse 95+ on mobile and no layout shift.',
   ],
+  cta: { label: 'See all 20 before & afters', href: '/case-studies' },
 };
 
-export const logosHeading = 'The CRO agency behind the fastest growing brands in ecommerce';
+export const logosHeading = 'Product pages we have redesigned';
 
 export const method = {
   title: 'Why top DTC brands choose full-business conversion optimization over typical testing',
@@ -92,8 +146,7 @@ export const method = {
   ] satisfies Pillar[],
 };
 
-export const testimonialsHeading =
-  'Our programs are responsible for a combined $100M+ per year in additional revenue for our clients';
+export const testimonialsHeading = 'What ecommerce teams say about this way of working';
 
 export const programs = {
   title: '3 ways our CRO agency can grow your brand',

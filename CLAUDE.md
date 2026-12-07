@@ -15,7 +15,7 @@ For local and learning use only: it copies a real company's brand and copy, so d
    Core Web Vitals budget below and follow its checklist (lazy-load below the fold, optimized images,
    no render-blocking resources, caching headers, vitals monitoring).
 4. **Images:** while real assets are missing, use the `<Media>` placeholder (`src/components/ui/Media.astro`).
-   To swap in a real asset, put the file in `src/assets/` and pass it as `src`. Don't call the components that render it differently.
+   To swap in a real asset, put the file in `src/assets/` and pass it as `src`. For page screenshots, pass `position` (e.g. `"top"`) so the crop shows the first screen. Don't call the components that render it differently.
 
 ## Performance budget
 
@@ -30,13 +30,18 @@ For local and learning use only: it copies a real company's brand and copy, so d
 ## Architecture
 
 - `src/data/*.ts`: typed site content (nav, testimonials, logos, page copy). Edit content here, not in markup.
-- `src/content/` + `src/content.config.ts`: content collections (case studies, blog, podcast).
+- `src/content/` + `src/content.config.ts`: content collections (blog, podcast).
+- `src/data/work.ts`: our portfolio, derived from the 20 PDP redesigns. Case studies, swipe files, home showcases, service galleries/cases/metrics and every logo wall read from it, so the site only shows work we actually did.
+  - Numbers are counted (changes) or lab-measured: `src/data/pdp/vitals.ts` is generated from Lighthouse runs (live PDP vs our build); never hand-edit it or add revenue/conversion claims. Stores without a measurement show no speed numbers.
+  - Testimonials and people photos are still the clone's originals.
+- `src/data/research.ts`: third-party CRO research shown on the homepage. Each figure keeps its source and URL; only add numbers you read on the primary source.
+- Homepage showcase (`src/components/sections/home/Pdp*.astro`): product window, before/after rail, data board, steps and the explainer film (`public/video/`, made with HyperFrames). `ScrollScreen` (`src/components/ui/`) shows a full-length mobile screenshot scrolling top to bottom in a phone.
 - `src/components/ui/`: primitives (`Button`, `Media`, `Icon`, `Marquee`, `SectionHeading`).
 - `src/components/layout/`: `Header`, `Footer`, `TopBar`.
 - `src/components/sections/`: page sections that take data as props and can be reused across pages.
 - Route-group folders, each with its own data module:
   - `src/components/services/` + `src/data/services*.ts`: the 6 service pages. Each one is a typed object rendered by `ServicePage.astro`.
-  - `src/components/content/` + `src/content/`: case studies, blog, podcast and swipe files. `queries.ts` is the only place that sorts or relates entries.
+  - `src/components/content/` + `src/content/`: case studies (from `work.ts`), blog, podcast and swipe files. `queries.ts` is the only place that sorts or relates blog/podcast entries.
   - `src/components/funnels/` + `src/data/funnels*.ts`: contact, proposal, diagnostic, assessment quiz and ROI calculator. Pure logic lives in `*.ts` next to the components.
   - `src/components/company/` + `src/data/company*.ts`: about, careers, privacy, AI info, FAQ directory and 404.
   - `src/components/pdp/` + `src/data/pdp/`: PDP before/after redesigns for 20 Shopify prospects.

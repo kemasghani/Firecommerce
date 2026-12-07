@@ -1,0 +1,105 @@
+---
+/**
+ * The 50-second explainer film (made with HyperFrames from our real LÜME audit). Served from public/video:
+ * nothing downloads until the film is near the viewport (preload="none"), then it plays muted and loops while
+ * visible. With reduced motion it never autoplays; the native controls are always there.
+ * The frame reserves its 16:9 box, so loading it can't shift the layout.
+ */
+import { film } from '@/data/home';
+---
+
+<section class="film" aria-labelledby="film-title">
+  <div class="container film__inner">
+    <div class="film__head">
+      <h2 id="film-title" class="h2 film__title">{film.title}</h2>
+      <p class="film__body">{film.body}</p>
+    </div>
+    <div class="film__frame">
+      <video
+        class="film__video"
+        data-film
+        src={film.src}
+        poster={film.poster}
+        width="1280"
+        height="720"
+        muted
+        loop
+        playsinline
+        controls
+        preload="none"
+        aria-label="Explainer film: how FireCommerce rebuilds a product page, using LÜME as the example">
+      </video>
+    </div>
+  </div>
+</section>
+
+<script>
+  const video = document.querySelector<HTMLVideoElement>('[data-film]');
+  if (video && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let paused = false; // the visitor paused it: don't fight them
+    video.addEventListener('pause', () => {
+      if (!document.hidden && video.getBoundingClientRect().top < innerHeight) paused = true;
+    });
+    video.addEventListener('play', () => (paused = false));
+    new IntersectionObserver(
+      ([e]) => {
+        if (e?.isIntersecting) {
+          if (!paused) video.play().catch(() => {});
+        } else if (!video.paused) {
+          video.pause();
+          paused = false;
+        }
+      },
+      { threshold: 0.4 },
+    ).observe(video);
+  }
+</script>
+
+<style>
+  .film {
+    padding-block: clamp(4rem, 2rem + 6vw, 7rem);
+    background: var(--c-night);
+    color: var(--c-night-ink);
+    border-top: 1px solid var(--c-night-line);
+  }
+  .film__inner {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .film__head {
+    display: grid;
+    gap: 1rem;
+    max-width: 46rem;
+  }
+  .film__title {
+    color: var(--c-night-ink);
+    letter-spacing: -0.035em;
+  }
+  .film__body {
+    color: var(--c-night-muted);
+    line-height: 1.6;
+  }
+  .film__frame {
+    position: relative;
+    padding: clamp(0.4rem, 0.2rem + 0.6vw, 0.75rem);
+    border: 1px solid var(--c-night-line);
+    border-radius: var(--radius-lg);
+    background: var(--c-night-2);
+    box-shadow: 0 60px 120px -50px rgb(217 115 63 / 0.45);
+  }
+  .film__video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: calc(var(--radius-lg) - 0.5rem);
+    background: var(--c-night);
+  }
+  @media (min-width: 64em) {
+    .film__inner {
+      grid-template-columns: minmax(0, 0.7fr) minmax(0, 2fr);
+      align-items: center;
+      gap: 4rem;
+    }
+  }
+</style>

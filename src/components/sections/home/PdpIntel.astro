@@ -1,0 +1,565 @@
+---
+/**
+ * "Where the product page loses the sale": a compact report board, one number and one small picture per
+ * widget, around our portfolio in the middle. Then a strip of our redesigns tagged with the leaks each
+ * one fixed. Research figures come from src/data/research.ts (sources in the footnote); our numbers are
+ * the Lighthouse lab runs in src/data/pdp/vitals.ts. Charts are inline SVG with <title> tooltips.
+ */
+import Media from '@/components/ui/Media.astro';
+import Marquee from '@/components/ui/Marquee.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { work, portfolio, leakTypes } from '@/data/work';
+import { abandonment, speed, reviews } from '@/data/research';
+import { intel } from '@/data/home';
+
+const measured = work.filter((w) => w.vitals).sort((a, b) => a.vitals!.before.perf - b.vitals!.before.perf);
+const n = measured.length;
+
+/* score columns: one thin bar per store (live score), behind it our score */
+const CW = 300;
+const CH = 96;
+const gap = 4;
+const bw = (CW - gap * (n - 1)) / n;
+const cols = measured.map((w, i) => ({
+  x: i * (bw + gap),
+  before: (w.vitals!.before.perf / 100) * CH,
+  after: (w.vitals!.after.perf / 100) * CH,
+  title: `${w.brand}: ${w.vitals!.before.perf} → ${w.vitals!.after.perf}`,
+}));
+
+/* load-time lines: LCP per store, live vs ours, slowest live page first */
+const lcpMax = Math.ceil(Math.max(...measured.map((w) => w.vitals!.before.lcp)));
+const px = (i: number) => (i / (n - 1)) * CW;
+const py = (s: number) => CH - (s / lcpMax) * CH;
+const byLcp = [...measured].sort((a, b) => b.vitals!.before.lcp - a.vitals!.before.lcp);
+const line = (k: 'before' | 'after') => byLcp.map((w, i) => `${i ? 'L' : 'M'}${px(i).toFixed(1)} ${py(w.vitals![k].lcp).toFixed(1)}`).join(' ');
+const area = `${line('before')} L${CW} ${CH} L0 ${CH} Z`;
+const s1 = (v: number) => `${v.toFixed(1)} s`;
+
+const shortName: Record<string, string> = {
+  'Extra costs too high (shipping, tax, fees)': 'Surprise costs',
+  'Delivery was too slow': 'Slow delivery',
+  'Returns policy wasn’t satisfactory': 'Returns policy',
+};
+const topReasons = abandonment.reasons.filter((r) => r.label in shortName);
+const reasonMax = Math.max(...topReasons.map((r) => r.value));
+const leakIcons: Record<string, 'info' | 'truck' | 'ruler'> = {
+  'Product info & brand': 'info',
+  'Delivery, returns & warranty': 'truck',
+  'Sizes, variants & stock': 'ruler',
+};
+const topLeaks = leakTypes.slice(0, 3);
+---
+
+<section class="intel" aria-labelledby="intel-title">
+  <div class="container intel__head">
+    <p class="intel__eyebrow">{intel.eyebrow}</p>
+    <h2 id="intel-title" class="h2 intel__title">{intel.title}</h2>
+    <p class="lead intel__body">{intel.body}</p>
+  </div>
+
+  <div class="container">
+    <div class="board">
+      <div class="board__col">
+        <article class="w">
+          <h3 class="w__label">Carts left behind</h3>
+          <div class="w__card">
+            <p class="big">{Math.round(abandonment.rate)}%</p>
+            <p class="w__sub">of online carts are abandoned. Top reasons:</p>
+            <ul role="list" class="mini">
+              {
+                topReasons.map((r) => (
+                  <li style={`--v:${r.value / reasonMax}`}>
+                    <span>{shortName[r.label]}</span>
+                    <span class="mini__val">{r.value}%</span>
+                    <span class="mini__bar" aria-hidden="true" />
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="w__note">All three can be answered on the product page.</p>
+          </div>
+        </article>
+
+        <article class="w">
+          <h3 class="w__label">A faster page sells more</h3>
+          <div class="w__card w__card--row">
+            <p class="big big--ember">{speed.tenth[0]!.value}</p>
+            <p class="w__sub">mobile conversions from loading just 0.1&nbsp;s faster</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="board__col board__col--mid">
+        <div class="ident">
+          <span class="ident__mark" aria-hidden="true">FC</span>
+          <p class="ident__name">
+            {portfolio.stores} product pages <Icon name="badge-check" size={22} class="ident__ok" />
+          </p>
+          <p class="ident__sub">rebuilt by FireCommerce</p>
+        </div>
+
+        <article class="w">
+          <h3 class="w__label">Speed score on a phone</h3>
+          <div class="w__card">
+            <div class="w__top">
+              <p class="big">
+                {portfolio.perfBefore} <span class="big__arrow">→</span> <span class="big--ember">{portfolio.perfAfter}</span>
+              </p>
+              <p class="key">
+                <span><i class="key__dot key__dot--before"></i> Live page</span>
+                <span><i class="key__dot key__dot--after"></i> Our redesign</span>
+              </p>
+            </div>
+            <svg
+              class="chart"
+              viewBox={`0 0 ${CW} ${CH}`}
+              preserveAspectRatio="none"
+              role="img"
+              aria-label={`Lighthouse mobile score for ${n} stores: ${portfolio.perfBefore} live on average, ${portfolio.perfAfter} after our redesign`}>
+              {
+                cols.map((c) => (
+                  <g class="chart__col">
+                    <title>{c.title}</title>
+                    <rect x={c.x} y={CH - c.after} width={bw} height={c.after} rx="2" class="chart__after" />
+                    <rect x={c.x} y={CH - c.before} width={bw} height={c.before} rx="2" class="chart__before" />
+                  </g>
+                ))
+              }
+            </svg>
+          </div>
+        </article>
+
+        <article class="w">
+          <h3 class="w__label">Main image on screen, average of {n} stores</h3>
+          <div class="w__card">
+            <div class="w__top">
+              <p class="big">
+                {s1(portfolio.lcpBefore)} <span class="big__arrow">→</span> <span class="big--ember">{s1(portfolio.lcpAfter)}</span>
+              </p>
+              <p class="key">
+                <span><i class="key__dot key__dot--before"></i> Live page</span>
+                <span><i class="key__dot key__dot--after"></i> Our redesign</span>
+              </p>
+            </div>
+            <svg
+              class="chart"
+              viewBox={`0 0 ${CW} ${CH}`}
+              preserveAspectRatio="none"
+              role="img"
+              aria-label={`Time to show the main image, per store: ${s1(portfolio.lcpBefore)} live on average, ${s1(portfolio.lcpAfter)} after`}>
+              <path d={area} class="chart__area" />
+              <path d={line('before')} class="chart__line chart__line--before" vector-effect="non-scaling-stroke" />
+              <path d={line('after')} class="chart__line chart__line--after" vector-effect="non-scaling-stroke" />
+            </svg>
+          </div>
+        </article>
+      </div>
+
+      <div class="board__col">
+        <article class="w">
+          <h3 class="w__label">What we fix most</h3>
+          <div class="w__card">
+            <ul role="list" class="leaks">
+              {
+                topLeaks.map((l) => (
+                  <li>
+                    <span class="leaks__icon">
+                      <Icon name={leakIcons[l.type] ?? 'info'} size={16} />
+                    </span>
+                    <span>{l.type}</span>
+                    <span class="leaks__val">{l.count}</span>
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="w__note">Out of {portfolio.changes} changes across {portfolio.stores} stores.</p>
+          </div>
+        </article>
+
+        <article class="w">
+          <h3 class="w__label">Reviews do the selling</h3>
+          <div class="w__card w__card--row">
+            <p class="big big--ember">+{reviews.lift.value}</p>
+            <p class="w__sub">more likely to be bought with five reviews than with none</p>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <p class="sources">
+      Sources: <a href={abandonment.source.url} rel="noopener" target="_blank">Baymard Institute 2026</a> ·{' '}
+      <a href={speed.tenthSource.url} rel="noopener" target="_blank">Deloitte 2020</a> ·{' '}
+      <a href={reviews.liftSource.url} rel="noopener" target="_blank">Spiegel Research Center</a> · our numbers: Lighthouse mobile lab runs.
+    </p>
+  </div>
+
+  <div class="strip">
+    <Marquee duration={60} gap="1rem" label="Our product page redesigns and the leaks each one fixed">
+      {
+        work.map((w) => (
+          <a href={w.href} class="shot">
+            <span class="shot__pic">
+              <Media
+                src={w.shots['after-mobile-fold']}
+                alt={`${w.brand}: our product page redesign`}
+                ratio="9 / 16"
+                position="top"
+                width={260}
+                sizes="10.5rem"
+                class="shot__img"
+              />
+              <span class="shot__badge">
+                <Icon name="check" size={12} /> {w.changes.length} leaks fixed
+              </span>
+            </span>
+            <span class="shot__brand">{w.brand}</span>
+          </a>
+        ))
+      }
+    </Marquee>
+  </div>
+</section>
+
+<style>
+  .intel {
+    padding-block: clamp(4rem, 2rem + 6vw, 7.5rem) 0;
+    background:
+      radial-gradient(60rem 30rem at 50% 0%, var(--c-bg-soft), transparent 70%),
+      var(--c-bg);
+    overflow: hidden;
+  }
+  .intel__head {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    text-align: center;
+    margin-bottom: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+  }
+  .intel__eyebrow {
+    color: var(--c-ember-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .intel__title {
+    max-width: 20ch;
+    color: var(--c-ink-strong);
+    letter-spacing: -0.035em;
+  }
+  .intel__body {
+    max-width: 40rem;
+  }
+
+  /* ---------------------------------------------------------------- board */
+  .board {
+    display: grid;
+    gap: 1.25rem;
+    color: var(--c-ink-strong);
+  }
+  .board__col {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+  }
+  .board__col--mid {
+    order: -1;
+  }
+  .w {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .w__label {
+    color: var(--c-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .w__card {
+    display: grid;
+    gap: 0.85rem;
+    padding: 1.25rem;
+    border: 1px solid var(--c-line-soft);
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 12px 30px -24px rgb(68 52 40 / 0.35);
+  }
+  .w__card--row {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 1rem;
+  }
+  .w__top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: end;
+    justify-content: space-between;
+  }
+  .w__sub {
+    color: var(--c-muted);
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  .w__note {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--c-line-soft);
+    color: var(--c-muted);
+    font-size: 0.85rem;
+  }
+  .big {
+    font-size: clamp(2rem, 1.6rem + 1.4vw, 2.6rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .big--ember {
+    color: var(--c-ember-text);
+  }
+  .big__arrow {
+    color: var(--c-line);
+    font-weight: 400;
+  }
+
+  /* mini bars */
+  .mini {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .mini li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.3rem;
+    font-size: 0.9rem;
+  }
+  .mini__val {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .mini__bar {
+    grid-column: 1 / -1;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--c-series-before) calc(var(--v) * 100%), var(--c-bg) 0);
+  }
+
+  /* key */
+  .key {
+    display: flex;
+    gap: 0.9rem;
+    color: var(--c-muted);
+    font-size: 0.8rem;
+  }
+  .key span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .key__dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+  }
+  .key__dot--before {
+    background: var(--c-series-before);
+  }
+  .key__dot--after {
+    background: var(--c-series-after);
+  }
+
+  /* charts */
+  .chart {
+    display: block;
+    width: 100%;
+    height: 6.5rem;
+    overflow: visible;
+  }
+  .chart__after {
+    fill: var(--c-series-after);
+  }
+  .chart__before {
+    fill: var(--c-series-before);
+    stroke: #fff;
+    stroke-width: 1;
+  }
+  .chart__col:hover .chart__before {
+    fill: var(--c-ink-strong);
+  }
+  .chart__area {
+    fill: rgb(79 102 176 / 0.1);
+  }
+  .chart__line {
+    fill: none;
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .chart__line--before {
+    stroke: var(--c-series-before);
+  }
+  .chart__line--after {
+    stroke: var(--c-series-after);
+  }
+
+  /* leaks */
+  .leaks {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .leaks li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.55rem 0.7rem;
+    border-radius: 0.6rem;
+    background: var(--c-bg-soft);
+    font-size: 0.9rem;
+  }
+  .leaks__icon {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    background: #fff;
+    color: var(--c-ember-text);
+    box-shadow: 0 1px 0 var(--c-line-soft);
+  }
+  .leaks__val {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* centre identity */
+  .ident {
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+    padding-block: 0.25rem 0.5rem;
+    text-align: center;
+  }
+  .ident__mark {
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, #e88a58, var(--c-series-after) 60%, #8a3a14);
+    color: #fff;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    box-shadow: 0 14px 30px -12px rgb(194 90 38 / 0.6);
+  }
+  .ident__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: clamp(1.6rem, 1.1rem + 1.4vw, 2.2rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+  }
+  .ident :global(.ident__ok) {
+    color: var(--c-series-before);
+  }
+  .ident__sub {
+    color: var(--c-muted);
+  }
+
+  .sources {
+    margin-top: 1.75rem;
+    color: var(--c-muted);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+  .sources a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--c-line);
+    text-underline-offset: 0.2em;
+  }
+
+  /* ----------------------------------------------------------- redesign strip */
+  .strip {
+    position: relative;
+    margin-top: clamp(2rem, 1rem + 3vw, 3.5rem);
+    padding-bottom: clamp(3.5rem, 2rem + 4vw, 6rem);
+  }
+  .shot {
+    position: relative;
+    display: block;
+    width: 10.5rem;
+    padding: 0.35rem;
+    border-radius: 0.9rem;
+    background: #fff;
+    box-shadow: 0 18px 40px -22px rgb(44 45 54 / 0.45);
+    align-self: start;
+    transition: translate 0.25s var(--ease-out);
+  }
+  .shot:nth-child(odd) {
+    margin-top: 1.25rem;
+  }
+  .shot:hover,
+  .shot:focus-visible {
+    translate: 0 -6px;
+  }
+  .shot :global(.shot__img) {
+    border-radius: 0.6rem;
+  }
+  .shot__pic {
+    position: relative;
+    display: block;
+  }
+  .shot__badge {
+    position: absolute;
+    left: 50%;
+    bottom: 0.7rem;
+    translate: -50% 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: var(--c-ink-strong);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 0 0 2px #fff;
+  }
+  .shot__badge :global(svg) {
+    color: var(--c-ember);
+  }
+  .shot__brand {
+    display: block;
+    padding: 0.45rem 0.25rem 0.15rem;
+    overflow: hidden;
+    color: var(--c-ink-strong);
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* ---------------------------------------------------------------- layout */
+  @media (min-width: 52em) {
+    .board {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .board__col--mid {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+  }
+  @media (min-width: 72em) {
+    .board {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+    .board__col--mid {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+</style>

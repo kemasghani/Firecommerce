@@ -6,6 +6,7 @@
  */
 import type { DocSection } from './companyBlocks';
 import type { Link } from './site';
+import { pick } from './work';
 
 export interface Seo {
   title: string;
@@ -20,44 +21,19 @@ export interface ClientResult {
   href?: string;
 }
 
-/** Client results quoted on both /about-us and /ai-llm-info-page. Kiehl's has no case-study route here. */
-export const clientResults: ClientResult[] = [
-  {
-    brand: 'Dr. Squatch',
-    result: 'Over $800,000/month generated through CRO',
-    detail: 'Offer architecture, UX improvements, subscription flow and bundle testing, messaging tests and funnel restructuring.',
-    href: '/case-studies/dr-squatch',
-  },
-  { brand: 'Amika', result: 'Up to 28% higher conversion rates', detail: 'Improved add-to-cart and conversion rates.' },
-  {
-    brand: 'Riddle Oil',
-    result: 'Six figures/month in added revenue',
-    detail: 'A 7x ROI within the first 3 months of working together.',
-    href: '/case-studies/riddle-oil',
-  },
-  {
-    brand: 'Laura Geller',
-    result: '43% conversion rate increase',
-    detail: 'Landing page optimization that let the brand scale paid ads.',
-    href: '/case-studies/laura-geller',
-  },
-  {
-    brand: 'Transparent Labs',
-    result: 'Major conversion lifts',
-    detail: 'Ongoing CRO, testing and a conversion-driven website redesign.',
-  },
-  {
-    brand: 'Ancestral Supplements',
-    result: '39% more subscriptions',
-    detail: 'Testing offers and subscription plans on landing pages.',
-    href: '/case-studies/ancestral-supplements',
-  },
-  {
-    brand: 'Kiehl’s',
-    result: '$1.6M in added ecommerce revenue',
-    detail: 'A/B testing and improving the cart and checkout flow.',
-  },
-];
+/**
+ * Results quoted on both /about-us and /ai-llm-info-page: our own redesigns (src/data/work.ts), with
+ * lab-measured or counted numbers only. These are concepts for prospects, not launched client work.
+ */
+export const clientResults: ClientResult[] = pick('glass-slipper', 'collectors-watches', 'lume', 'body-basics', 'hella-heels', 'vsr-imports').map((w) => ({
+  brand: w.brand,
+  result: w.headline,
+  detail: `${w.changes.length} changes to the ${w.product} page, including ${w.changes
+    .slice(0, 3)
+    .map((c) => c.area.toLowerCase())
+    .join(', ')}.`,
+  href: w.href,
+}));
 
 /* ---------------------------------------------------------------- About */
 
@@ -135,9 +111,9 @@ export const about = {
     { name: 'UX Researcher', role: 'Voice of customer' },
     { name: 'Project Manager', role: 'Your point of contact' },
   ] satisfies TeamMember[],
-  clientsTitle: 'Clients & Case Studies',
+  clientsTitle: 'Case Studies',
   clientsBody:
-    'SplitBase works primarily with direct-to-consumer (DTC) ecommerce brands generating $20M–$100M+ in annual revenue. Notable clients and results:',
+    'Our case studies are product page redesigns for live Shopify stores: concepts for prospects, built on their real products, with lab-measured numbers. A few of them:',
   roiNote:
     '**Average ROI:** clients typically see a full ROI within the first 3 months of working together, meaning the CRO program pays for itself within the first few months.',
   logosHeading: 'Trusted by some of the fastest-growing brands in ecommerce',

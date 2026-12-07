@@ -1,5 +1,6 @@
 import type { ServicePage } from './services';
-import { caseHref, faqDirectory, auditAside } from './services-shared';
+import { caseOf, faqDirectory, auditAside, galleryOf, resultTiles } from './services-shared';
+import { workBySlug } from './work';
 
 export const landingPageOptimization: ServicePage = {
   path: '/landing-page-optimization',
@@ -15,25 +16,8 @@ export const landingPageOptimization: ServicePage = {
       lead: 'To increase conversion rates, AOV, MER, ROAS, and all other metrics you care about, you need landing pages that bridge the gap between your ads and your products. Lucky for you, that’s exactly what we do.',
       primary: { label: 'Get a Free Proposal →', href: '/get-proposal' },
     },
-    {
-      kind: 'gallery',
-      items: [
-        { brand: 'Grinds', title: 'Listicle landing page' },
-        { brand: 'Oakcha', title: 'Hero landing page' },
-        { brand: 'amika', title: 'Press-led hero page' },
-        { brand: 'Hyperice', title: 'Problem-first hero page' },
-        { brand: 'Birthdate Co.', title: 'Gifting landing page' },
-        { brand: 'Laura Geller', title: 'Advertorial landing page' },
-      ],
-    },
-    {
-      kind: 'metrics',
-      items: [
-        { brand: 'Primally Pure', value: '+46%', label: 'Conversion Rate Increase' },
-        { brand: 'Dr. Squatch', value: '+$800,000', unit: '/ month', label: 'Additional Revenue' },
-        { brand: 'DIFF Eyewear', value: '+55%', label: 'Conversion Rate Increase' },
-      ],
-    },
+    { kind: 'gallery', items: galleryOf('dovetail-social', 'hayaa', 'wicked-gear', 'elsewhere-pods', 'pinkhill', 'fare-dinkum') },
+    { kind: 'metrics', items: resultTiles },
     {
       kind: 'split',
       id: 'lp-pages',
@@ -45,7 +29,7 @@ export const landingPageOptimization: ServicePage = {
         'It’s time to generate more from your existing paid spend.',
       ],
       cta: { label: 'Get Started with Landing Pages →', href: '/get-proposal' },
-      figure: { type: 'media', label: 'NeuroMD landing page matched to its Facebook ad', ratio: '5 / 4', variant: 'screen' },
+      figure: { type: 'media', label: 'Dovetail Social macaron box page, our redesign', ratio: '5 / 4', variant: 'screen', shot: workBySlug('dovetail-social').shots['after-desktop-fold'] },
     },
     {
       kind: 'cards',
@@ -65,54 +49,15 @@ export const landingPageOptimization: ServicePage = {
         { title: 'Strategy & build of new landing pages', body: 'You know you need landing pages, and you want a team of experts to build them on your behalf? We take care of the entire process from research and strategy to launch. Building landing pages that convert is what we do best.' },
         { title: 'Built so marketing teams can easily make edits', body: 'Whether we code your landing pages directly in your Shopify theme or build them in Replo, marketing teams can easily update text, images or products, update pages during sales, or duplicate them to create A/B test variants.' },
       ],
-      figure: { label: 'Laundry Sauce advertorial and listicle landing pages', ratio: '1 / 1', variant: 'screen' },
+      figure: { label: 'HAYAA abaya page, our redesign on mobile', ratio: '1 / 1', variant: 'screen', shot: workBySlug('hayaa').shots['after-mobile-full'], position: '50% 4%' },
       reverse: true,
     },
     {
       kind: 'cases',
-      title: 'Landing page case studies',
-      style: 'quotes',
-      items: [
-        {
-          brand: 'Laura Geller',
-          title: 'Laura Geller',
-          quote: {
-            quote:
-              'The end to end experience of working with the SplitBase team was incredible. The level of **attention to detail** that went into making this landing page is above and beyond. They also worked really well with our internal brand marketing teams to make sure we were creating a landing page based on brand performance marketing principles.',
-            name: 'Bobby M.',
-            role: 'VP of Digital, Laura Geller',
-          },
-          metric: { value: '43%', label: 'Increase in conversion rate' },
-          href: caseHref('laura-geller'),
-          linkLabel: 'Read the Laura Geller case study →',
-        },
-        {
-          brand: 'NeuroMD',
-          title: 'NeuroMD',
-          quote: {
-            quote:
-              'Working with SplitBase has been a game-changer for us. Their comprehensive redesign of our main landing page **boosted our conversion rate and allowed us to scale to new heights**. They always have tests in the pipeline and really feel like they are part of our team.',
-            name: 'Anthony Rumbello',
-            role: 'Founder & CEO, NeuroMD',
-          },
-          metric: { value: '55.3%', label: 'Increase in conversion rate' },
-          href: caseHref('landing-pages-neuromd'),
-          linkLabel: 'Read the NeuroMD case study →',
-        },
-        {
-          brand: 'Birthdate Co.',
-          title: 'Birthdate Co.',
-          quote: {
-            quote:
-              'Working with SplitBase was **a game-changer**. They executed numerous hypothesis-driven tests, while also setting up robust event tracking to ensure we understood each test’s impact. Thanks to SplitBase, we now have a clearer path to growth and a deeper connection to our customers.',
-            name: 'Chris Kalamchi',
-            role: 'Head of Growth, Birthdate Co.',
-          },
-          metric: { value: '$2M+', label: 'Annualized Revenue Impact' },
-          href: caseHref('birthdate-co'),
-          linkLabel: 'Read the Birthdate Co. case study →',
-        },
-      ],
+      title: 'Page redesigns, change by change',
+      body: 'Concepts for prospects, built on their real products. Lab numbers only.',
+      style: 'rows',
+      items: [caseOf('dovetail-social'), caseOf('elsewhere-pods'), caseOf('kloth')],
     },
     {
       kind: 'ctaBand',
@@ -131,7 +76,7 @@ export const landingPageOptimization: ServicePage = {
         { title: 'Quiz', body: 'An interactive approach that both educates and engages people with your brand and products. It’s a fun and effective sales tool that generates leads and builds relationships.' },
         { title: 'Advertorial & Listicle', body: 'This type of landing page incites curiosity, and is an effective tool in driving conversions. It’s focused on educating and answering questions about your product without directly selling it.' },
       ],
-      figure: { label: 'Examples of hero, quiz and advertorial landing pages', ratio: '4 / 3', variant: 'screen' },
+      figure: { label: 'Elsewhere Pods studio page, our redesign', ratio: '4 / 3', variant: 'screen', shot: workBySlug('elsewhere-pods').shots['after-desktop-fold'] },
     },
     {
       kind: 'cards',

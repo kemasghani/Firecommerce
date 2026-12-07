@@ -24,6 +24,8 @@ interface Props {
   width?: number;
   sizes?: string;
   fit?: 'cover' | 'contain';
+  /** CSS object-position for a cropped `src`, e.g. "top" so a tall page screenshot shows its first screen. */
+  position?: string;
   /** Placeholder look. */
   variant?: 'photo' | 'logo' | 'avatar' | 'screen';
   tone?: 'light' | 'dark';
@@ -40,6 +42,7 @@ const {
   width,
   sizes,
   fit = 'cover',
+  position,
   variant = 'photo',
   tone = 'light',
   hue,
@@ -50,7 +53,7 @@ const {
 // 900px request on a 600px image would leave every <source> with an empty srcset (browser falls back to the PNG/JPG).
 const renderWidth = src && width ? Math.min(width, src.width) : width;
 const tint = hue ?? hueFrom(label ?? alt ?? 'media');
-const style = [ratio && `aspect-ratio: ${ratio}`, `--h: ${tint}`].filter(Boolean).join('; ');
+const style = [ratio && `aspect-ratio: ${ratio}`, `--h: ${tint}`, position && `--pos: ${position}`].filter(Boolean).join('; ');
 const decorative = alt === '';
 ---
 
@@ -107,6 +110,7 @@ const decorative = alt === '';
   }
   .media :global(.media__img) {
     object-fit: cover;
+    object-position: var(--pos, 50% 50%);
   }
 
   /* placeholder looks */

@@ -30,6 +30,7 @@ const titleId = `${uid}-title`;
         {b.items.map((c) => (
           <li class="row">
             <div class="row__card">
+              {c.image && <Media src={c.image} position="top" width={560} sizes="(min-width: 900px) 22rem, 92vw" alt={`${c.brand} product page, our redesign`} ratio="16 / 10" class="row__shot" />}
               <div class="row__logo">
                 <Media variant="logo" alt={`${c.brand} logo`} label={c.brand} ratio="3 / 1" />
               </div>
@@ -58,7 +59,7 @@ const titleId = `${uid}-title`;
         {b.items.map((c) => (
           <li class="show__item">
             <div class="show__panel">
-              <Media alt={`${c.brand} redesign, desktop and mobile`} label={`${c.brand} redesign`} ratio="4 / 3" variant="screen" class="show__media" />
+              <Media src={c.image} position="top" width={900} sizes="(min-width: 1100px) 36rem, 92vw" alt={`${c.brand} product page, our redesign`} label={`${c.brand} redesign`} ratio="4 / 3" variant="screen" class="show__media" />
               <div class="show__copy">
                 <div class="show__logo">
                   <Media variant="logo" alt={`${c.brand} logo`} label={c.brand} ratio="3 / 1" />
@@ -81,7 +82,7 @@ const titleId = `${uid}-title`;
               <ul role="list" class="show__callouts">
                 {c.callouts.map((t, i) => (
                   <li>
-                    <Media alt="" label={`${c.brand} detail ${i + 1}`} ratio="16 / 10" variant="screen" class="show__thumb" />
+                    <Media src={c.thumbs?.[i]?.src} position={c.thumbs?.[i]?.position} width={480} sizes="(min-width: 900px) 20rem, 92vw" alt="" label={`${c.brand} detail ${i + 1}`} ratio="16 / 10" variant="screen" class="show__thumb" />
                     <p set:html={fmt(t)} />
                   </li>
                 ))}
@@ -137,7 +138,7 @@ const titleId = `${uid}-title`;
                 </p>
               )}
             </div>
-            <Media alt={`${c.brand} landing page, desktop and mobile`} label={`${c.brand} landing page`} ratio="1 / 1" variant="screen" class="qp__media" />
+            <Media src={c.image} position="top" width={720} alt={`${c.brand} page`} label={`${c.brand} page`} ratio="1 / 1" variant="screen" class="qp__media" />
           </li>
         ))}
       </ol>
@@ -168,6 +169,11 @@ const titleId = `${uid}-title`;
     border-radius: var(--radius);
     background: var(--c-bg-soft);
     box-shadow: var(--shadow-card);
+  }
+  .row__card :global(.row__shot) {
+    margin-bottom: 1.5rem;
+    border-radius: calc(var(--radius) - 0.5rem);
+    border: 1px solid var(--c-line-soft);
   }
   .row__logo {
     width: 8rem;

@@ -1,5 +1,6 @@
 import type { ServicePage } from './services';
-import { caseHref, quotes, resultTiles, faqDirectory, auditAside } from './services-shared';
+import { quotes, resultTiles, faqDirectory, auditAside, galleryOf, workHref } from './services-shared';
+import { workBySlug } from './work';
 
 const diagnostic = { label: 'Book a Free CRO Diagnostic Call', href: '/diagnostic' };
 
@@ -17,10 +18,10 @@ export const shopifyCroAgency: ServicePage = {
       lead: '**While CAC rises and margins get squeezed, we optimize your website so you can still win.** From customer insights and A/B tests to landing pages, our 3Ps Method allows you to increase conversions and profits so you can keep scaling ad spend.',
       primary: diagnostic,
       secondary: { label: 'Take the CRO assessment →', href: '/assessment' },
-      figure: { label: 'Mobile landing page test, first test live in week 2', ratio: '3 / 4', variant: 'screen' },
+      figure: { label: 'LÜME granola product page, our mobile redesign', ratio: '3 / 4', variant: 'screen', shot: workBySlug('lume').shots['after-mobile-fold'] },
     },
     { kind: 'metrics', items: resultTiles },
-    { kind: 'logos', heading: 'Trusted by 8 & 9-figure Shopify brands' },
+    { kind: 'logos', heading: 'Shopify product pages we have redesigned' },
     {
       kind: 'split',
       panel: true,
@@ -30,7 +31,7 @@ export const shopifyCroAgency: ServicePage = {
         'We find where your store loses buyers, then we fix it. On your homepage, product pages, collection pages, offers, cart and checkout, we’ll apply fixes and run A/B tests that will help you hit your growth goals.',
       ],
       cta: { label: 'Book a Free Discovery Call', href: '/diagnostic' },
-      figure: { type: 'media', label: 'NeuroMD landing page next to its Facebook ad: 55% increase in conversion rate', ratio: '5 / 4', variant: 'screen' },
+      figure: { type: 'media', label: 'Body-Solid power rack page, our redesign', ratio: '5 / 4', variant: 'screen', shot: workBySlug('body-basics').shots['after-desktop-fold'] },
     },
     {
       kind: 'cards',
@@ -121,26 +122,12 @@ export const shopifyCroAgency: ServicePage = {
         name: 'Bobby Missry',
         role: 'VP of Digital, Laura Geller · +43% conversion rate increase',
       },
-      figure: { type: 'media', label: 'Wall of brand-aligned landing pages and test variants', ratio: '1 / 1', variant: 'screen' },
+      figure: { type: 'media', label: 'Oppspot product page, our redesign on mobile', ratio: '1 / 1', variant: 'screen', shot: workBySlug('oppspot').shots['after-mobile-full'], position: '50% 3%' },
     },
     {
       kind: 'gallery',
-      title: 'Tests and pages we’ve shipped',
-      items: [
-        { brand: 'Dr. Squatch', title: 'Bundle quantity selector on product pages', result: '+54% revenue per user for soap buyers' },
-        { brand: 'Transparent Labs', title: 'Subscription offer in the buy box', result: '+73% subscription rate across the CRO program' },
-        { brand: 'Hyperice', title: 'Product comparison module on product pages', result: '+6.2% conversion rate' },
-        { brand: 'Anonymized for privacy', title: 'A $3 shipping tier between paid and free shipping' },
-        { brand: 'BestSelf', title: 'Product page test', result: '+74% desktop conversion rate' },
-        { brand: 'Anonymized for privacy', title: 'Homepage headline from customer survey answers' },
-        { brand: 'Moon Pod', title: 'Cross-sells in the product page buy box', result: '+$273,000/month across the CRO and landing page program' },
-        { brand: 'Laura Geller', title: 'Landing page for paid social', result: '+43% conversion rate' },
-        { brand: 'Hyperice', title: 'Hero landing page for paid traffic', result: '+$934,000/month from CRO and landing pages' },
-        { brand: 'Birthdate Co.', title: 'Seasonal gifting landing page', result: '+$200,000/month across the program' },
-        { brand: 'Transparent Labs', title: 'Homepage redesign, before and after', result: '+73% subscription rate and +12% conversion rate' },
-        { brand: 'Riddle Oil', title: 'Product page redesign, before and after', result: '$2.4M+ annual impact, 7x ROI in the first 3 months' },
-        { brand: 'Fontana Candle Co.', title: 'Homepage redesign, before and after', result: '+11.3% conversion rate and +$8.25 AOV' },
-      ],
+      title: 'Product pages we’ve redesigned',
+      items: galleryOf('affordable-swiss', 'alsurplus', 'maddaloni', 'lume', 'kachel', 'oppspot'),
     },
     {
       kind: 'accordion',
@@ -151,7 +138,7 @@ export const shopifyCroAgency: ServicePage = {
         { title: 'Landing pages for paid traffic', body: 'We build pages for different ad angles and audiences to help accelerate customer acquisition. We’ll test hero-style pages, listicles, advertorials, personalized PDPs, and other creative formats.' },
         { title: 'Conversion-focused redesigns and theme builds', body: 'When your brand needs a facelift, we help you design a new website that looks incredible and helps you hit your growth goals. With us, you don’t have to choose between beauty and performance: you get both.' },
       ],
-      figure: { label: 'Dr. Squatch product page with bundle quantity selector', ratio: '4 / 5', variant: 'screen' },
+      figure: { label: 'LÜME buy box: pack sizes and subscribe & save, our redesign', ratio: '4 / 5', variant: 'screen', shot: workBySlug('lume').shots['after-mobile-full'], position: '50% 9%' },
       cta: diagnostic,
     },
     {
@@ -174,7 +161,7 @@ export const shopifyCroAgency: ServicePage = {
       items: [quotes.steph, quotes.anthony, quotes.pintoShort],
       aside: {
         text: '**Subscription brand?** We optimize take rate, LTV:CAC and payback, and can help test strategies to reduce churn.',
-        link: { label: 'Read the Transparent Labs case study →', href: caseHref('transparent-labs') },
+        link: { label: 'See our subscribe-first LÜME redesign →', href: workHref('lume') },
       },
     },
     {

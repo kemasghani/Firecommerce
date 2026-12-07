@@ -117,7 +117,7 @@ const sizeOpt = sizeGuide ? p.options.findIndex((o) => isSize(o.name)) : -1;
               </button>
             )}
           </legend>
-          <div class="bb__vals">
+          <div class:list={['bb__vals', { 'bb__vals--long': o.display !== 'swatch' && o.values.some((v) => v.label.length > 9) }]}>
             {o.values.map((v) => (
               <label class:list={['bb__val', { 'is-out': !avail.has(v.label) }]} title={v.label}>
                 <input type="radio" name={`opt${i}`} value={v.label} checked={v.label === selected} data-opt={i} aria-label={avail.has(v.label) ? undefined : `${v.label} (sold out)`} />
@@ -323,6 +323,8 @@ const sizeOpt = sizeGuide ? p.options.findIndex((o) => isSize(o.name)) : -1;
 
 <style>
   .bb {
+    /* fields (chips, cards, modes) follow the direction's corners but never become pills/ovals */
+    --field-r: min(calc(var(--btn-r) * 0.8), 14px);
     display: grid;
     gap: 1rem;
     padding-top: 1.25rem;
@@ -461,6 +463,7 @@ const sizeOpt = sizeGuide ? p.options.findIndex((o) => isSize(o.name)) : -1;
   }
   .bb__val {
     position: relative;
+    display: grid;
     cursor: pointer;
   }
   .bb__val input {
@@ -495,8 +498,9 @@ const sizeOpt = sizeGuide ? p.options.findIndex((o) => isSize(o.name)) : -1;
     padding: 0.6rem 0.95rem;
     place-content: center;
     text-align: center;
+    height: 100%;
     border: 1.5px solid var(--pdp-line);
-    border-radius: calc(var(--btn-r) * 0.8);
+    border-radius: var(--field-r);
     background: var(--pdp-surface);
     font-weight: 600;
     font-size: 0.95rem;
@@ -510,13 +514,31 @@ const sizeOpt = sizeGuide ? p.options.findIndex((o) => isSize(o.name)) : -1;
     font-size: 0.75rem;
     color: var(--pdp-muted);
   }
+  /* badge sits on the top border, so a badged chip is no taller than its neighbours */
   .bb__vbadge {
+    position: absolute;
+    top: -0.55rem;
+    left: 0.7rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 99px;
+    background: var(--pdp-bg);
+    line-height: 1.2;
+    white-space: nowrap;
     font-style: normal;
     font-size: 0.66rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--pdp-accent);
+  }
+  /* long labels ("UK3 / EU36 / US5 / AU5") read better as an even two-column grid than a ragged stack */
+  .bb__vals--long {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  }
+  .bb__vals--long .bb__chip {
+    padding-inline: 0.6rem;
+    font-size: 0.88rem;
   }
   .bb__val:hover .bb__chip {
     border-color: var(--pdp-muted);
@@ -526,19 +548,25 @@ const sizeOpt = sizeGuide ? p.options.findIndex((o) => isSize(o.name)) : -1;
     background: var(--pdp-ink);
     color: var(--pdp-bg);
   }
-  .bb__val input:checked + .bb__chip small,
-  .bb__val input:checked + .bb__chip .bb__vbadge {
+  .bb__val input:checked + .bb__chip small {
     color: inherit;
     opacity: 0.8;
   }
+  .bb__val input:checked + .bb__chip .bb__vbadge {
+    background: var(--pdp-accent);
+    color: var(--pdp-cta-ink);
+  }
   .bb__opt--card .bb__vals {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr));
+    padding-top: 0.35rem;
   }
   .bb__opt--card .bb__chip {
+    align-content: center;
+    justify-content: start;
     text-align: left;
-    place-content: start;
     min-height: 4rem;
+    padding-inline: 0.85rem;
   }
   .bb__val input:focus-visible + * {
     outline: 2px solid var(--pdp-accent);
@@ -547,8 +575,10 @@ const sizeOpt = sizeGuide ? p.options.findIndex((o) => isSize(o.name)) : -1;
   .bb__val.is-out .bb__chip {
     color: var(--pdp-muted);
     background: transparent;
-    text-decoration: line-through;
     border-style: dashed;
+  }
+  .bb__val.is-out .bb__vlabel {
+    text-decoration: line-through;
   }
   .bb__val.is-out .bb__sw {
     opacity: 0.35;
@@ -579,7 +609,7 @@ const sizeOpt = sizeGuide ? p.options.findIndex((o) => isSize(o.name)) : -1;
     gap: 0.2rem;
     padding: 0.95rem 1rem 0.95rem 2.75rem;
     border: 1.5px solid var(--pdp-line);
-    border-radius: calc(var(--btn-r) * 0.8);
+    border-radius: var(--field-r);
     background: var(--pdp-surface);
     transition: border-color 0.2s;
   }
@@ -632,14 +662,26 @@ const sizeOpt = sizeGuide ? p.options.findIndex((o) => isSize(o.name)) : -1;
     display: flex;
     gap: 0.5rem;
   }
+  /* one line, always: tighter tracking and padding on phones so "ADD TO BAG · $1,500" fits beside the stepper */
   .bb__atc {
     flex: 1;
+    min-width: 0;
     min-height: 3.6rem;
-    font-size: 1.05rem;
+    padding-inline: 0.9rem;
+    font-size: clamp(0.86rem, 0.62rem + 1.2vw, 0.98rem);
+    letter-spacing: min(var(--btn-track), 0.05em);
+    white-space: nowrap;
+  }
+  @media (min-width: 64em) {
+    .bb__atc {
+      padding-inline: 1.4rem;
+      font-size: 1.05rem;
+      letter-spacing: var(--btn-track);
+    }
   }
   .bb__qty {
     display: grid;
-    grid-template-columns: 2.6rem 2.4rem 2.6rem;
+    grid-template-columns: 2.5rem 2.1rem 2.5rem;
     align-items: center;
     border: 1.5px solid var(--pdp-line);
     border-radius: var(--btn-r);
@@ -731,7 +773,7 @@ const sizeOpt = sizeGuide ? p.options.findIndex((o) => isSize(o.name)) : -1;
   }
   .bb__toast {
     padding: 0.8rem 1rem;
-    border-radius: calc(var(--btn-r) * 0.8);
+    border-radius: var(--field-r);
     background: color-mix(in oklab, #16a34a 12%, var(--pdp-surface));
     font-size: 0.9rem;
     font-weight: 500;

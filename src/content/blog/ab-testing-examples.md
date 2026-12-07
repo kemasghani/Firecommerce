@@ -52,6 +52,6 @@ A 42% win rate means you need a steady volume of quality tests to compound gains
 
 ## Putting it into practice
 
-If your program has a much higher win rate than this, you may be calling results too early. If it is much lower, your hypotheses may not be rooted in real customer insight. You can see how these principles played out for specific brands in our [case studies](/case-studies), including our work with [Dr. Squatch](/case-studies/dr-squatch).
+If your program has a much higher win rate than this, you may be calling results too early. If it is much lower, your hypotheses may not be rooted in real customer insight. You can see how these principles played out for specific brands in our [case studies](/case-studies), including our [LÜME product page redesign](/case-studies/lume).
 
 Test boldly, judge honestly, and let the data accumulate.

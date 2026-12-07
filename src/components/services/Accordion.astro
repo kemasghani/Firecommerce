@@ -61,7 +61,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     {
       b.figure && (
         <div class="acc__fig">
-          <Media alt={b.figure.label} label={b.figure.label} ratio={b.figure.ratio} variant={b.figure.variant ?? 'photo'} tone={b.figure.tone} class="acc__media" />
+          <Media src={b.figure.shot} position={b.figure.position ?? 'top'} width={720} sizes="(min-width: 900px) 40vw, 92vw" alt={b.figure.label} label={b.figure.label} ratio={b.figure.ratio} variant={b.figure.variant ?? 'photo'} tone={b.figure.tone} class="acc__media" />
         </div>
       )
     }

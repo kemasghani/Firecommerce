@@ -1,11 +1,56 @@
-import type { Quote } from './services';
+import type { CaseItem, GalleryBlock, Metric, Quote } from './services';
+import { pick, portfolio, workBySlug, type Work } from './work';
 
-/** Case studies that exist as their own route. Everything else links to the case-study index. */
-const CASE_STUDY_SLUGS = new Set(['riddle-oil', 'dr-squatch', 'hyperice', 'ancestral-supplements', 'laura-geller']);
+/** Our redesign's case-study URL (src/data/work.ts); throws on an unknown slug. */
+export const workHref = (slug: string): string => workBySlug(slug).href;
 
-export function caseHref(slug: string): string {
-  return CASE_STUDY_SLUGS.has(slug) ? `/case-studies/${slug}` : '/case-studies';
+/** Gallery cards from our redesigns: first mobile screen, product, honest tag line. */
+export const galleryOf = (...slugs: string[]): GalleryBlock['items'] =>
+  pick(...slugs).map((w) => ({
+    brand: w.brand,
+    title: w.product,
+    result: `${w.changes.length} CRO changes · ${w.style} style`,
+    image: w.shots['after-mobile-fold'],
+    href: w.href,
+  }));
+
+const metricOf = (w: Work): Metric =>
+  w.vitals
+    ? { value: `${w.vitals.before.perf} → ${w.vitals.after.perf}`, label: 'Lighthouse mobile score, live page vs our redesign', brand: w.brand }
+    : { value: String(w.changes.length), label: 'CRO changes, each with the reason behind it', brand: w.brand };
+
+/**
+ * One of our redesigns as a services case study: the strategy, its first three changes and a measured
+ * number. No quote and no revenue claim: these are concepts for prospects.
+ */
+export function caseOf(slug: string): CaseItem {
+  const w = workBySlug(slug);
+  const top = w.changes.slice(0, 3);
+  return {
+    brand: w.brand,
+    title: `${w.product}: ${w.changes.length} changes to the product page`,
+    body: [w.strategy],
+    metric: metricOf(w),
+    highlights: top.map((c) => c.area),
+    callouts: top.map((c) => `**${c.area}.** ${c.after}`),
+    image: w.shots['after-desktop-fold'],
+    thumbs: ['8%', '30%', '55%'].map((y) => ({ src: w.shots['after-desktop-full'], position: `50% ${y}` })),
+    href: w.href,
+    linkLabel: `See the ${w.brand} redesign →`,
+  };
 }
+
+/** Result tiles: lab-measured where we have numbers, counted otherwise. */
+export const resultTiles: Metric[] = [
+  { value: String(portfolio.stores), label: `Live Shopify product pages redesigned, in ${portfolio.countries} countries` },
+  { value: String(portfolio.changes), label: 'CRO changes, each written up with its reason' },
+  ...(portfolio.measured
+    ? [
+        { value: `${portfolio.perfBefore} → ${portfolio.perfAfter}`, label: 'Average Lighthouse mobile score, live vs redesign' },
+        { value: `${portfolio.lcpBefore.toFixed(1)} → ${portfolio.lcpAfter.toFixed(1)}`, unit: 's', label: 'Average time to show the main image (LCP)' },
+      ]
+    : []),
+];
 
 /** Quotes reused on several service pages. */
 export const quotes = {
@@ -65,15 +110,6 @@ export const quotes = {
     result: '$3.3M in additional revenue from CRO',
   },
 } satisfies Record<string, Quote>;
-
-/** Headline result tiles shared by the Shopify CRO and CRO audit pages. */
-export const resultTiles = [
-  { brand: 'Dr. Squatch', value: '+$800,000', unit: '/month', label: 'Additional monthly revenue' },
-  { brand: 'Transparent Labs', value: '+73%', label: 'Subscription rate increase that opened up ad budget' },
-  { brand: 'Hyperice', value: '78x', label: 'ROI on CRO investment' },
-  { brand: 'Moon Pod', value: '+$273,000', unit: '/month', label: 'Added revenue, lower CAC' },
-  { brand: 'Snow', value: '+25%', label: 'Meta ROAS increase' },
-];
 
 export const faqDirectory = { text: 'Want more answers first?', link: { label: 'Browse our FAQ directory →', href: '/faqs-directory' } };
 export const auditAside = { text: 'Not ready for a program?', link: { label: 'Start with a CRO audit →', href: '/cro-audit' } };

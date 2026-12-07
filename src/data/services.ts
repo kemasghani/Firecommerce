@@ -1,3 +1,4 @@
+import type { ImageMetadata } from 'astro';
 /**
  * Service and landing pages (/cro-services, /shopify-cro-agency, ...).
  *
@@ -34,6 +35,10 @@ export interface Quote {
 export interface Figure {
   label: string;
   ratio: string;
+  /** A screenshot of one of our redesigns (src/data/work.ts); without it the figure is a placeholder. */
+  shot?: ImageMetadata;
+  /** object-position for the shot; defaults to the top of the page. */
+  position?: string;
   variant?: 'photo' | 'screen';
   tone?: 'light' | 'dark';
 }
@@ -191,7 +196,8 @@ export interface GalleryBlock extends BlockBase {
   kind: 'gallery';
   title?: string;
   body?: string;
-  items: { brand: string; title: string; result?: string }[];
+  /** `image` is a screenshot of our redesign; `href` opens its case study. */
+  items: { brand: string; title: string; result?: string; image?: ImageMetadata; href?: string }[];
 }
 
 export interface CaseItem {
@@ -204,6 +210,10 @@ export interface CaseItem {
   quote?: Quote;
   href?: string;
   linkLabel?: string;
+  /** Main screenshot (showcase, quotes panel). */
+  image?: ImageMetadata;
+  /** One crop per callout: the same full-page screenshot at a different scroll depth. */
+  thumbs?: { src: ImageMetadata; position: string }[];
 }
 
 export interface CasesBlock extends BlockBase {
@@ -350,7 +360,7 @@ export interface ServicePage {
   blocks: Block[];
 }
 
-export { caseHref } from './services-shared';
+export { workHref } from './services-shared';
 export { croServices } from './services-cro';
 export { shopifyCroAgency } from './services-shopify';
 export { landingPageOptimization } from './services-lpo';

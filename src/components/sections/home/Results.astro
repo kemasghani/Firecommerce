@@ -1,23 +1,23 @@
 ---
-import Media from '@/components/ui/Media.astro';
-import { results } from '@/data/home';
-
-const screens = [
-  { label: 'Oakcha landing page', hue: 150 },
-  { label: 'Hyperice landing page', hue: 215 },
-  { label: 'Birthdate Co. landing page', hue: 30 },
-];
+import ScrollScreen from '@/components/ui/ScrollScreen.astro';
+import Button from '@/components/ui/Button.astro';
+import { results, resultScreens } from '@/data/home';
 ---
 
 <section class="section results" aria-labelledby="results-title">
   <div class="container">
     <div class="results__panel panel">
-      <div class="results__screens" aria-hidden="true">
-        {screens.map((s) => <Media variant="screen" alt="" label={s.label} hue={s.hue} ratio="9 / 16" class="results__screen" />)}
+      <div class="results__screens">
+        {
+          resultScreens.map((w) => (
+            <ScrollScreen src={w.shots['after-mobile-full']} alt={`${w.brand} product page, our redesign`} label={w.brand} tone="after" width={300} sizes="(min-width: 900px) 11rem, 30vw" />
+          ))
+        }
       </div>
       <div class="results__copy">
         <h2 id="results-title" class="h2 results__title">{results.title}</h2>
         {results.paragraphs.map((p) => <p class="body">{p}</p>)}
+        <div><Button href={results.cta.href} variant="outline" icon="arrow-right">{results.cta.label}</Button></div>
       </div>
     </div>
   </div>
@@ -40,13 +40,6 @@ const screens = [
     grid-template-columns: repeat(3, 1fr);
     gap: 0.9rem;
     margin-left: -2rem;
-  }
-  .results__screens :global(.results__screen) {
-    border-radius: 0.75rem;
-    box-shadow: var(--shadow-soft);
-  }
-  .results__screens :global(.results__screen:nth-child(2)) {
-    background: #fff;
   }
   .results__copy {
     display: grid;

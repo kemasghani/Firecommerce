@@ -10,7 +10,7 @@ interface Props {
 const { block: b } = Astro.props;
 ---
 
-<Section tone={b.tone} id={b.id} label="Client results" compact>
+<Section tone={b.tone} id={b.id} label="Results from our redesigns" compact>
   <ul role="list" class="metrics" style={`--n: ${b.items.length}`}>
     {
       b.items.map((m) => (

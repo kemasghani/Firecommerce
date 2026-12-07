@@ -1,6 +1,10 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import HomeHero from '@/components/sections/home/HomeHero.astro';
+import PdpWall from '@/components/sections/home/PdpWall.astro';
+import PdpIntel from '@/components/sections/home/PdpIntel.astro';
+import PdpSteps from '@/components/sections/home/PdpSteps.astro';
+import PdpFilm from '@/components/sections/home/PdpFilm.astro';
 import Results from '@/components/sections/home/Results.astro';
 import Method from '@/components/sections/home/Method.astro';
 import Programs from '@/components/sections/home/Programs.astro';
@@ -16,8 +20,12 @@ import { logosHeading, testimonialsHeading, faqs } from '@/data/home';
 
 <BaseLayout>
   <HomeHero />
-  <Results />
+  <PdpWall />
   <LogoWall heading={logosHeading} />
+  <PdpIntel />
+  <PdpSteps />
+  <PdpFilm />
+  <Results />
   <Method />
   <Testimonials heading={testimonialsHeading} />
   <Programs />

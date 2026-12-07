@@ -1482,89 +1482,24 @@ export const faqTopics: FaqTopic[] = [
         "a": [
           {
             "type": "p",
-            "text": "SplitBase has extensive ecommerce case studies showing real revenue and conversion impact across 8 and 9-figure brands. These case studies demonstrate the company's data-driven approach and consistent results."
+            "text": "Yes. Our case studies are 20 product page redesigns for live Shopify stores, each with the live page, our redesign, every change and the reason behind it, and Lighthouse numbers measured on both. They are concepts for prospects, not launched client work, so they carry no revenue claims."
           },
           {
             "type": "h",
-            "text": "**Featured Case Studies:**"
-          },
-          {
-            "type": "h",
-            "text": "[Dr. Squatch](/case-studies/dr-squatch)"
+            "text": "**A few to start with:**"
           },
           {
             "type": "list",
             "items": [
-              "**Result:** $800,000+/month in additional revenue ($9.6M annualized)",
-              "**Key Test Example:** Added quantity selector defaulting to 2 soaps on PDPs, achieving 54% increase in revenue per user",
-              "**Scope:** Optimized checkout flow, product pages, collection pages, homepage, subscription & bundle flows",
-              "**Timeline:** Helped scale brand from $5M to over $100M in under two years"
-            ]
-          },
-          {
-            "type": "h",
-            "text": "[Riddle Oil](/case-studies/riddle-oil)"
-          },
-          {
-            "type": "list",
-            "items": [
-              "**Result:** 7x ROI within first 3 months, $2.4M+ annual impact",
-              "**Approach:** Website redesign with pre-launch testing to minimize conversion loss",
-              "**Focus:** Product education, layering system messaging, navigation optimization"
-            ]
-          },
-          {
-            "type": "h",
-            "text": "[Laura Geller](/case-studies/laura-geller)"
-          },
-          {
-            "type": "list",
-            "items": [
-              "**Result:** 43% increase in conversion rate",
-              "**Impact:** Enabled scaling of paid social ads with lower CAC",
-              "**Approach:** Created advertorial and product-focused landing pages for older demographic"
-            ]
-          },
-          {
-            "type": "h",
-            "text": "[Ancestral Supplements](/case-studies/ancestral-supplements)"
-          },
-          {
-            "type": "list",
-            "items": [
-              "**Result:** 39% increase in subscription conversion, 16% increase in landing page conversion",
-              "**Focus:** Trust signals, content hierarchy, product differentiation"
-            ]
-          },
-          {
-            "type": "h",
-            "text": "**Kiehl's**"
-          },
-          {
-            "type": "list",
-            "items": [
-              "**Result:** $1.6M in additional ecommerce revenue",
-              "**Focus:** Cart and checkout optimization, reducing abandonment at all stages",
-              "**Impact:** Success led to expansion across L'Oréal brands (YSL Beauty, NYX, Urban Decay, Biotherm, Lancôme)"
-            ]
-          },
-          {
-            "type": "h",
-            "text": "**Additional Notable Results:**"
-          },
-          {
-            "type": "list",
-            "items": [
-              "**Hyperice:** 78x ROI on optimization program",
-              "**Moon Pod:** $273,000/month revenue increase",
-              "**DIFF Eyewear:** 55% conversion increase with landing pages",
-              "**Haute Hijab:** 26.8% ecommerce conversion increase",
-              "**INH Hair:** 26% conversion increase on PDPs"
+              "[Glass Slipper Formals](/case-studies/glass-slipper): a prom gown page with sizing help and an event-date planner",
+              "[Collectors Watches](/case-studies/collectors-watches): a $12,493 Rolex page with bank-wire pricing and authenticity proof",
+              "[LÜME](/case-studies/lume): a granola page with a subscribe-first buy box and one free-shipping threshold",
+              "[Hella Heels](/case-studies/hella-heels): a pole boot page with a full size grid and size finder"
             ]
           },
           {
             "type": "p",
-            "text": "More case studies available at: [all case studies](/case-studies)"
+            "text": "See every one at [all case studies](/case-studies), or browse the first screens in the [swipe file](/swipe-files)."
           }
         ]
       },

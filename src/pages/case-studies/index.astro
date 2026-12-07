@@ -4,17 +4,21 @@ import PageHero from '@/components/sections/PageHero.astro';
 import SectionHeading from '@/components/ui/SectionHeading.astro';
 import Button from '@/components/ui/Button.astro';
 import CaseStudyCard from '@/components/content/CaseStudyCard.astro';
-import QuoteCard from '@/components/content/QuoteCard.astro';
-import { getCaseStudies, caseStudyHref } from '@/components/content/queries';
 import { breadcrumbJsonLd } from '@/components/content/utils';
 import { caseStudiesPage as page } from '@/data/content';
 import { site } from '@/data/site';
+import { portfolio, work } from '@/data/work';
 
-const studies = await getCaseStudies();
-const featured = page.featuredQuotes.flatMap(({ slug, badge }) => {
-  const entry = studies.find((s) => s.id === slug);
-  return entry?.data.testimonial ? [{ entry, badge, testimonial: entry.data.testimonial }] : [];
-});
+const stats = [
+  { value: String(portfolio.stores), label: `Shopify stores in ${portfolio.countries} countries and ${portfolio.industries} industries` },
+  { value: String(portfolio.changes), label: 'CRO changes, each with its reason' },
+  ...(portfolio.measured
+    ? [
+        { value: `${portfolio.perfBefore} → ${portfolio.perfAfter}`, label: `Average Lighthouse mobile score (${portfolio.measured} pages measured)` },
+        { value: `${portfolio.lcpBefore.toFixed(1)} → ${portfolio.lcpAfter.toFixed(1)} s`, label: 'Average Largest Contentful Paint, mobile lab' },
+      ]
+    : []),
+];
 
 const jsonLd = [
   breadcrumbJsonLd([
@@ -25,11 +29,11 @@ const jsonLd = [
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: page.indexHeading,
-    itemListElement: studies.map((s, i) => ({
+    itemListElement: work.map((w, i) => ({
       '@type': 'ListItem',
       position: i + 1,
-      name: s.data.result,
-      url: new URL(caseStudyHref(s), site.url).href,
+      name: `${w.brand}: ${w.product}`,
+      url: new URL(w.href, site.url).href,
     })),
   },
 ];
@@ -38,18 +42,26 @@ const jsonLd = [
 <BaseLayout title={page.title} description={page.description} jsonLd={jsonLd}>
   <PageHero title={page.heading} body={page.body} primary={page.heroCta} />
 
-  <section class="section section--flush-top" aria-labelledby="quotes-title">
+  <section class="section section--flush-top" aria-labelledby="stats-title">
     <div class="container">
-      <SectionHeading title={page.quotesHeading} id="quotes-title" />
-      <ul role="list" class="quotes">
+      <h2 id="stats-title" class="visually-hidden">{page.statsHeading}</h2>
+      <dl class="stats panel">
         {
-          featured.map(({ entry, badge, testimonial }) => (
-            <li>
-              <QuoteCard brand={entry.data.brand} badge={badge} {...testimonial} />
-            </li>
+          stats.map((s) => (
+            <div>
+              <dt>{s.label}</dt>
+              <dd>{s.value}</dd>
+            </div>
           ))
         }
-      </ul>
+      </dl>
+      {
+        portfolio.measured > 0 && (
+          <p class="stats__note">
+            {portfolio.method.tool}, {portfolio.method.preset}, {portfolio.method.runs} run per page, {portfolio.method.measured}. Before: the live product page. After: our build of the same product.
+          </p>
+        )
+      }
     </div>
   </section>
 
@@ -58,9 +70,9 @@ const jsonLd = [
       <SectionHeading title={page.indexHeading} id="index-title" />
       <ul role="list" class="grid">
         {
-          studies.map((s) => (
+          work.map((w) => (
             <li>
-              <CaseStudyCard entry={s} />
+              <CaseStudyCard entry={w} />
             </li>
           ))
         }
@@ -79,11 +91,34 @@ const jsonLd = [
 </BaseLayout>
 
 <style>
-  .quotes {
+  .stats {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-    gap: clamp(1rem, 0.5rem + 1.5vw, 1.75rem);
-    margin-top: 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 1.5rem;
+    padding: clamp(1.75rem, 1rem + 3vw, 3rem);
+  }
+  .stats div {
+    display: grid;
+    align-content: start;
+    gap: 0.4rem;
+    text-align: center;
+  }
+  .stats dd {
+    order: -1;
+    font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--c-blue);
+    font-variant-numeric: tabular-nums;
+  }
+  .stats dt {
+    color: var(--c-body);
+  }
+  .stats__note {
+    margin-top: 1rem;
+    text-align: center;
+    font-size: var(--fs-small);
+    color: var(--c-muted);
   }
   .grid {
     display: grid;

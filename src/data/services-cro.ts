@@ -1,5 +1,6 @@
 import type { ServicePage } from './services';
-import { caseHref, quotes, faqDirectory, auditAside } from './services-shared';
+import { caseOf, quotes, faqDirectory, auditAside, workHref } from './services-shared';
+import { workBySlug } from './work';
 
 export const croServices: ServicePage = {
   path: '/cro-services',
@@ -22,8 +23,7 @@ export const croServices: ServicePage = {
     {
       kind: 'logos',
       tone: 'soft',
-      heading: 'Trusted by 8 & 9-figure ecommerce brands',
-      logos: ['amika', 'Sunday Riley', "Kiehl's", 'Hyperice', 'Dr. Squatch', 'Manduka', 'Glamnetic', 'ButcherBox'],
+      heading: 'Product pages we have redesigned',
     },
     { kind: 'quotes', items: [quotes.pinto, quotes.bobby] },
     {
@@ -134,7 +134,7 @@ export const croServices: ServicePage = {
         { title: 'Data-driven decisions', body: 'Gain clarity into which changes to make on your website to improve performance. No more guessing or relying on gut feelings: a scientific approach to website optimization, made for ecommerce.' },
         { title: 'Make more money', body: 'We exist to help you make more money. By helping you increase conversions, AOV and even LTV, you’ll increase the ROI of your ad spend and, as a result, improve profitability.' },
       ],
-      figure: { type: 'media', label: 'Collage of landing pages and tests we designed', ratio: '4 / 3', variant: 'screen' },
+      figure: { type: 'media', label: 'Kachel dress product page, our redesign', ratio: '4 / 3', variant: 'screen', shot: workBySlug('kachel').shots['after-desktop-fold'] },
       cta: { label: 'Get Your Free Proposal', href: '/get-proposal' },
     },
     {
@@ -158,74 +158,40 @@ export const croServices: ServicePage = {
     {
       kind: 'cards',
       tone: 'soft',
-      title: 'CRO for beauty, supplement and personal care brands',
-      body: 'We’ve run CRO and landing page programs for brands in your category. A few results:',
+      title: 'Product page CRO across very different stores',
+      body: 'The same research-first method, applied to 20 live Shopify product pages. What we changed, by category:',
       columns: 3,
       style: 'card',
       items: [
         {
-          label: 'Beauty and skincare',
+          label: 'Apparel and footwear',
           stats: [
-            { value: '~$1.6M', label: 'added revenue for Kiehl’s after we reduced checkout drop-off', href: caseHref('kiehls') },
-            { value: '+26%', label: 'conversions for INH Hair from product page tests', href: caseHref('inh-hair') },
-            { value: '406% ROI', label: 'in three months for a celebrity-led beauty brand', href: caseHref('celebrity-beauty-brand') },
+            { value: `${workBySlug('glass-slipper').changes.length} changes`, label: 'to Glass Slipper Formals’ gown page: sizing help, event-date planner, clear returns', href: workHref('glass-slipper') },
+            { value: `${workBySlug('hella-heels').changes.length} changes`, label: 'to Hella Heels’ boot page: full size grid, size finder, stock by size', href: workHref('hella-heels') },
           ],
         },
         {
-          label: 'Supplements and wellness',
+          label: 'High-ticket and pre-owned',
           stats: [
-            { value: '22% → 38%+', label: 'subscription take rate for Transparent Labs', href: caseHref('transparent-labs') },
-            { value: '+39%', label: 'subscription conversions from Ancestral Supplements’ landing pages', href: caseHref('ancestral-supplements') },
+            { value: `${workBySlug('collectors-watches').changes.length} changes`, label: 'to a $12,493 Rolex page: bank-wire price, authenticity proof, specialist line', href: workHref('collectors-watches') },
+            { value: `${workBySlug('vsr-imports').changes.length} changes`, label: 'to VSR Imports’ Humvee page: price on request turned into a sourcing brief', href: workHref('vsr-imports') },
           ],
         },
         {
-          label: 'Personal care and subscriptions',
+          label: 'Food and subscriptions',
           stats: [
-            { value: '+$800K/mo', label: 'estimated added monthly revenue from Dr. Squatch’s CRO program', href: caseHref('dr-squatch') },
-            { value: 'Up to 25%', label: 'higher Meta ROAS for Snow Teeth Whitening', href: caseHref('snow') },
+            { value: `${workBySlug('lume').changes.length} changes`, label: 'to LÜME’s granola page: subscribe-first buy box, one free-shipping threshold', href: workHref('lume') },
+            { value: `${workBySlug('dovetail-social').changes.length} changes`, label: 'to Dovetail Social’s macaron box: pickup dates, allergens up front', href: workHref('dovetail-social') },
           ],
         },
       ],
     },
     {
       kind: 'cases',
-      title: 'CRO case studies from DTC brands',
+      title: 'Product page redesigns, change by change',
+      body: 'Each one lists what was there, what we changed and why. Concepts for prospects, measured in the lab.',
       style: 'rows',
-      items: [
-        {
-          brand: 'Dr. Squatch',
-          metric: { value: '+$800,000', unit: '/ month', label: 'Revenue Through Conversion Optimization' },
-          title: 'Dr. Squatch Adds $800,000+/Month in Revenue Through Conversion Optimization',
-          body: [
-            'Dr. Squatch’s CEO hired SplitBase when the brand was still in the low 8-figures. With significant Meta and YouTube budgets (and, later, a Super Bowl ad), converting visitors at the lowest possible acquisition cost was critical.',
-            'Ongoing customer research fed hundreds of A/B tests and landing pages across the subscription flow, bundles, quiz and navigation. The program generated $9.6M in annualized revenue through CRO.',
-          ],
-          href: caseHref('dr-squatch'),
-          linkLabel: 'Read the Dr. Squatch case study',
-        },
-        {
-          brand: 'INH Hair',
-          metric: { value: '+26%', label: 'Conversions from product page optimizations' },
-          title: 'Product Page Optimizations Increased INH Hair’s Conversions by 26%',
-          body: [
-            'Research showed shoppers didn’t know the product category or how to use the products. We tested how-to videos, GIFs, new page sections and clearer descriptions.',
-            'Conversions increased by 26%, adding over six figures in revenue.',
-          ],
-          href: caseHref('inh-hair'),
-          linkLabel: 'Read the INH Hair case study',
-        },
-        {
-          brand: 'Hyperice',
-          metric: { value: '78x', unit: 'ROI', label: 'From Conversion Optimization and Landing Page Efforts' },
-          title: 'Hyperice gets 78x ROI from Conversion Optimization and Landing Page Efforts',
-          body: [
-            'Hyperice had strong organic traffic but few landing pages and a site that wasn’t fully optimized for paid scale.',
-            'We designed brand-aligned landing pages and A/B tests with their brand, web and media teams: a 78x ROI and an additional $934,000/month in revenue.',
-          ],
-          href: caseHref('hyperice'),
-          linkLabel: 'Read the Hyperice case study',
-        },
-      ],
+      items: [caseOf('hella-heels'), caseOf('body-basics'), caseOf('alabama-appliance')],
     },
     {
       kind: 'quotes',

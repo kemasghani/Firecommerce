@@ -1,0 +1,189 @@
+---
+/**
+ * Every redesign as a before/after pair of phones, each showing the whole product page top to bottom
+ * (ScrollScreen). A horizontal, snap-scrolling rail: the browser lazy-loads pairs as they come near, and
+ * the arrow buttons only scroll the rail (no state to keep in sync).
+ */
+import ScrollScreen from '@/components/ui/ScrollScreen.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { scrollSeconds } from '@/components/ui/scroll-seconds';
+import { wall } from '@/data/home';
+
+const perf = (n?: number) => (n === undefined ? '' : String(n));
+const pairSeconds = (w: (typeof wall.stores)[number]) => Math.max(scrollSeconds(w.shots['before-mobile-full']), scrollSeconds(w.shots['after-mobile-full']));
+---
+
+<section class="wall" aria-labelledby="wall-title">
+  <div class="container wall__head">
+    <div>
+      <p class="wall__eyebrow">{wall.eyebrow}</p>
+      <h2 id="wall-title" class="h2 wall__title">{wall.title}</h2>
+      <p class="wall__body">{wall.body}</p>
+    </div>
+    <div class="wall__nav">
+      <button type="button" class="wall__btn" data-wall-step="-1" aria-label="Previous redesigns">
+        <Icon name="chevron-left" size={20} />
+      </button>
+      <button type="button" class="wall__btn" data-wall-step="1" aria-label="Next redesigns">
+        <Icon name="chevron-right" size={20} />
+      </button>
+    </div>
+  </div>
+
+  <ul role="list" class="wall__rail" data-wall>
+    {
+      wall.stores.map((w) => (
+        <li class="pair">
+          <header class="pair__head">
+            <h3 class="pair__brand">{w.brand}</h3>
+            <p class="pair__meta">
+              {w.industry} · {w.changes.length} changes
+              {w.vitals && (
+                <span class="pair__score">
+                  Lighthouse {perf(w.vitals.before.perf)} → <b>{perf(w.vitals.after.perf)}</b>
+                </span>
+              )}
+            </p>
+          </header>
+          <div class="pair__phones">
+            <ScrollScreen src={w.shots['before-mobile-full']} alt={`${w.brand} product page as it is live today`} label="Before" tone="before" duration={pairSeconds(w)} />
+            <ScrollScreen src={w.shots['after-mobile-full']} alt={`${w.brand} product page, our redesign`} label="After" tone="after" duration={pairSeconds(w)} />
+          </div>
+          <a class="pair__link" href={w.compareHref}>
+            Compare side by side <Icon name="arrow-right" size={16} />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  const rail = document.querySelector<HTMLElement>('[data-wall]');
+  document.querySelectorAll<HTMLButtonElement>('[data-wall-step]').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (!rail) return;
+      const pair = rail.querySelector<HTMLElement>('.pair');
+      const step = (pair?.offsetWidth ?? 300) + 16;
+      rail.scrollBy({ left: Number(b.dataset.wallStep) * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }),
+  );
+</script>
+
+<style>
+  .wall {
+    padding-block: clamp(4rem, 2rem + 6vw, 7rem);
+    background: var(--c-bg-soft);
+    border-block: 1px solid var(--c-line-soft);
+  }
+  .wall__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    align-items: end;
+    justify-content: space-between;
+    margin-bottom: 2.25rem;
+  }
+  .wall__eyebrow {
+    color: var(--c-ember-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .wall__title {
+    max-width: 20ch;
+    margin-top: 0.9rem;
+    color: var(--c-ink-strong);
+    letter-spacing: -0.035em;
+  }
+  .wall__body {
+    max-width: 40rem;
+    margin-top: 0.9rem;
+    color: var(--c-muted);
+    line-height: 1.6;
+  }
+  .wall__nav {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .wall__btn {
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    border: 1px solid var(--c-line);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--c-ink-strong);
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+  .wall__btn:hover {
+    background: var(--c-ink-strong);
+    color: #fff;
+  }
+
+  .wall__rail {
+    --edge: max(var(--gutter), calc((100vw - var(--container)) / 2));
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(86vw, 25rem);
+    gap: 1rem;
+    padding: 0.5rem var(--edge) 1.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--edge);
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-line) transparent;
+  }
+  .pair {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    padding: 1.1rem;
+    border: 1px solid var(--c-line-soft);
+    border-radius: var(--radius);
+    background: #fff;
+    scroll-snap-align: start;
+  }
+  .pair__brand {
+    color: var(--c-ink-strong);
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .pair__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin-top: 0.2rem;
+    color: var(--c-muted);
+    font-size: 0.85rem;
+  }
+  .pair__score {
+    font-variant-numeric: tabular-nums;
+  }
+  .pair__score b {
+    color: var(--c-ember-text);
+  }
+  .pair__phones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .pair__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    color: var(--c-ink-strong);
+    font-weight: 600;
+  }
+  .pair__link:hover {
+    color: var(--c-ember-text);
+  }
+</style>

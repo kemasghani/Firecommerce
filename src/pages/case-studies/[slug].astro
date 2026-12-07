@@ -1,64 +1,80 @@
 ---
+/** One PDP redesign as a case study: live page vs our redesign, every change and why, lab numbers. */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Media from '@/components/ui/Media.astro';
 import Button from '@/components/ui/Button.astro';
 import Icon from '@/components/ui/Icon.astro';
 import Breadcrumbs from '@/components/content/Breadcrumbs.astro';
-import QuoteCard from '@/components/content/QuoteCard.astro';
 import CaseStudyCard from '@/components/content/CaseStudyCard.astro';
-import { caseStudyHref, getCaseStudies, nextCaseStudies, type CaseStudy } from '@/components/content/queries';
 import { articleJsonLd, breadcrumbJsonLd } from '@/components/content/utils';
 import { caseStudyDetail as copy } from '@/data/content';
+import { nextWork, portfolio, work, type Work } from '@/data/work';
 
-export async function getStaticPaths() {
-  const all = await getCaseStudies();
-  return all.map((study) => ({ params: { slug: study.id }, props: { study, all } }));
+export function getStaticPaths() {
+  return work.map((w) => ({ params: { slug: w.slug }, props: { w } }));
 }
 
 interface Props {
-  study: CaseStudy;
-  all: CaseStudy[];
+  w: Work;
 }
 
-const { study, all } = Astro.props;
-const { brand, title, excerpt, services, metrics, client, challenge, approach, results, testimonial, hue } = study.data;
-const path = caseStudyHref(study);
-const more = nextCaseStudies(all, study);
+const { w } = Astro.props;
+const title = `${w.brand}: the ${w.product} product page, redesigned`;
+const more = nextWork(w);
+const problems = w.changes.slice(0, 4);
 
 const crumbs = [
   { label: 'Home', href: '/' },
   { label: 'Case Studies', href: '/case-studies' },
-  { label: brand, href: path },
+  { label: w.brand, href: w.href },
 ];
 const jsonLd = [
-  articleJsonLd({ headline: title, description: excerpt, path, section: services }),
+  articleJsonLd({ headline: title, description: w.strategy, path: w.href, section: ['Product page redesign', w.industry] }),
   breadcrumbJsonLd(crumbs),
 ];
+const brandVars = `--b-deep:${w.colors.deep};--b-ink:${w.colors.deepInk};--b-tint:${w.colors.tint}`;
 ---
 
-<BaseLayout title={`${title} | SplitBase`} description={excerpt} jsonLd={jsonLd}>
-  <section class="hero" aria-labelledby="page-title">
+<BaseLayout title={`${w.brand} product page redesign | FireCommerce`} description={w.strategy} jsonLd={jsonLd}>
+  <section class="hero" aria-labelledby="page-title" style={brandVars}>
     <div class="container">
       <Breadcrumbs crumbs={crumbs} class="hero__crumbs" />
-      <div class:list={['hero__inner', { 'hero__inner--split': testimonial }]}>
+      <div class="hero__inner">
         <div class="hero__copy">
-          <Media variant="logo" alt={`${brand} logo`} label={brand} ratio="4 / 1" class="hero__logo" />
+          <p class="hero__mark">{w.brand}</p>
           <h1 id="page-title" class="h1 hero__title">{title}</h1>
-          <ul role="list" class="hero__services" aria-label="Services provided">
-            {services.map((s) => <li>{s}</li>)}
+          <p class="lead">{w.strategy}</p>
+          <ul role="list" class="hero__tags" aria-label="Project details">
+            <li>{w.industry}</li>
+            <li>{w.country}</li>
+            <li>{w.style} art direction</li>
+            <li>{w.changes.length} CRO changes</li>
           </ul>
-          <Button href="#story" variant="outline" icon="arrow-down">{copy.continueLabel}</Button>
+          <div class="hero__ctas">
+            <Button href={w.liveHref} icon="arrow-right">Open the redesign</Button>
+            <Button href="#story" variant="outline" icon="arrow-down">{copy.continueLabel}</Button>
+          </div>
+          <p class="hero__note">{copy.disclaimer}</p>
         </div>
-        {testimonial && <QuoteCard {...testimonial} />}
+        <div class="hero__phones">
+          <figure>
+            <Media src={w.shots['before-mobile-fold']} alt={`${w.brand} product page today, mobile first screen`} ratio="390 / 844" position="top" width={340} sizes="(min-width: 900px) 15rem, 42vw" priority />
+            <figcaption>Live store today</figcaption>
+          </figure>
+          <figure class="hero__after">
+            <Media src={w.shots['after-mobile-fold']} alt={`${w.brand} product page after our redesign, mobile first screen`} ratio="390 / 844" position="top" width={340} sizes="(min-width: 900px) 15rem, 42vw" priority />
+            <figcaption>Our redesign</figcaption>
+          </figure>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="metrics" aria-label="Key results">
+  <section class="metrics" aria-label="Key numbers">
     <div class="container">
       <dl class="metrics__list panel">
         {
-          metrics.map((m) => (
+          w.metrics.map((m) => (
             <div class="metrics__item">
               <dt class="metrics__label">{m.label}</dt>
               <dd class="metrics__value">{m.value}</dd>
@@ -72,44 +88,76 @@ const jsonLd = [
   <div class="section story" id="story">
     <div class="container container--narrow story__inner">
       <section class="story__block">
-        <h2 id="story-client" class="h2">{copy.sections.client}</h2>
-        <p class="body">{client}</p>
+        <h2 class="h2">{copy.sections.client}</h2>
+        <p class="body">
+          {w.brand} is a {w.industry.toLowerCase()} store ({w.country}). We rebuilt the product page for the {w.product}, using the store’s own product data, policies and photos, and kept its brand in a {w.style.toLowerCase()} art direction of its own.
+          <a href={w.storeUrl} target="_blank" rel="noopener noreferrer">See the live product page <Icon name="external" size={14} /></a>
+        </p>
       </section>
       <section class="story__block">
         <h2 class="h2">{copy.sections.challenge}</h2>
-        <p class="body">{challenge}</p>
-      </section>
-      <Media alt="" label={`${brand} project imagery`} ratio="16 / 9" hue={hue} class="story__media" />
-      <section class="story__block">
-        <h2 class="h2">{copy.sections.approach}</h2>
-        <ul role="list" class="story__steps">
+        <ul role="list" class="story__problems">
           {
-            approach.map((a) => (
+            problems.map((c) => (
               <li>
-                <span class="story__check">
-                  <Icon name="check" size={14} strokeWidth={2.5} />
-                </span>
-                {a}
+                <strong>{c.area}</strong>
+                <span>{c.before}</span>
               </li>
             ))
           }
         </ul>
       </section>
+    </div>
+
+    <div class="container desk">
+      <figure>
+        <Media src={w.shots['before-desktop-fold']} alt={`${w.brand} product page today, desktop first screen`} ratio="1440 / 900" width={900} sizes="(min-width: 1100px) 34rem, 92vw" />
+        <figcaption>Before: the live store, desktop</figcaption>
+      </figure>
+      <figure>
+        <Media src={w.shots['after-desktop-fold']} alt={`${w.brand} product page after our redesign, desktop first screen`} ratio="1440 / 900" width={900} sizes="(min-width: 1100px) 34rem, 92vw" />
+        <figcaption>After: our redesign, desktop</figcaption>
+      </figure>
+    </div>
+
+    <div class="container container--narrow story__inner">
+      <section class="story__block">
+        <h2 class="h2">{copy.sections.approach}</h2>
+        <ol role="list" class="story__steps">
+          {
+            w.changes.map((c) => (
+              <li>
+                <span class="story__check">
+                  <Icon name="check" size={14} strokeWidth={2.5} />
+                </span>
+                <div>
+                  <p class="story__area">{c.area}</p>
+                  <p class="story__after">{c.after}</p>
+                  <p class="story__why">
+                    <strong>Why:</strong> {c.why}
+                  </p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
       <section class="story__block story__results panel">
         <h2 class="h2">{copy.sections.results}</h2>
-        <p class="body">{results}</p>
         {
-          testimonial && (
-            <blockquote class="story__quote">
-              <p>“{testimonial.quote}”</p>
-              <footer>
-                — {testimonial.name}, {testimonial.role}
-              </footer>
-            </blockquote>
+          w.vitals ? (
+            <p class="body">
+              Same product, both pages measured with {portfolio.method.tool}, {portfolio.method.preset}, on {portfolio.method.measured}: performance score {w.vitals.before.perf} → {w.vitals.after.perf}, Largest Contentful Paint {w.vitals.before.lcp.toFixed(1)} s → {w.vitals.after.lcp.toFixed(1)} s, total blocking time {w.vitals.before.tbt} → {w.vitals.after.tbt} ms, and {w.vitals.before.requests} → {w.vitals.after.requests} network requests. One run per page, so treat small differences as noise.
+            </p>
+          ) : (
+            <p class="body">The live page blocked our lab test, so there are no speed numbers for this one. The {w.changes.length} changes above are the result.</p>
           )
         }
-        <p class="body story__closing">{copy.closing.body}</p>
-        <Button href={copy.closing.cta.href} size="lg">{copy.closing.cta.label}</Button>
+        <p class="body">{copy.disclaimer}</p>
+        <div class="hero__ctas">
+          <Button href={w.compareHref} variant="outline">Full-page before & after</Button>
+          <Button href={copy.closing.cta.href}>{copy.closing.cta.label}</Button>
+        </div>
       </section>
     </div>
   </div>
@@ -127,72 +175,126 @@ const jsonLd = [
         }
       </ul>
       <p class="more__all">
-        <Button href="/case-studies" variant="outline">View all case studies</Button>
+        <Button href="/case-studies" variant="outline">View all redesigns</Button>
       </p>
     </div>
   </section>
 </BaseLayout>
 
 <style>
+  /* hero: copy left, live page vs redesign phones right; brand colours only tint the phone stage */
   .hero {
-    padding-top: clamp(1.5rem, 1rem + 2vw, 2.5rem);
-    padding-bottom: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
+    padding-block: clamp(1.5rem, 1rem + 2vw, 3rem) clamp(2.5rem, 2rem + 3vw, 4.5rem);
   }
   .hero :global(.hero__crumbs) {
-    margin-bottom: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    margin-bottom: 1.5rem;
   }
   .hero__inner {
     display: grid;
-    gap: clamp(2rem, 1rem + 4vw, 4.5rem);
+    gap: clamp(2rem, 1rem + 3vw, 4rem);
     align-items: center;
-  }
-  .hero__inner--split {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   }
   .hero__copy {
     display: grid;
-    gap: 1.5rem;
-    justify-items: start;
+    gap: 1.1rem;
+    max-width: 38rem;
   }
-  .hero__copy :global(.hero__logo) {
-    width: 10rem;
-    justify-items: start;
+  .hero__mark {
+    font-size: var(--fs-small);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--c-sienna-text);
   }
-  .hero__services {
+  .hero__title {
+    text-wrap: balance;
+  }
+  .hero__tags {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
   }
-  .hero__services li {
-    padding: 0.4rem 0.9rem;
+  .hero__tags li {
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--c-line);
     border-radius: var(--radius-pill);
     background: var(--c-bg-soft);
-    border: 1px solid var(--c-line-soft);
-    color: var(--c-muted);
     font-size: var(--fs-small);
+    color: var(--c-ink-strong);
   }
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .hero__note {
+    font-size: var(--fs-small);
+    color: var(--c-subtle);
+    max-width: 34rem;
+  }
+  .hero__phones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(0.75rem, 0.5rem + 1.5vw, 1.75rem);
+    align-items: end;
+    padding: clamp(1rem, 0.5rem + 2vw, 2.25rem);
+    border-radius: var(--radius);
+    background: var(--b-tint);
+  }
+  .hero__phones figure {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: center;
+  }
+  .hero__phones :global(.media) {
+    width: 100%;
+    max-width: 15rem;
+    border-radius: 1.1rem;
+    border: 5px solid #16181d;
+    box-shadow: var(--shadow-soft);
+  }
+  .hero__after :global(.media) {
+    border-color: var(--b-deep);
+  }
+  .hero__phones figcaption,
+  .desk figcaption {
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--c-ink-strong);
+  }
+  @media (min-width: 56em) {
+    .hero__inner {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    }
+  }
+
+  /* metrics */
   .metrics__list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
     gap: 1.5rem;
-    padding: clamp(1.75rem, 1rem + 3vw, 3rem);
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
   }
   .metrics__item {
     display: grid;
+    gap: 0.35rem;
     align-content: start;
-    gap: 0.4rem;
-    text-align: center;
   }
   .metrics__value {
     order: -1;
-    font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
-    line-height: 1.1;
-    color: var(--c-blue);
+    font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem);
+    font-weight: 600;
     letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--c-ink-strong);
+    font-variant-numeric: tabular-nums;
   }
   .metrics__label {
-    color: var(--c-body);
+    font-size: var(--fs-small);
+    color: var(--c-subtle);
   }
+
+  /* story */
   .story__inner {
     display: grid;
     gap: clamp(2rem, 1.5rem + 2vw, 3rem);
@@ -201,68 +303,96 @@ const jsonLd = [
     display: grid;
     gap: 1rem;
   }
-  .story__inner :global(.story__media) {
-    border-radius: var(--radius-lg);
+  .story__block a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-left: 0.25rem;
+  }
+  .story__problems {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .story__problems li {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1rem 1.1rem;
+    border-left: 3px solid var(--c-sienna-text);
+    border-radius: 0 0.6rem 0.6rem 0;
+    background: var(--c-bg-soft);
+  }
+  .story__problems strong {
+    color: var(--c-ink-strong);
+  }
+  .story__problems span {
+    color: var(--c-body);
+  }
+  .desk {
+    display: grid;
+    gap: 1.5rem;
+    margin-block: clamp(2.5rem, 2rem + 2vw, 4rem);
+  }
+  .desk figure {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .desk :global(.media) {
+    border-radius: 0.75rem;
+    border: 1px solid var(--c-line);
+    box-shadow: var(--shadow-soft);
+  }
+  @media (min-width: 52em) {
+    .desk {
+      grid-template-columns: 1fr 1fr;
+    }
   }
   .story__steps {
     display: grid;
-    gap: 0.9rem;
-    color: var(--c-body);
-    font-size: 1.0625rem;
+    gap: 1.25rem;
   }
   .story__steps li {
-    display: flex;
-    gap: 0.75rem;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.9rem;
   }
   .story__check {
     display: grid;
     place-items: center;
-    flex: none;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.6rem;
+    height: 1.6rem;
     margin-top: 0.1rem;
     border-radius: 50%;
     background: var(--c-blue);
     color: #fff;
   }
-  .story__results {
-    justify-items: start;
-    gap: 1.25rem;
-    padding: clamp(1.75rem, 1rem + 3vw, 3rem);
+  .story__area {
+    font-weight: 600;
+    color: var(--c-ink-strong);
   }
-  .story__quote {
-    border-left: 2px solid var(--c-sienna);
-    padding-left: 1.25rem;
-    color: var(--c-ink);
-    font-size: 1.1rem;
-    line-height: 1.55;
+  .story__after {
+    color: var(--c-body);
   }
-  .story__quote footer {
-    margin-top: 0.5rem;
+  .story__why {
+    margin-top: 0.3rem;
     font-size: var(--fs-small);
     color: var(--c-subtle);
   }
-  .story__closing {
-    font-weight: 500;
+  .story__results {
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
   }
+
+  /* more */
   .more__title {
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
     text-align: center;
   }
   .more__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-    gap: clamp(1rem, 0.5rem + 1.5vw, 1.75rem);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1.25rem;
   }
   .more__all {
-    display: flex;
-    justify-content: center;
-    margin-top: 2.5rem;
-  }
-  @media (max-width: 900px) {
-    .hero__inner--split {
-      grid-template-columns: 1fr;
-    }
+    margin-top: 2rem;
+    text-align: center;
   }
 </style>

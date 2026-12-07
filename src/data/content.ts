@@ -41,33 +41,31 @@ export const blogPage = {
 /* --------------------------------------------------------- case studies */
 
 export const caseStudiesPage = {
-  title: '20+ CRO Case Studies from 8 Figure DTC Brands',
+  title: '20 Product Page Redesigns, Before and After | FireCommerce',
   description:
-    '"We Should\'ve Hired SplitBase Even Sooner!" Discover how we\'ve grown direct-to-consumer ecommerce companies by being their trusted agency partner for landing pages and conversion optimization',
-  heading: '20+ CRO Case Studies from 8- & 9-Figure DTC Brands',
-  body: 'Our ecommerce clients gain increased insights about their customers and their behaviors, reduced cost of customer acquisition, and exponential revenue lifts.',
-  heroCta: { label: 'Book a Free Strategy Call', href: '/get-proposal' } satisfies Link,
-  quotesHeading: 'Here’s what our clients say about us',
-  /** Slugs whose testimonial is featured above the index, with the badge shown under each quote. */
-  featuredQuotes: [
-    { slug: 'dr-squatch', badge: '$9.6M+ from Conversion Optimization Program' },
-    { slug: 'hyperice', badge: '78x ROI on CRO Program' },
-  ],
-  indexHeading: 'Ecommerce CRO Case Studies',
+    'Twenty Shopify product pages rebuilt for conversion: the live page, our redesign, every change and the reason for it, and lab-measured speed before and after.',
+  heading: '20 product pages, rebuilt for conversion',
+  body: 'Real stores, real products, real screenshots. Each case shows the live product page, our redesign of it, every CRO change with the reasoning behind it, and Lighthouse numbers measured on both. These are redesign concepts for prospects, not launched client work, so you will find no revenue claims here.',
+  heroCta: { label: 'Get a redesign like these', href: '/get-proposal' } satisfies Link,
+  statsHeading: 'Across all 20 redesigns',
+  indexHeading: 'Product page redesigns',
   closing: {
-    title: 'Ready to join these brands with your own conversion optimization success story?',
-    cta: { label: 'Request Your Free Proposal', href: '/get-proposal' } satisfies Link,
+    title: 'Want your product page in this list, with live numbers next time?',
+    cta: { label: 'Request your free proposal', href: '/get-proposal' } satisfies Link,
   },
 };
 
 export const caseStudyDetail = {
-  continueLabel: 'Continue Reading',
-  sections: { client: 'The Client', challenge: 'The Challenge', approach: 'The Solution', results: 'The Results' },
+  continueLabel: 'See what changed',
+  sections: { client: 'The store', challenge: 'What was holding the page back', approach: 'What we changed', results: 'What we measured' },
+  /** Shown under the hero and in the results panel: these are concepts for prospects. */
+  disclaimer:
+    'Redesign concept for a prospect, built on the store’s real product, copy and photos. Not launched, so there are no conversion or revenue numbers yet; every number on this page is a lab measurement.',
   closing: {
-    body: 'Increase your conversions and AOV too. Request a free proposal.',
+    body: 'Want the same treatment, measured on your own traffic? Request a free proposal.',
     cta: { label: 'Get a free proposal', href: '/get-proposal' } satisfies Link,
   },
-  moreHeading: 'More Case Studies',
+  moreHeading: 'More redesigns',
 };
 
 /* -------------------------------------------------------------- podcast */
@@ -88,32 +86,17 @@ export const podcastPage = {
 
 /* ----------------------------------------------------------- swipe files */
 
-export const swipeTypes = ['Landing Page', 'Navigation', 'Homepage', 'Cart', 'Collection Page', 'Product Page'] as const;
-export const swipeIndustries = [
-  'Kids',
-  'Pet',
-  'Food',
-  'Health & Wellness',
-  'Lifestyle',
-  'Personal Care',
-  'Home',
-  'Apparel',
-  'Beverage',
-] as const;
-export const swipeDevices = ['Desktop', 'Mobile'] as const;
-
-export type SwipeType = (typeof swipeTypes)[number];
-export type SwipeIndustry = (typeof swipeIndustries)[number];
+export const swipeDevices = ['Mobile', 'Desktop'] as const;
 export type SwipeDevice = (typeof swipeDevices)[number];
 
 export const swipePage = {
-  title: 'Swipe Files: 1,000+ DTC Landing Pages from 465+ Top Brands',
+  title: 'Swipe File: 40 Redesigned Shopify Product Pages, Mobile & Desktop',
   description:
-    'A collection of 1000+ mobile and desktop landing pages, PDPs, collection pages and e-commerce elements from DTC brands across the world.',
-  heading: 'DTC Swipes by SplitBase',
-  body: 'A collection of 1000+ landing pages, PDPs, collection pages and e-commerce elements from DTC brands across the world.',
-  formHeading: 'Get the CRO Experts’ Take',
-  formBody: 'Sign up to get free access to weekly teardowns of examples from the swipe file by CRO and landing page experts.',
+    'Every product page redesign we have built, as mobile and desktop first screens: 20 Shopify stores across apparel, footwear, watches, appliances, food, fitness and vehicles.',
+  heading: 'The FireCommerce swipe file',
+  body: 'The first screen of every product page we have redesigned, on mobile and desktop. Filter by industry or visual style, then open any one to see the live page next to ours.',
+  formHeading: 'Get the teardown behind each one',
+  formBody: 'Sign up for a weekly breakdown of one redesign from this file: what we changed and why.',
   formSuccess: 'Thank you! This is a demo clone, so you haven’t been subscribed to anything.',
   filterLabel: 'Filter by',
 };

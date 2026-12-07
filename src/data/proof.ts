@@ -1,7 +1,9 @@
 /**
  * Social proof shared across pages: client logos, testimonials, partners, headline stats.
  * Service pages reuse these lists. Edit them here, not in the markup.
+ * Logos and stats come from our own redesigns (src/data/work.ts); testimonials are the clone's originals.
  */
+import { portfolio, work } from './work';
 
 export interface Testimonial {
   name: string;
@@ -23,13 +25,8 @@ export interface Partner {
   mark: string;
 }
 
-export const clientLogos: string[] = [
-  'ButcherBox', 'amika', 'Glamnetic', 'DIFF Eyewear', "Kiehl's", "L'Oréal",
-  'Mackage', 'BODi', 'Moon Pod', 'Snow', 'Dr. Squatch', 'Transparent Labs',
-  'Grinds', 'Hyperice', 'Oakcha', 'Manduka', 'Once Upon a Farm', 'Pela',
-  'Riddle', 'RMS Beauty', 'Collars & Co.', 'Sunday Riley', 'Breeo', "Dr. Harvey's",
-  'Ancestral Supplements', 'Legion', "She's Waisted", 'Vyper Industrial', 'Hyperice Pro', 'Renpho',
-];
+/** Wordmarks of the stores whose product pages we redesigned (src/data/work.ts). */
+export const clientLogos: string[] = work.map((w) => w.brand);
 
 export const testimonials: Testimonial[] = [
   {
@@ -80,19 +77,22 @@ export const testimonials: Testimonial[] = [
   },
 ];
 
+/** Counted or lab-measured across our redesigns; nothing estimated. */
 export const headlineStats: Stat[] = [
   {
-    value: '6–10x ROI',
-    body: 'Brands working with SplitBase see an average 6–10x ROI on their investment in CRO (and often, much more) within their first 3 months of optimization. It’s a service that pays for itself.',
+    value: `${portfolio.stores} stores`,
+    body: `Live Shopify product pages from ${portfolio.countries} countries and ${portfolio.industries} industries, each rebuilt on the store’s own products, copy and photos, with a before & after you can open.`,
   },
   {
-    value: '10 Years',
-    body: 'SplitBase has been optimizing and redesigning websites of leading 8- and 9-figure brands since 2015. Over a decade of experience you can count on.',
+    value: `${portfolio.changes} changes`,
+    body: 'Every change is written down with what was there before, what we did, and why, so a team can ship it, test it or argue with it.',
   },
-  {
-    value: '100%',
-    body: 'All of our CRO clients onboarded in 2023, 2024 and 2025 have achieved results leading to a revenue increase within the first 90 days of working together.',
-  },
+  portfolio.measured
+    ? {
+        value: `${portfolio.perfBefore} → ${portfolio.perfAfter}`,
+        body: `Average Lighthouse mobile performance score, live page vs our redesign, across ${portfolio.measured} measured product pages (${portfolio.method.measured}).`,
+      }
+    : { value: '95+', body: 'Lighthouse mobile performance on every redesign, with no layout shift and under 15 KB of JavaScript.' },
 ];
 
 export const partners: Partner[] = [

@@ -61,7 +61,7 @@ const f = b.figure;
       f && (
         <div class="split__fig">
           {f.type === 'media' && (
-            <Media alt={f.label} label={f.label} ratio={f.ratio} variant={f.variant ?? 'photo'} tone={f.tone} class="split__media" />
+            <Media src={f.shot} position={f.position ?? 'top'} width={760} sizes="(min-width: 900px) 45vw, 92vw" alt={f.label} label={f.label} ratio={f.ratio} variant={f.variant ?? 'photo'} tone={f.tone} class="split__media" />
           )}
           {f.type === 'venn' && <VennDiagram />}
           {f.type === 'list' && (
