@@ -87,9 +87,6 @@ export const film = {
   poster: '/video/firecommerce-pdp.webp',
 };
 
-/** Redesigns in the hero marquee: a spread of industries and art directions. */
-export const outcomes = ['Increase CVR, AOV & LTV', 'Increase Subscriptions', 'Elevate Your Brand'];
-
 /** Three phones in the results panel: our redesigns' first mobile screens. */
 export const resultScreens: Work[] = pick('lume', 'glass-slipper', 'body-basics');
 
@@ -102,45 +99,6 @@ export const results = {
       : 'Every redesign ships under our performance budget: Lighthouse 95+ on mobile and no layout shift.',
   ],
   cta: { label: 'See all 20 before & afters', href: '/case-studies' },
-};
-
-export const logosHeading = 'Product pages we have redesigned';
-
-export const method = {
-  title: 'Why top DTC brands choose full-business conversion optimization over typical testing',
-  body: "Most agencies test elements. We solve scaling problems. Here's our 3Ps methodology that's generated $100M+ / year in additional revenue for brands scaling from $10M to $100M+",
-  pillars: [
-    {
-      id: 'patterns',
-      title: 'Patterns',
-      paragraphs: [
-        'Before we touch your site, we need to understand three types of patterns:',
-        '**Behavioral patterns** show us how visitors behave.',
-        "**Voice patterns** reveal what's happening in customers' minds.",
-        '**Resistance patterns** uncover the friction points blocking purchases.',
-      ],
-    },
-    {
-      id: 'perception',
-      title: 'Perception',
-      paragraphs: [
-        'The most overlooked conversion factor?\n**Brand perception.**',
-        'Does your narrative resonate with customers? How are you positioned against competitors? How are you perceived?',
-        'Sometimes your site works perfectly, but you lose customers because competitors _look_ stronger.',
-        'We put brand at the core of our optimization methodology. We help you win.',
-      ],
-    },
-    {
-      id: 'proof',
-      title: 'Proof',
-      paragraphs: [
-        'We A/B test the business elements that drive outcomes:',
-        '**Offers** (subscriptions, upsells, bundles) to optimize AOV & LTV.',
-        '**Pathways** (product discovery, customer journey, landing pages) to guide buyers.',
-        '**Experiences** (copy, visuals, layout) that convert your audience.',
-      ],
-    },
-  ] satisfies Pillar[],
 };
 
 export const testimonialsHeading = 'What ecommerce teams say about this way of working';
@@ -169,12 +127,6 @@ export const programs = {
       href: '/landing-page-optimization',
     },
   ] satisfies Program[],
-};
-
-export const team = {
-  title: 'A team of specialists for every project',
-  body: 'Only the best: SplitBase’s clients benefit from a team of 7 specialists assigned to each project.',
-  size: 12,
 };
 
 export const faqs = {
@@ -212,6 +164,6 @@ export const faqs = {
 };
 
 export const closingCta = {
-  title: 'You can cross fingers hoping what you do next will increase site conversions, or you can work with us',
-  body: 'Get in touch with one of our ecommerce growth experts to learn how we can help.',
+  title: 'Send us one product page. We’ll show you where it leaks.',
+  body: 'A call about your best-selling product page: what stops shoppers on it today, what we would change first, and how we would measure it.',
 };

@@ -185,11 +185,11 @@ const allIds = [...inputIds, 'roi-crLift', 'roi-aovLift'].join(' ');
     cursor: pointer;
   }
   .roi__mode:has(:checked) {
-    background: var(--c-blue);
+    background: var(--c-action);
     color: #fff;
   }
   .roi__mode:has(:focus-visible) {
-    outline: 2px solid var(--c-blue);
+    outline: 2px solid var(--c-action);
     outline-offset: 3px;
   }
   .roi:has(#roi-mode-simple:checked) [data-adv] {
@@ -225,8 +225,8 @@ const allIds = [...inputIds, 'roi-crLift', 'roi-aovLift'].join(' ');
     transition: border-color 0.15s var(--ease-out);
   }
   .roi__box:focus-within {
-    border-color: var(--c-blue);
-    outline: 2px solid var(--c-blue);
+    border-color: var(--c-action);
+    outline: 2px solid var(--c-action);
     outline-offset: 1px;
   }
   .roi__input {
@@ -274,12 +274,12 @@ const allIds = [...inputIds, 'roi-crLift', 'roi-aovLift'].join(' ');
   .roi__range::-webkit-slider-runnable-track {
     height: 0.4rem;
     border-radius: var(--radius-pill);
-    background: linear-gradient(to right, var(--c-blue) var(--p), var(--c-bg-soft) var(--p));
+    background: linear-gradient(to right, var(--c-action) var(--p), var(--c-bg-soft) var(--p));
   }
   .roi__range::-moz-range-track {
     height: 0.4rem;
     border-radius: var(--radius-pill);
-    background: linear-gradient(to right, var(--c-blue) var(--p), var(--c-bg-soft) var(--p));
+    background: linear-gradient(to right, var(--c-action) var(--p), var(--c-bg-soft) var(--p));
   }
   .roi__range::-webkit-slider-thumb {
     appearance: none;
@@ -287,7 +287,7 @@ const allIds = [...inputIds, 'roi-crLift', 'roi-aovLift'].join(' ');
     height: 1.4rem;
     margin-top: -0.5rem;
     border-radius: 50%;
-    background: var(--c-blue);
+    background: var(--c-action);
     border: 3px solid var(--c-bg-soft);
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
   }
@@ -295,11 +295,11 @@ const allIds = [...inputIds, 'roi-crLift', 'roi-aovLift'].join(' ');
     width: 1rem;
     height: 1rem;
     border-radius: 50%;
-    background: var(--c-blue);
+    background: var(--c-action);
     border: 3px solid var(--c-bg-soft);
   }
   .roi__range:focus-visible {
-    outline: 2px solid var(--c-blue);
+    outline: 2px solid var(--c-action);
     outline-offset: 4px;
   }
   .roi__ticks {

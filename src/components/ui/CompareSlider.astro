@@ -6,25 +6,36 @@
  * together. The divider is a real slider (role="slider": arrow keys, Shift for bigger steps, Home/End),
  * driven by pointer events on the handle only, so touch scrolling inside the frame keeps working.
  * Without JS it simply shows half and half.
+ *
+ * Each page is a stack of tiles (`tilesOf`, src/data/pdp/tiles.ts), rendered as plain lazy <img>s via
+ * getImage rather than <Media>: a <picture> with three formats per tile would triple the markup for 20+
+ * tiles per page, and the tiles only ever need one format. The live page is usually shorter than ours, so
+ * its column ends with an "end of the live page" marker instead of blank white.
  */
-import Media from '@/components/ui/Media.astro';
+import { getImage } from 'astro:assets';
 import Icon from '@/components/ui/Icon.astro';
 
 interface Props {
-  before: ImageMetadata;
-  after: ImageMetadata;
+  before: ImageMetadata[];
+  after: ImageMetadata[];
   /** Names the page in both images' alt text, e.g. "LÜME product page". */
   subject: string;
   device?: 'phone' | 'browser';
   /** Shown in the browser frame's address bar. */
   url?: string;
-  /** Rendered pixel width of each screenshot. */
-  width?: number;
-  sizes?: string;
   class?: string;
 }
 
-const { before, after, subject, device = 'phone', url, width = device === 'phone' ? 600 : 1280, sizes, class: className } = Astro.props;
+const { before, after, subject, device = 'phone', url, class: className } = Astro.props;
+const maxWidth = device === 'phone' ? 640 : 1100;
+const render = (tiles: ImageMetadata[]) =>
+  Promise.all(
+    tiles.map(async (t) => {
+      const img = await getImage({ src: t, width: Math.min(maxWidth, t.width), format: 'webp', quality: 78 });
+      return { src: img.src, width: img.attributes.width ?? t.width, height: img.attributes.height ?? t.height };
+    }),
+  );
+const [beforeTiles, afterTiles] = await Promise.all([render(before), render(after)]);
 ---
 
 <div class:list={['cmp', `cmp--${device}`, className]} data-cmp style="--pos: 50%">
@@ -42,10 +53,11 @@ const { before, after, subject, device = 'phone', url, width = device === 'phone
     <div class="cmp__scroll" tabindex="0" role="group" aria-label={`${subject}, before and after. Scroll to read the whole page.`}>
       <div class="cmp__stage">
         <div class="cmp__layer">
-          <Media src={before} alt={`${subject} as it is live today, full length`} width={width} sizes={sizes} />
+          {beforeTiles.map((t, i) => <img src={t.src} width={t.width} height={t.height} alt={i === 0 ? `${subject} as it is live today, full length` : ''} loading="lazy" decoding="async" />)}
+          <p class="cmp__end">End of the live page</p>
         </div>
         <div class="cmp__layer cmp__layer--after">
-          <Media src={after} alt={`${subject}, our redesign, full length`} width={width} sizes={sizes} />
+          {afterTiles.map((t, i) => <img src={t.src} width={t.width} height={t.height} alt={i === 0 ? `${subject}, our redesign, full length` : ''} loading="lazy" decoding="async" />)}
         </div>
       </div>
     </div>
@@ -169,10 +181,17 @@ const { before, after, subject, device = 'phone', url, width = device === 'phone
     align-self: start;
     background: #fff;
   }
-  .cmp__layer :global(.media__img),
-  .cmp__layer :global(picture) {
+  .cmp__layer img {
     display: block;
+    width: 100%;
     height: auto;
+  }
+  .cmp__end {
+    padding: 1.5rem 1rem 3rem;
+    border-top: 1px dashed var(--c-line);
+    color: var(--c-subtle);
+    font-size: 0.8rem;
+    text-align: center;
   }
   .cmp__layer--after {
     clip-path: inset(0 0 0 var(--pos));

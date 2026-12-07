@@ -11,7 +11,7 @@ import { programs } from '@/data/home';
 
 <section class="section programs" aria-labelledby="programs-title">
   <div class="container">
-    <SectionHeading title={programs.title} id="programs-title" />
+    <SectionHeading eyebrow="Work with us" title={programs.title} id="programs-title" />
     <ul role="list" class="programs__list">
       {
         programs.items.map((p, i) => (
@@ -79,7 +79,7 @@ import { programs } from '@/data/home';
     height: 2.5rem;
     flex: none;
     border-radius: 50%;
-    background: var(--c-blue);
+    background: var(--c-action);
     color: #fff;
   }
   .prog__tag {

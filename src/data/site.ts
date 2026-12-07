@@ -18,8 +18,7 @@ export const site = {
   email: 'hello@splitbase.example',
 } as const;
 
-export const topBarMessage =
-  '10+ years of proven results. Trusted by Dr Squatch, L’Oréal, Once Upon a Farm, Amika, Beachbody, Transparent Labs, and more.';
+export const topBarMessage = { text: '20 Shopify product pages rebuilt. Average mobile speed score 54 → 100.', link: { label: 'See them all', href: '/pdp-revamp/' } };
 
 export const serviceLinks: Link[] = [
   { label: 'Full-Site A/B Testing & Conversion Optimization', href: '/cro-services' },

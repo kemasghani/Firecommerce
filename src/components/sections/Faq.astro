@@ -48,9 +48,14 @@ const jsonLd = {
 <style>
   .faq__title {
     text-align: center;
-    font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.6rem);
-    letter-spacing: -0.015em;
+    font-size: var(--fs-h2);
+    letter-spacing: -0.035em;
     margin-bottom: clamp(2rem, 1.5rem + 2vw, 4rem);
+  }
+  @media (max-width: 767px) {
+    .faq__title {
+      text-align: left;
+    }
   }
   .faq__list {
     border-top: 1px solid var(--c-line);
@@ -71,7 +76,7 @@ const jsonLd = {
     line-height: 1.7;
   }
   .faq__a :global(a) {
-    color: var(--c-blue);
+    color: var(--c-action);
     text-decoration: underline;
     text-underline-offset: 3px;
   }

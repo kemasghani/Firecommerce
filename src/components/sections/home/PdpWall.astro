@@ -7,6 +7,7 @@
 import CompareSlider from '@/components/ui/CompareSlider.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { wall } from '@/data/home';
+import { tilesOf } from '@/data/pdp/tiles';
 
 const total = wall.stores.length;
 ---
@@ -14,7 +15,7 @@ const total = wall.stores.length;
 <section class="wall" aria-labelledby="wall-title" data-wall>
   <div class="container">
     <div class="wall__head">
-      <p class="wall__eyebrow">{wall.eyebrow}</p>
+      <p class="eyebrow">{wall.eyebrow}</p>
       <h2 id="wall-title" class="h2 wall__title">{wall.title}</h2>
       <p class="wall__body">{wall.body}</p>
     </div>
@@ -76,10 +77,9 @@ const total = wall.stores.length;
           </div>
 
           <CompareSlider
-            before={w.shots['before-mobile-full']}
-            after={w.shots['after-mobile-full']}
+            before={tilesOf(w.slug, 'before-mobile-full')}
+            after={tilesOf(w.slug, 'after-mobile-full')}
             subject={`${w.brand} product page on a phone`}
-            sizes="26rem"
             class="item__cmp"
           />
         </article>
@@ -114,7 +114,7 @@ const total = wall.stores.length;
 
 <style>
   .wall {
-    padding-block: clamp(4rem, 2rem + 6vw, 7rem);
+    padding-block: var(--section-y);
     background: var(--c-bg-soft);
     border-block: 1px solid var(--c-line-soft);
   }
@@ -124,17 +124,8 @@ const total = wall.stores.length;
     gap: 0.9rem;
     text-align: center;
   }
-  .wall__eyebrow {
-    color: var(--c-ember-text);
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
   .wall__title {
     max-width: 20ch;
-    color: var(--c-ink-strong);
-    letter-spacing: -0.035em;
   }
   .wall__body {
     max-width: 38rem;
@@ -304,6 +295,13 @@ const total = wall.stores.length;
     .item__info {
       order: 0;
       max-width: 32rem;
+    }
+  }
+  /* section heads: centred on wide screens, left on phones (same as SectionHeading) */
+  @media (max-width: 767px) {
+    .wall__head {
+      justify-items: start;
+      text-align: left;
     }
   }
 </style>

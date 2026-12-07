@@ -1,5 +1,5 @@
 /**
- * Social proof shared across pages: client logos, testimonials, partners, headline stats.
+ * Social proof shared across pages: client logos, testimonials, headline stats.
  * Service pages reuse these lists. Edit them here, not in the markup.
  * Logos and stats come from our own redesigns (src/data/work.ts); testimonials are the clone's originals.
  */
@@ -17,12 +17,6 @@ export interface Testimonial {
 export interface Stat {
   value: string;
   body: string;
-}
-
-export interface Partner {
-  name: string;
-  /** Short monogram rendered inside the placeholder badge until a real logo exists. */
-  mark: string;
 }
 
 /** Wordmarks of the stores whose product pages we redesigned (src/data/work.ts). */
@@ -95,16 +89,8 @@ export const headlineStats: Stat[] = [
     : { value: '95+', body: 'Lighthouse mobile performance on every redesign, with no layout shift and under 15 KB of JavaScript.' },
 ];
 
-export const partners: Partner[] = [
-  { name: 'Shopify Plus', mark: 'S+' },
-  { name: 'Heatmap.com', mark: 'H' },
-  { name: 'Intelligems', mark: 'IG' },
-  { name: 'VWO', mark: 'VWO' },
-  { name: 'Convert', mark: 'CV' },
-];
-
 export const ctaChecklist: string[] = [
-  '10+ years of experience',
-  'Senior team of conversion strategists, conversion designers, copywriters, developers and data analysts',
-  'Programs engineered to increase CVR, AOV & LTV',
+  '20 Shopify product pages rebuilt, before & after public',
+  'Every change written down with the reason behind it',
+  'Speed measured in the lab, never estimated',
 ];

@@ -13,15 +13,16 @@ interface Props {
   /** Heading id; override when the section appears twice on one page. */
   headingId?: string;
   heading?: string;
+  eyebrow?: string;
   items?: Testimonial[];
 }
 
-const { heading, items = all, headingId = 'testi-title' } = Astro.props;
+const { heading, eyebrow, items = all, headingId = 'testi-title' } = Astro.props;
 ---
 
 <section class="section testi" aria-labelledby={heading ? headingId : undefined} aria-roledescription="carousel">
   <div class="container">
-    {heading && <SectionHeading title={heading} id={headingId} />}
+    {heading && <SectionHeading eyebrow={eyebrow} title={heading} id={headingId} />}
     <div class="testi__viewport" data-carousel>
       <ul role="list" class="testi__track" data-track tabindex="0" aria-label="Testimonials">
         {

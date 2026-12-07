@@ -17,6 +17,7 @@ import { results, resultScreens } from '@/data/home';
         }
       </div>
       <div class="results__copy">
+        <p class="eyebrow">What we delivered</p>
         <h2 id="results-title" class="h2 results__title">{results.title}</h2>
         {results.paragraphs.map((p) => <p class="body">{p}</p>)}
         <div><Button href={results.cta.href} variant="outline" icon="arrow-right">{results.cta.label}</Button></div>
@@ -26,9 +27,6 @@ import { results, resultScreens } from '@/data/home';
 </section>
 
 <style>
-  .results {
-    padding-top: 0;
-  }
   .results__panel {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
@@ -46,9 +44,6 @@ import { results, resultScreens } from '@/data/home';
   .results__copy {
     display: grid;
     gap: 1.5rem;
-  }
-  .results__title {
-    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.25rem);
   }
   @media (max-width: 900px) {
     .results__panel {

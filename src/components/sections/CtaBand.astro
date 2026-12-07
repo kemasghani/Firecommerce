@@ -19,7 +19,7 @@ const { title = closingCta.title, body = closingCta.body, checklist = ctaCheckli
 
 <section class="section cta" aria-labelledby={headingId}>
   <div class="container">
-    <div class="cta__panel panel">
+    <div class="cta__panel band-night">
       <ul role="list" class="cta__list">
         {
           checklist.map((item) => (
@@ -33,9 +33,10 @@ const { title = closingCta.title, body = closingCta.body, checklist = ctaCheckli
         }
       </ul>
       <div class="cta__content">
+        <p class="eyebrow">Free product page review</p>
         <h2 id={headingId} class="h2">{title}</h2>
         <p class="cta__body">{body}</p>
-        <Button href={cta.href} size="lg">{cta.label}</Button>
+        <Button href={cta.href} size="lg" variant="light">{cta.label}</Button>
       </div>
     </div>
   </div>
@@ -44,56 +45,59 @@ const { title = closingCta.title, body = closingCta.body, checklist = ctaCheckli
 <style>
   .cta__panel {
     display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
-    gap: clamp(2rem, 1rem + 4vw, 5rem);
-    align-items: center;
-    padding: 2.5rem clamp(1.5rem, 1rem + 3vw, 4rem) 2.5rem 0;
-    margin-left: 2.5rem;
+    gap: clamp(2rem, 1rem + 3vw, 4rem);
+    padding: clamp(2rem, 1rem + 4vw, 5rem);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(40rem 22rem at 100% 100%, rgb(217 115 63 / 0.22), transparent 70%),
+      var(--c-night);
+    overflow: hidden;
+  }
+  .cta__content {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+    max-width: 40rem;
+  }
+  .cta__body {
+    color: var(--c-night-muted);
+    font-size: var(--fs-lead);
+    line-height: 1.55;
+  }
+  .cta__content :global(.btn) {
+    margin-top: 0.75rem;
   }
   .cta__list {
     display: grid;
-    gap: 1.25rem;
-    margin-left: -2.5rem;
+    gap: 1rem;
+    align-content: center;
+    order: 2;
   }
   .cta__item {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    min-height: 5.4rem;
-    padding: 1.25rem 1.5rem;
-    background: var(--c-bg-soft);
-    border-radius: var(--radius);
-    box-shadow: 0 2px 0 0 var(--c-line);
-    color: var(--c-ink-strong);
-    line-height: 1.3;
+    gap: 0.9rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--c-night-line);
+    border-radius: var(--radius-sm);
+    background: var(--c-night-2);
+    color: var(--c-night-ink);
+    line-height: 1.35;
   }
   .cta__check {
     display: grid;
     place-items: center;
     flex: none;
-    width: 2rem;
-    height: 2rem;
+    width: 1.75rem;
+    height: 1.75rem;
     border-radius: 50%;
-    background: var(--c-blue);
-    color: #fff;
+    background: var(--c-ember);
+    color: var(--c-night);
   }
-  .cta__content {
-    display: grid;
-    justify-items: start;
-    gap: 1.5rem;
-  }
-  .cta__body {
-    color: var(--c-body);
-  }
-  @media (max-width: 900px) {
+  @media (min-width: 64em) {
     .cta__panel {
-      grid-template-columns: 1fr;
-      margin-left: 0;
-      padding: 2rem 1.5rem;
-    }
-    .cta__list {
-      margin-left: 0;
-      order: 2;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      align-items: center;
     }
   }
 </style>

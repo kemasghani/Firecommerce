@@ -8,7 +8,8 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "astro": "astro"
+    "astro": "astro",
+    "tiles": "node scripts/tile-shots.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",

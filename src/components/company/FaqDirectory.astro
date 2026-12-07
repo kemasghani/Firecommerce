@@ -276,7 +276,7 @@ const total = topics.reduce((n, t) => n + t.items.length, 0);
     font: inherit;
   }
   .fd__search input:focus-visible {
-    outline: 2px solid var(--c-blue);
+    outline: 2px solid var(--c-action);
     outline-offset: 2px;
   }
   .fd__status {
@@ -350,7 +350,7 @@ const total = topics.reduce((n, t) => n + t.items.length, 0);
     rotate: 45deg;
   }
   .fd__item summary:hover .fd__q {
-    color: var(--c-blue);
+    color: var(--c-action);
   }
   .fd__item :global(.fd__a) {
     padding: 0 2.5rem 1.5rem 2.8rem;
@@ -369,7 +369,7 @@ const total = topics.reduce((n, t) => n + t.items.length, 0);
     color: var(--c-ink-strong);
   }
   .fd__empty a {
-    color: var(--c-blue);
+    color: var(--c-action);
     text-decoration: underline;
   }
   @media (prefers-reduced-motion: reduce) {

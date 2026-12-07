@@ -8,9 +8,10 @@
 import { film } from '@/data/home';
 ---
 
-<section class="film" aria-labelledby="film-title">
+<section class="film band-night" aria-labelledby="film-title">
   <div class="container film__inner">
     <div class="film__head">
+      <p class="eyebrow">The 50-second version</p>
       <h2 id="film-title" class="h2 film__title">{film.title}</h2>
       <p class="film__body">{film.body}</p>
     </div>
@@ -57,10 +58,8 @@ import { film } from '@/data/home';
 
 <style>
   .film {
-    padding-block: clamp(4rem, 2rem + 6vw, 7rem);
-    background: var(--c-night);
-    color: var(--c-night-ink);
-    border-top: 1px solid var(--c-night-line);
+    padding-block: calc(var(--section-y) / 2) var(--section-y);
+    background: radial-gradient(60rem 30rem at 70% 100%, rgb(217 115 63 / 0.16), transparent 70%), var(--c-night);
   }
   .film__inner {
     display: grid;
@@ -70,10 +69,6 @@ import { film } from '@/data/home';
     display: grid;
     gap: 1rem;
     max-width: 46rem;
-  }
-  .film__title {
-    color: var(--c-night-ink);
-    letter-spacing: -0.035em;
   }
   .film__body {
     color: var(--c-night-muted);

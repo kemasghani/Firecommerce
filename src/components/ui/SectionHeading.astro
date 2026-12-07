@@ -1,7 +1,9 @@
 ---
-/** Section title + optional intro. Centered on desktop, left-aligned on mobile like the original. */
+/** Section eyebrow + title + optional intro: the one section header used across the site. Centered on desktop, left-aligned on mobile like the original. */
 interface Props {
   title: string;
+  /** Short uppercase label above the title (global `.eyebrow`). */
+  eyebrow?: string;
   body?: string;
   as?: 'h1' | 'h2' | 'h3';
   align?: 'center' | 'left';
@@ -11,10 +13,11 @@ interface Props {
   class?: string;
 }
 
-const { title, body, as: Tag = 'h2', align = 'center', centerMobile = false, id, class: className } = Astro.props;
+const { title, eyebrow, body, as: Tag = 'h2', align = 'center', centerMobile = false, id, class: className } = Astro.props;
 ---
 
 <header class:list={['sh', `sh--${align}`, { 'sh--center-mobile': centerMobile }, className]}>
+  {eyebrow && <p class="eyebrow sh__eyebrow">{eyebrow}</p>}
   <Tag class="h2 sh__title" id={id}>{title}</Tag>
   {body && <p class="lead sh__body">{body}</p>}
   <slot />
@@ -28,6 +31,9 @@ const { title, body, as: Tag = 'h2', align = 'center', centerMobile = false, id,
   .sh--center {
     margin-inline: auto;
     text-align: center;
+  }
+  .sh__eyebrow {
+    margin-bottom: 1.1rem;
   }
   .sh__body {
     margin-top: 1.25rem;

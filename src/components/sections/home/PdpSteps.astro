@@ -9,6 +9,7 @@ import CompareSlider from '@/components/ui/CompareSlider.astro';
 import Button from '@/components/ui/Button.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { workBySlug } from '@/data/work';
+import { tilesOf } from '@/data/pdp/tiles';
 import { steps } from '@/data/home';
 import { ctas } from '@/data/site';
 
@@ -16,20 +17,19 @@ const w = workBySlug(steps.store);
 const host = new URL(w.storeUrl).hostname;
 ---
 
-<section class="steps" aria-labelledby="steps-title" data-steps>
+<section class="steps band-night" aria-labelledby="steps-title" data-steps>
   <div class="container steps__grid">
     <div class="steps__text">
-      <p class="steps__eyebrow">{steps.eyebrow}</p>
+      <p class="eyebrow">{steps.eyebrow}</p>
       <h2 id="steps-title" class="h2 steps__title">{steps.title}</h2>
       <p class="steps__store">
         Followed through on <a href={w.href}>{w.brand}</a>, {w.product}. Scroll the page and drag the divider to compare.
       </p>
 
       <CompareSlider
-        before={w.shots['before-mobile-full']}
-        after={w.shots['after-mobile-full']}
+        before={tilesOf(w.slug, 'before-mobile-full')}
+        after={tilesOf(w.slug, 'after-mobile-full')}
         subject={`${w.brand} product page on a phone`}
-        sizes="26rem"
         class="steps__phone"
       />
 
@@ -53,7 +53,7 @@ const host = new URL(w.storeUrl).hostname;
       </ol>
 
       <div class="steps__cta">
-        <Button href={ctas.discovery.href} size="lg">{ctas.discovery.label}</Button>
+        <Button href={ctas.discovery.href} size="lg" variant="light">{ctas.discovery.label}</Button>
         <a class="steps__link" href={w.compareHref}>
           Compare {w.brand} side by side <Icon name="arrow-right" size={16} />
         </a>
@@ -62,13 +62,11 @@ const host = new URL(w.storeUrl).hostname;
 
     <div class="steps__stage">
       <CompareSlider
-        before={w.shots['before-desktop-full']}
-        after={w.shots['after-desktop-full']}
+        before={tilesOf(w.slug, 'before-desktop-full')}
+        after={tilesOf(w.slug, 'after-desktop-full')}
         subject={`${w.brand} product page on desktop`}
         device="browser"
         url={host}
-        width={1280}
-        sizes="40rem"
       />
     </div>
   </div>
@@ -93,28 +91,19 @@ const host = new URL(w.storeUrl).hostname;
 
 <style>
   .steps {
-    padding-block: clamp(4.5rem, 2rem + 7vw, 8rem);
+    /* steps and the film below read as one night chapter: no seam between them */
+    padding-block: var(--section-y) calc(var(--section-y) / 2);
     background:
-      radial-gradient(50rem 26rem at 85% 110%, rgb(217 115 63 / 0.22), transparent 70%),
+      radial-gradient(50rem 26rem at 85% 0%, rgb(217 115 63 / 0.14), transparent 70%),
       var(--c-night);
-    color: var(--c-night-ink);
   }
   .steps__grid {
     display: grid;
     gap: 3rem;
   }
-  .steps__eyebrow {
-    color: var(--c-ember);
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
   .steps__title {
     max-width: 16ch;
-    margin-top: 1rem;
-    color: var(--c-night-ink);
-    letter-spacing: -0.035em;
+    margin-top: 1.25rem;
   }
   .steps__store {
     margin-top: 1rem;
@@ -213,7 +202,7 @@ const host = new URL(w.storeUrl).hostname;
       align-items: start;
     }
     .step {
-      min-height: 62vh;
+      min-height: 44vh;
       align-content: center;
       transition: opacity 0.4s var(--ease-out);
     }

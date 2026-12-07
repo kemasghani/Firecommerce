@@ -28,15 +28,15 @@
   --c-line-soft: #e6d8c7;
 
   /* ink */
-  --c-ink: #444444; /* headings */
+  --c-ink: #2c2d36; /* headings */
   --c-ink-strong: #2c2d36;
   --c-body: #3f3f3fe0;
   --c-muted: #545352;
   --c-subtle: #625e55; /* ≥4.5:1 on bg, bg-soft, tan-300 and tan-400 */
 
-  /* brand */
-  --c-blue: #343b62;
-  --c-blue-hover: #232845;
+  /* brand: one action colour (near-black ink) and one accent (ember) on every page */
+  --c-action: #1c1d24; /* primary buttons, links in prose, focus rings */
+  --c-action-hover: #000;
   --c-sienna: #997156; /* fills, bullets, lines */
   --c-sienna-text: #7a5a44; /* sienna for text: ≥4.5:1 on every surface */
   --c-success: #499436;
@@ -46,8 +46,8 @@
 
   /* type */
   --font-sans-stack: var(--font-sans), Arial, sans-serif;
-  --fs-h1: clamp(2.25rem, 1.4rem + 3.2vw, 3.3rem);
-  --fs-h2: clamp(1.75rem, 1.35rem + 1.4vw, 2.125rem);
+  --fs-h1: clamp(2.5rem, 1.4rem + 4.2vw, 4.25rem);
+  --fs-h2: clamp(2rem, 1.4rem + 2.1vw, 3rem);
   --fs-h3: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
   --fs-lead: clamp(1.05rem, 1rem + 0.25vw, 1.2rem);
   --fs-body: 1rem;
@@ -145,8 +145,9 @@ h2,
 h3,
 h4 {
   text-wrap: balance;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.2;
+  letter-spacing: -0.02em;
   color: var(--c-ink);
 }
 p {
@@ -158,7 +159,7 @@ ol[role='list'] {
   padding: 0;
 }
 :focus-visible {
-  outline: 2px solid var(--c-blue);
+  outline: 2px solid var(--c-action);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -208,7 +209,7 @@ ol[role='list'] {
   top: -4rem;
   z-index: 100;
   padding: 0.75rem 1rem;
-  background: var(--c-blue);
+  background: var(--c-action);
   color: #fff;
   border-radius: var(--radius-sm);
 }
@@ -221,12 +222,13 @@ ol[role='list'] {
    ========================================================================== */
 .h1 {
   font-size: var(--fs-h1);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
 }
 .h2 {
   font-size: var(--fs-h2);
-  line-height: 1.2;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
 }
 .h3 {
   font-size: var(--fs-h3);
@@ -250,16 +252,24 @@ ol[role='list'] {
 .measure {
   max-width: 64ch;
 }
+/* Section label above a title: the same on every page and band. */
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-pill);
-  background: var(--c-bg-soft);
-  color: var(--c-muted);
-  font-size: 0.95rem;
+  gap: 0.6rem;
+  color: var(--c-ember-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   line-height: 1.2;
+  text-transform: uppercase;
+}
+.eyebrow::before {
+  content: '';
+  width: 1.5rem;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
 }
 .prose {
   color: var(--c-body);
@@ -278,7 +288,7 @@ ol[role='list'] {
   margin-top: 1.6em;
 }
 .prose a {
-  color: var(--c-blue);
+  color: var(--c-action);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -302,6 +312,17 @@ ol[role='list'] {
 /* ==========================================================================
    Surfaces
    ========================================================================== */
+/* The dark chapter of a page (homepage steps + film, closing ask). */
+.band-night {
+  background: var(--c-night);
+  color: var(--c-night-ink);
+}
+.band-night :is(h1, h2, h3, .h1, .h2, .h3) {
+  color: var(--c-night-ink);
+}
+.band-night .eyebrow {
+  color: var(--c-ember);
+}
 .card {
   background: var(--c-bg-soft);
   border: 1px solid var(--c-line-soft);

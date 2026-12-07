@@ -287,7 +287,7 @@ const zero = { patterns: 0, proof: 0, perception: 0 };
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: var(--c-blue);
+    background: var(--c-action);
     transform-origin: left;
     transform: scaleX(clamp(0, (var(--q, 0) - var(--start)) / var(--count), 1));
     transition: transform 0.4s var(--ease-out);
@@ -388,7 +388,7 @@ const zero = { patterns: 0, proof: 0, perception: 0 };
     width: 0.55rem;
     height: 0.55rem;
     border-radius: 50%;
-    background: var(--c-blue);
+    background: var(--c-action);
     opacity: 0;
     transition: opacity 0.15s var(--ease-out);
   }
@@ -396,13 +396,13 @@ const zero = { patterns: 0, proof: 0, perception: 0 };
     background: #fff;
   }
   .quiz__opt:has(:checked) .quiz__radio {
-    border-color: var(--c-blue);
+    border-color: var(--c-action);
   }
   .quiz__opt:has(:checked) .quiz__radio::after {
     opacity: 1;
   }
   .quiz__opt:has(:focus-visible) {
-    outline: 2px solid var(--c-blue);
+    outline: 2px solid var(--c-action);
     outline-offset: -2px;
     border-radius: 0.375rem;
   }

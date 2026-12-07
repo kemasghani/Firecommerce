@@ -1,65 +1,53 @@
 ---
 /**
  * Homepage hero: headline (the LCP element: text only, so it renders without any image request),
- * the product window (PdpStudio: a live audit thread next to our redesigns), and the "outcomes" path with its three milestones.
+ * the product window (PdpStudio: a live audit thread next to our redesigns), and a proof row of counted and
+ * lab-measured numbers from src/data/work.ts.
  */
 import Button from '@/components/ui/Button.astro';
 import PdpStudio from './PdpStudio.astro';
-import Icon from '@/components/ui/Icon.astro';
-import { hero, outcomes } from '@/data/home';
+import { hero } from '@/data/home';
+import { portfolio } from '@/data/work';
 import { ctas } from '@/data/site';
 
-// Marker positions inside the outcomes SVG (viewBox 1440×440), left → right.
-const markers = [
-  { x: 193, y: 250 },
-  { x: 678, y: 185 },
-  { x: 1157, y: 139 },
+const proof = [
+  { value: String(portfolio.stores), label: `Shopify product pages rebuilt, ${portfolio.countries} countries` },
+  { value: String(portfolio.changes), label: 'changes, each written down with its reason' },
+  { value: `${portfolio.perfBefore} → ${portfolio.perfAfter}`, label: 'average mobile Lighthouse score' },
+  { value: `${portfolio.lcpBefore.toFixed(1)} → ${portfolio.lcpAfter.toFixed(1)} s`, label: 'main image on screen, average' },
 ];
 ---
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="hero__decor" aria-hidden="true">
     <span class="hero__orb"></span>
-    <svg class="hero__lines" viewBox="0 0 300 900" fill="none" preserveAspectRatio="xMaxYMin meet">
-      <g stroke="var(--c-line)" stroke-width="1" opacity="0.75">
-        <path d="M300 160 C 240 260, 170 330, 150 520 S 120 800, 60 900" />
-        <path d="M300 180 C 248 275, 182 345, 163 528 S 134 805, 74 900" />
-        <path d="M300 200 C 256 290, 194 360, 176 536 S 148 810, 88 900" />
-      </g>
-    </svg>
   </div>
 
   <div class="container hero__inner">
     <p class="eyebrow">{hero.eyebrow}</p>
     <h1 id="hero-title" class="h1 hero__title">{hero.title}</h1>
     <p class="lead hero__body">{hero.body}</p>
-    <Button href={ctas.discovery.href} size="lg">{ctas.discovery.label}</Button>
+    <div class="hero__ctas">
+      <Button href={ctas.discovery.href} size="lg">{ctas.discovery.label}</Button>
+      <a class="hero__link" href="#wall-title">See the before &amp; afters</a>
+    </div>
   </div>
 
   <div class="container hero__studio">
     <PdpStudio />
   </div>
 
-  <div class="outcomes">
-    <svg class="outcomes__path" viewBox="0 0 1440 440" preserveAspectRatio="none" fill="none" aria-hidden="true">
-      <g stroke="var(--c-line)" stroke-width="1">
-        <path vector-effect="non-scaling-stroke" d="M1262 0 C 1250 90, 1220 125, 1157 135 L 760 135 C 720 140, 700 170, 640 182 L 260 245 C 120 260, 60 320, 15 440" />
-        <path vector-effect="non-scaling-stroke" d="M1276 0 C 1264 96, 1232 139, 1165 149 L 768 149 C 728 154, 708 184, 648 196 L 268 259 C 132 274, 74 332, 29 440" />
-        <path vector-effect="non-scaling-stroke" d="M1248 0 C 1236 84, 1208 111, 1149 121 L 752 121 C 712 126, 692 156, 632 168 L 252 231 C 108 246, 46 308, 1 440" />
-      </g>
-    </svg>
-    <ol class="outcomes__list" role="list">
+  <div class="container">
+    <dl class="proof">
       {
-        outcomes.map((label, i) => (
-          <li class="outcomes__item" style={`--x: ${(markers[i]!.x / 1440) * 100}%; --y: ${(markers[i]!.y / 440) * 100}%`}>
-            <span class="outcomes__dot">
-              <Icon name="trend-up" size={16} />
-            </span>
-            <span class="outcomes__label">{label}</span>
-          </li>
+        proof.map((p) => (
+          <div class="proof__item">
+            <dt class="proof__label">{p.label}</dt>
+            <dd class="proof__value">{p.value}</dd>
+          </div>
         ))
       }
-    </ol>
+    </dl>
   </div>
 </section>
 
@@ -85,13 +73,6 @@ const markers = [
     border-radius: 50%;
     background: radial-gradient(circle at 60% 60%, #ebe4db 0%, #ede7e0 55%, transparent 56%);
   }
-  .hero__lines {
-    position: absolute;
-    right: 0;
-    top: 0;
-    width: min(22vw, 300px);
-    height: auto;
-  }
   .hero__inner {
     display: grid;
     justify-items: center;
@@ -113,73 +94,68 @@ const markers = [
   }
 
 
-  /* outcomes path */
-  .outcomes {
-    position: relative;
-    height: clamp(20rem, 15rem + 14vw, 27.5rem);
-    margin-top: 3rem;
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.75rem;
+    align-items: center;
+    justify-content: center;
   }
-  .outcomes__path {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .outcomes__item {
-    position: absolute;
-    left: var(--x);
-    top: var(--y);
-    translate: -1.3rem -1.3rem;
-    display: grid;
-    justify-items: start;
-    gap: 0.6rem;
-  }
-  .outcomes__dot {
-    display: grid;
-    place-items: center;
-    width: 2.6rem;
-    height: 2.6rem;
-    border-radius: 50%;
-    border: 1px solid var(--c-line);
-    background: var(--c-bg);
-    color: var(--c-sienna-text);
-  }
-  .outcomes__label {
+  .hero__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--c-ink-strong);
     font-weight: 500;
-    color: var(--c-ink);
-    font-size: 1.0625rem;
-    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-color: var(--c-ember);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+  .hero__link:hover {
+    color: var(--c-ember-text);
+  }
+
+  /* proof row: counted and lab-measured, from work.ts */
+  .proof {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 1rem;
+    margin-block: clamp(2.5rem, 1.5rem + 3vw, 4rem) var(--section-y);
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--c-line-soft);
+  }
+  .proof__item {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.35rem;
+  }
+  .proof__value {
+    color: var(--c-ink-strong);
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .proof__label {
+    max-width: 16rem;
+    color: var(--c-muted);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  @media (min-width: 52em) {
+    .proof {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
   @media (max-width: 767px) {
     .hero__inner {
       justify-items: start;
       text-align: left;
     }
-    .outcomes {
-      height: auto;
-      margin-top: 2.5rem;
-      padding-inline: var(--gutter);
-    }
-    .outcomes__path {
-      display: none;
-    }
-    .outcomes__list {
-      display: grid;
-      gap: 1.25rem;
-      border-left: 1px solid var(--c-line);
-      padding-left: 1.5rem;
-      margin-left: 1.3rem;
-    }
-    .outcomes__item {
-      position: static;
-      translate: none;
-      grid-auto-flow: column;
-      align-items: center;
-      margin-left: -2.85rem;
-      gap: 1rem;
-    }
-    .outcomes__label {
-      white-space: normal;
+    .hero__ctas {
+      justify-content: flex-start;
     }
   }
 </style>

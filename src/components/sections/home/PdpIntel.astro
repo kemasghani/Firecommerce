@@ -1,12 +1,10 @@
 ---
 /**
  * "Where the product page loses the sale": a compact report board, one number and one small picture per
- * widget, around our portfolio in the middle. Then a strip of our redesigns tagged with the leaks each
- * one fixed. Research figures come from src/data/research.ts (sources in the footnote); our numbers are
+ * widget, around our portfolio in the middle. Research figures come from src/data/research.ts (sources in the footnote); our numbers are
  * the Lighthouse lab runs in src/data/pdp/vitals.ts. Charts are inline SVG with <title> tooltips.
  */
 import Media from '@/components/ui/Media.astro';
-import Marquee from '@/components/ui/Marquee.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { work, portfolio, leakTypes } from '@/data/work';
 import { abandonment, speed, reviews } from '@/data/research';
@@ -53,7 +51,7 @@ const topLeaks = leakTypes.slice(0, 3);
 
 <section class="intel" aria-labelledby="intel-title">
   <div class="container intel__head">
-    <p class="intel__eyebrow">{intel.eyebrow}</p>
+    <p class="eyebrow">{intel.eyebrow}</p>
     <h2 id="intel-title" class="h2 intel__title">{intel.title}</h2>
     <p class="lead intel__body">{intel.body}</p>
   </div>
@@ -194,36 +192,11 @@ const topLeaks = leakTypes.slice(0, 3);
     </p>
   </div>
 
-  <div class="strip">
-    <Marquee duration={60} gap="1rem" label="Our product page redesigns and the leaks each one fixed">
-      {
-        work.map((w) => (
-          <a href={w.href} class="shot">
-            <span class="shot__pic">
-              <Media
-                src={w.shots['after-mobile-fold']}
-                alt={`${w.brand}: our product page redesign`}
-                ratio="9 / 16"
-                position="top"
-                width={260}
-                sizes="10.5rem"
-                class="shot__img"
-              />
-              <span class="shot__badge">
-                <Icon name="check" size={12} /> {w.changes.length} leaks fixed
-              </span>
-            </span>
-            <span class="shot__brand">{w.brand}</span>
-          </a>
-        ))
-      }
-    </Marquee>
-  </div>
 </section>
 
 <style>
   .intel {
-    padding-block: clamp(4rem, 2rem + 6vw, 7.5rem) 0;
+    padding-block: var(--section-y);
     background:
       radial-gradient(60rem 30rem at 50% 0%, var(--c-bg-soft), transparent 70%),
       var(--c-bg);
@@ -236,17 +209,8 @@ const topLeaks = leakTypes.slice(0, 3);
     text-align: center;
     margin-bottom: clamp(2.5rem, 1.5rem + 3vw, 4rem);
   }
-  .intel__eyebrow {
-    color: var(--c-ember-text);
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
   .intel__title {
     max-width: 20ch;
-    color: var(--c-ink-strong);
-    letter-spacing: -0.035em;
   }
   .intel__body {
     max-width: 40rem;
@@ -481,69 +445,6 @@ const topLeaks = leakTypes.slice(0, 3);
     text-underline-offset: 0.2em;
   }
 
-  /* ----------------------------------------------------------- redesign strip */
-  .strip {
-    position: relative;
-    margin-top: clamp(2rem, 1rem + 3vw, 3.5rem);
-    padding-bottom: clamp(3.5rem, 2rem + 4vw, 6rem);
-  }
-  .shot {
-    position: relative;
-    display: block;
-    width: 10.5rem;
-    padding: 0.35rem;
-    border-radius: 0.9rem;
-    background: #fff;
-    box-shadow: 0 18px 40px -22px rgb(44 45 54 / 0.45);
-    align-self: start;
-    transition: translate 0.25s var(--ease-out);
-  }
-  .shot:nth-child(odd) {
-    margin-top: 1.25rem;
-  }
-  .shot:hover,
-  .shot:focus-visible {
-    translate: 0 -6px;
-  }
-  .shot :global(.shot__img) {
-    border-radius: 0.6rem;
-  }
-  .shot__pic {
-    position: relative;
-    display: block;
-  }
-  .shot__badge {
-    position: absolute;
-    left: 50%;
-    bottom: 0.7rem;
-    translate: -50% 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.25rem 0.6rem;
-    border-radius: 999px;
-    background: var(--c-ink-strong);
-    color: #fff;
-    font-size: 0.7rem;
-    font-weight: 600;
-    white-space: nowrap;
-    box-shadow: 0 0 0 2px #fff;
-  }
-  .shot__badge :global(svg) {
-    color: var(--c-ember);
-  }
-  .shot__brand {
-    display: block;
-    padding: 0.45rem 0.25rem 0.15rem;
-    overflow: hidden;
-    color: var(--c-ink-strong);
-    font-size: 0.78rem;
-    font-weight: 600;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  /* ---------------------------------------------------------------- layout */
   @media (min-width: 52em) {
     .board {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -560,6 +461,13 @@ const topLeaks = leakTypes.slice(0, 3);
     .board__col--mid {
       grid-column: 2;
       grid-row: 1;
+    }
+  }
+  /* section heads: centred on wide screens, left on phones (same as SectionHeading) */
+  @media (max-width: 767px) {
+    .intel__head {
+      justify-items: start;
+      text-align: left;
     }
   }
 </style>

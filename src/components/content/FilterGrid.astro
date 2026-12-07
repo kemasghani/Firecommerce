@@ -175,12 +175,12 @@ const countText = (n: number) => `Showing ${n} ${n === 1 ? noun[0] : noun[1]}`;
     color: var(--c-ink);
   }
   .fg__pill input:checked + span {
-    background: var(--c-blue);
-    border-color: var(--c-blue);
+    background: var(--c-action);
+    border-color: var(--c-action);
     color: #fff;
   }
   .fg__pill input:focus-visible + span {
-    outline: 2px solid var(--c-blue);
+    outline: 2px solid var(--c-action);
     outline-offset: 3px;
   }
   .fg__status {
@@ -208,7 +208,7 @@ const countText = (n: number) => `Showing ${n} ${n === 1 ? noun[0] : noun[1]}`;
     display: none;
   }
   .fg__clear {
-    color: var(--c-blue);
+    color: var(--c-action);
     text-decoration: underline;
     text-underline-offset: 3px;
   }

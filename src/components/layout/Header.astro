@@ -115,10 +115,11 @@ const servicesActive = serviceLinks.some((l) => isCurrent(l.href));
     gap: 1.5rem;
     height: var(--header-h);
     padding-inline: 1.75rem 1.75rem;
-    background: rgb(248 245 240 / 0.92);
-    backdrop-filter: saturate(1.4) blur(12px);
-    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    /* solid, not frosted: nothing shows through, and no per-frame blur while scrolling */
+    background: var(--c-bg-soft);
+    border: 1px solid var(--c-line-soft);
     border-radius: 1.25rem;
+    box-shadow: 0 12px 30px -18px rgb(21 22 27 / 0.35);
   }
   .nav {
     margin-inline: auto;
@@ -141,7 +142,7 @@ const servicesActive = serviceLinks.some((l) => isCurrent(l.href));
   }
   .nav__link:hover,
   .nav__link.is-current {
-    color: var(--c-sienna-text);
+    color: var(--c-ink-strong);
   }
 
   /* dropdown */

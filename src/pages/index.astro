@@ -6,32 +6,26 @@ import PdpIntel from '@/components/sections/home/PdpIntel.astro';
 import PdpSteps from '@/components/sections/home/PdpSteps.astro';
 import PdpFilm from '@/components/sections/home/PdpFilm.astro';
 import Results from '@/components/sections/home/Results.astro';
-import Method from '@/components/sections/home/Method.astro';
 import Programs from '@/components/sections/home/Programs.astro';
-import Team from '@/components/sections/home/Team.astro';
-import LogoWall from '@/components/sections/LogoWall.astro';
 import Testimonials from '@/components/sections/Testimonials.astro';
-import Stats from '@/components/sections/Stats.astro';
 import Faq from '@/components/sections/Faq.astro';
 import CtaBand from '@/components/sections/CtaBand.astro';
-import Partners from '@/components/sections/Partners.astro';
-import { logosHeading, testimonialsHeading, faqs } from '@/data/home';
+import { testimonialsHeading, faqs } from '@/data/home';
 ---
 
+<!--
+  One story, light → dark → light: the proof (hero numbers, every before & after), the data, how we work
+  (steps + film share one night chapter), then what teams say, how to work with us, questions, and the ask.
+-->
 <BaseLayout>
   <HomeHero />
   <PdpWall />
-  <LogoWall heading={logosHeading} />
   <PdpIntel />
   <PdpSteps />
   <PdpFilm />
   <Results />
-  <Method />
-  <Testimonials heading={testimonialsHeading} />
+  <Testimonials eyebrow="In their words" heading={testimonialsHeading} />
   <Programs />
-  <Team />
-  <Stats />
   <Faq title={faqs.title} items={faqs.items} />
   <CtaBand />
-  <Partners />
 </BaseLayout>

@@ -35,8 +35,9 @@ For local and learning use only: it copies a real company's brand and copy, so d
   - Numbers are counted (changes) or lab-measured: `src/data/pdp/vitals.ts` is generated from Lighthouse runs (live PDP vs our build); never hand-edit it or add revenue/conversion claims. Stores without a measurement show no speed numbers.
   - Testimonials and people photos are still the clone's originals.
 - `src/data/research.ts`: third-party CRO research shown on the homepage. Each figure keeps its source and URL; only add numbers you read on the primary source.
-- Homepage showcase (`src/components/sections/home/Pdp*.astro`): product window, before/after rail, data board, steps and the explainer film (`public/video/`, made with HyperFrames). `CompareSlider` (`src/components/ui/`) stacks two full-length screenshots in a tall phone or browser frame: scroll inside, drag the divider. Nothing on the page auto-scrolls.
-- `src/components/ui/`: primitives (`Button`, `Media`, `Icon`, `Marquee`, `SectionHeading`).
+- Homepage showcase (`src/components/sections/home/Pdp*.astro`): product window, before/after rail, data board, steps and the explainer film (`public/video/`, made with HyperFrames). `CompareSlider` (`src/components/ui/`) stacks two full-length screenshots in a tall phone or browser frame: scroll inside, drag the divider. It takes tiles from `tilesOf()` (`src/data/pdp/tiles.ts`), never a whole full-length image: one 14000px screenshot decodes as a single huge bitmap and makes scrolling stutter. Run `npm run tiles` after recapturing screenshots. Nothing on the site auto-scrolls (no marquees).
+- Homepage order is one story: hero proof → before/afters → data → steps + film (one night chapter) → results → testimonials → programs → FAQ → closing ask.
+- `src/components/ui/`: primitives (`Button`, `Media`, `Icon`, `SectionHeading`, `CompareSlider`). `SectionHeading` (eyebrow + title + intro) is the one section header; use it or the global `.eyebrow` + `.h2` classes, never per-section heading styles.
 - `src/components/layout/`: `Header`, `Footer`, `TopBar`.
 - `src/components/sections/`: page sections that take data as props and can be reused across pages.
 - Route-group folders, each with its own data module:
@@ -55,7 +56,7 @@ For local and learning use only: it copies a real company's brand and copy, so d
 - Forms are demos: there's no backend, and success messages say so. Each form script owns a unique `data-*` hook, so never reuse another form's hook.
 - Structured data goes through `jsonLd()` from `src/lib/text.ts`, never a raw `JSON.stringify` inside `set:html`.
 - `src/components/layout/Head.astro`: the only place that owns `<head>` markup (SEO, fonts, JSON-LD). Both layouts (`BaseLayout`, `PdpLayout`) render it and load `@/scripts/perf` (vitals, service worker).
-- `src/styles/global.css`: design tokens and base styles. Use the tokens and don't hard-code colors.
+- `src/styles/global.css`: design tokens and base styles. Use the tokens and don't hard-code colors. One action colour (`--c-action`, near-black ink) and one accent (ember: `--c-ember` on night, `--c-ember-text` on light). Dark chapters use `.band-night`; buttons on night use `variant="light"`.
 
 Client JS ships only as small vanilla `<script>` modules (bundled by Astro). Use `popover`, `<details>`
 and CSS (`:has()`, scroll-driven animations) before you reach for JS.
