@@ -30,25 +30,35 @@ const totalChanges = revamps.reduce((n, r) => n + r.changes.length, 0);
     </div>
   </section>
 
-  <section class="section section--flush-top" aria-label="Prospects">
+  <section class="section section--flush-top ov-list" aria-label="Prospects">
     <div class="container">
+      <fieldset class="ov-switch">
+        <legend class="visually-hidden">Screenshots to show</legend>
+        <label><input type="radio" name="ov-device" value="desktop" checked /> <span>Desktop</span></label>
+        <label><input type="radio" name="ov-device" value="mobile" /> <span>Mobile</span></label>
+      </fieldset>
       <ol class="ov-grid" role="list">
         {
           revamps.map((r, i) => {
-            const before = screenshot(r.store.slug, 'before-desktop-fold');
-            const after = screenshot(r.store.slug, 'after-desktop-fold');
+            const shots = (dev: 'desktop' | 'mobile') => [screenshot(r.store.slug, `before-${dev}-fold`), screenshot(r.store.slug, `after-${dev}-fold`)];
+            const views = [
+              { dev: 'desktop', ratio: '1440 / 900', pair: shots('desktop') },
+              { dev: 'mobile', ratio: '390 / 844', pair: shots('mobile') },
+            ] as const;
             return (
               <li class="ov-card">
-                <a class="ov-card__shots" href={`/pdp-revamp/${r.store.slug}/compare/`} aria-label={`${r.store.name}: before and after`}>
-                  <span class="ov-card__half">
-                    <Media src={before} alt="" label="Before" ratio="1440 / 900" variant="screen" width={420} sizes="(min-width: 1100px) 16vw, 45vw" />
-                    <em>Before</em>
-                  </span>
-                  <span class="ov-card__half ov-card__half--after">
-                    <Media src={after} alt="" label="After" ratio="1440 / 900" variant="screen" width={420} sizes="(min-width: 1100px) 16vw, 45vw" />
-                    <em>After</em>
-                  </span>
-                </a>
+                {views.map((v) => (
+                  <a class:list={['ov-card__shots', `ov-card__shots--${v.dev}`]} href={`/pdp-revamp/${r.store.slug}/compare/#${v.dev}`} aria-label={`${r.store.name}: ${v.dev} before and after`}>
+                    <span class="ov-card__half">
+                      <Media src={v.pair[0]} alt="" label="Before" ratio={v.ratio} variant="screen" width={420} sizes="(min-width: 1100px) 16vw, 45vw" />
+                      <em>Before</em>
+                    </span>
+                    <span class="ov-card__half ov-card__half--after">
+                      <Media src={v.pair[1]} alt="" label="After" ratio={v.ratio} variant="screen" width={420} sizes="(min-width: 1100px) 16vw, 45vw" />
+                      <em>After</em>
+                    </span>
+                  </a>
+                ))}
                 <div class="ov-card__body">
                   <p class="ov-card__meta">
                     #{i + 1} · {r.store.country} · {r.product.collection}
@@ -93,6 +103,50 @@ const totalChanges = revamps.reduce((n, r) => n + r.changes.length, 0);
   }
   .ov-stats dd {
     color: var(--c-muted);
+  }
+  /* Desktop/Mobile switch: pure CSS (:has), lazy images in the hidden view never load */
+  .ov-switch {
+    display: inline-flex;
+    gap: 0.3rem;
+    margin: 0 0 1.5rem;
+    padding: 0.3rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--c-tan-300);
+  }
+  .ov-switch label {
+    position: relative;
+  }
+  .ov-switch input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .ov-switch span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1.4rem;
+    border-radius: var(--radius-pill);
+    font-weight: 500;
+    color: var(--c-muted);
+  }
+  .ov-switch input:checked + span {
+    background: var(--c-white);
+    color: var(--c-ink-strong);
+    box-shadow: var(--shadow-soft);
+  }
+  .ov-switch input:focus-visible + span {
+    outline: 2px solid var(--c-blue);
+    outline-offset: 2px;
+  }
+  .ov-list .ov-card__shots--mobile,
+  .ov-list:has(input[value='mobile']:checked) .ov-card__shots--desktop {
+    display: none;
+  }
+  .ov-list:has(input[value='mobile']:checked) .ov-card__shots--mobile {
+    display: grid;
   }
   .ov-grid {
     display: grid;

@@ -44,32 +44,38 @@ const meta = [store.country, product.collection, store.theme, store.revenue && `
     <div class="container">
       <div class="cmp-bar">
         <h2 id="shots-title" class="h2">{product.title}</h2>
-        <div class="cmp-tabs" role="radiogroup" aria-label="Device">
-          <label><input type="radio" name="device" value="desktop" checked /> <span>Desktop</span></label>
-          <label><input type="radio" name="device" value="mobile" /> <span>Mobile</span></label>
+        <nav class="cmp-jump" aria-label="Jump to">
+          <a href="#mobile">Mobile</a>
+          <a href="#desktop">Desktop</a>
+          <a href="#log-title">Change log</a>
+        </nav>
+      </div>
+
+      <div class="cmp-view" id="mobile">
+        <h3 class="cmp-sub">Mobile <span>(390 px, iPhone)</span></h3>
+        <p class="cmp-note">First screen: what a shopper sees before scrolling.</p>
+        <div class="cmp-pair cmp-pair--mobile">
+          <Shot slug={store.slug} name="before-mobile-fold" label="Live store today" alt={`${store.name} product page before, mobile first screen`} priority />
+          <Shot slug={store.slug} name="after-mobile-fold" label="FireCommerce redesign" alt={`${store.name} product page after redesign, mobile first screen`} />
+        </div>
+        <p class="cmp-note">Full page: scroll inside each phone.</p>
+        <div class="cmp-pair cmp-pair--mobile">
+          <Shot slug={store.slug} name="before-mobile-full" label="Live store today" alt={`${store.name} full product page before, mobile`} scroll />
+          <Shot slug={store.slug} name="after-mobile-full" label="FireCommerce redesign" alt={`${store.name} full product page after redesign, mobile`} scroll />
         </div>
       </div>
 
-      <div class="cmp-view cmp-view--desktop">
-        <h3 class="cmp-sub">Above the fold (1440 × 900)</h3>
+      <div class="cmp-view" id="desktop">
+        <h3 class="cmp-sub">Desktop <span>(1440 × 900)</span></h3>
+        <p class="cmp-note">First screen.</p>
         <div class="cmp-pair">
-          <Shot slug={store.slug} name="before-desktop-fold" label="Live store today" alt={`${store.name} product page before, desktop first screen`} priority />
+          <Shot slug={store.slug} name="before-desktop-fold" label="Live store today" alt={`${store.name} product page before, desktop first screen`} />
           <Shot slug={store.slug} name="after-desktop-fold" label="FireCommerce redesign" alt={`${store.name} product page after redesign, desktop first screen`} />
         </div>
-        <h3 class="cmp-sub">Full page <span>(scroll inside each frame)</span></h3>
+        <p class="cmp-note">Full page: scroll inside each frame.</p>
         <div class="cmp-pair">
           <Shot slug={store.slug} name="before-desktop-full" label="Live store today" alt={`${store.name} full product page before, desktop`} scroll />
           <Shot slug={store.slug} name="after-desktop-full" label="FireCommerce redesign" alt={`${store.name} full product page after redesign, desktop`} scroll />
-        </div>
-      </div>
-
-      <div class="cmp-view cmp-view--mobile">
-        <h3 class="cmp-sub">Mobile first screen and full page (390 px)</h3>
-        <div class="cmp-pair cmp-pair--mobile">
-          <Shot slug={store.slug} name="before-mobile-fold" label="Before, first screen" alt={`${store.name} product page before, mobile first screen`} />
-          <Shot slug={store.slug} name="after-mobile-fold" label="After, first screen" alt={`${store.name} product page after, mobile first screen`} />
-          <Shot slug={store.slug} name="before-mobile-full" label="Before, full page" alt={`${store.name} full product page before, mobile`} scroll />
-          <Shot slug={store.slug} name="after-mobile-full" label="After, full page" alt={`${store.name} full product page after, mobile`} scroll />
         </div>
       </div>
     </div>
@@ -138,44 +144,39 @@ const meta = [store.country, product.collection, store.theme, store.revenue && `
     gap: 1rem;
     margin-bottom: 1.5rem;
   }
-  .cmp-tabs {
-    display: inline-flex;
+  .cmp-jump {
+    display: flex;
+    gap: 0.4rem;
     padding: 0.3rem;
     border-radius: var(--radius-pill);
     background: var(--c-tan-300);
   }
-  .cmp-tabs input {
-    position: absolute;
-    opacity: 0;
-  }
-  .cmp-tabs span {
-    display: inline-block;
-    padding: 0.6rem 1.3rem;
+  .cmp-jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1.2rem;
     border-radius: var(--radius-pill);
     font-weight: 500;
-    cursor: pointer;
+    color: var(--c-ink-strong);
+  }
+  .cmp-jump a:hover {
+    background: var(--c-white);
+  }
+  .cmp-view {
+    scroll-margin-top: 6rem;
+  }
+  .cmp-view + .cmp-view {
+    margin-top: clamp(3rem, 2rem + 4vw, 5rem);
+    padding-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+    border-top: 1px solid var(--c-line-soft);
+  }
+  .cmp-note {
+    margin: 1.75rem 0 1rem;
     color: var(--c-muted);
   }
-  .cmp-tabs input:checked + span {
-    background: var(--c-white);
-    color: var(--c-ink-strong);
-    box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
-  }
-  .cmp-tabs input:focus-visible + span {
-    outline: 2px solid var(--c-blue);
-    outline-offset: 2px;
-  }
-  .cmp-view--mobile {
-    display: none;
-  }
-  .section:has(input[value='mobile']:checked) .cmp-view--mobile {
-    display: block;
-  }
-  .section:has(input[value='mobile']:checked) .cmp-view--desktop {
-    display: none;
-  }
   .cmp-sub {
-    margin: 2rem 0 1rem;
+    margin: 0;
     font-size: 1.15rem;
     font-weight: 500;
   }
@@ -189,8 +190,11 @@ const meta = [store.country, product.collection, store.theme, store.revenue && `
     gap: clamp(1rem, 2.5vw, 2rem);
     align-items: start;
   }
+  /* two phones side by side, at a real phone-ish size */
   .cmp-pair--mobile {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 22rem));
+    justify-content: center;
+    gap: clamp(1rem, 4vw, 4rem);
   }
   .cmp-log .container {
     display: grid;
@@ -218,6 +222,7 @@ const meta = [store.country, product.collection, store.theme, store.revenue && `
     }
     .cmp-pair--mobile {
       grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
     }
   }
 </style>

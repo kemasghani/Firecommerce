@@ -21,7 +21,7 @@ const mobile = name.includes('mobile');
   <div class="shot__frame" tabindex={scroll ? 0 : undefined} role={scroll ? 'region' : undefined} aria-label={scroll ? `${isAfter ? 'After' : 'Before'}: ${label} (scrollable)` : undefined}>
     {
       src ? (
-        <Media {src} {alt} width={mobile ? 420 : 760} sizes={mobile ? '(min-width: 900px) 22vw, 45vw' : '(min-width: 900px) 46vw, 100vw'} {priority} />
+        <Media {src} {alt} width={mobile ? 420 : 760} sizes={mobile ? '(min-width: 900px) 352px, 46vw' : '(min-width: 900px) 46vw, 100vw'} {priority} />
       ) : (
         <Media alt={alt} label="Screenshot pending" ratio={mobile ? '390 / 844' : '1440 / 900'} variant="screen" />
       )
