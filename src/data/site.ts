@@ -9,66 +9,41 @@ export interface Link {
 }
 
 export const site = {
-  name: 'SplitBase',
-  url: 'https://splitbase-clone.local',
-  defaultTitle: 'Ecommerce CRO Agency & Conversion Rate Optimization | SplitBase',
+  name: 'FireCommerce',
+  url: 'https://firecommerce.co',
+  defaultTitle: 'Shopify Product Page Redesign for Conversion | FireCommerce',
   defaultDescription:
-    'SplitBase is a conversion rate optimization (CRO) agency for 8-9 figure DTC brands: research-led A/B testing, landing pages and redesigns. Trusted by Dr. Squatch.',
-  foundingYear: 2015,
-  email: 'hello@splitbase.example',
+    'FireCommerce redesigns Shopify product pages for conversion: we audit the live page, rebuild the buy box and measure both in the same Lighthouse lab. See 20 before & afters.',
+  email: 'hello@firecommerce.co',
+  /** Only read by the unpublished pages in src/pages/_*. */
+  foundingYear: 2026,
 } as const;
 
-export const topBarMessage = { text: '20 Shopify product pages rebuilt. Average mobile speed score 54 → 100.', link: { label: 'See them all', href: '/pdp-revamp/' } };
+/** Every redesign shown on this site is a concept built from a public product page, not client work. */
+export const workDisclaimer =
+  'The brands shown are not FireCommerce clients and did not commission or endorse this work. Each redesign is an independent concept built from the store’s public product page; product names, photos and logos belong to their owners.';
 
-export const serviceLinks: Link[] = [
-  { label: 'Full-Site A/B Testing & Conversion Optimization', href: '/cro-services' },
-  { label: 'Shopify CRO', href: '/shopify-cro-agency' },
-  { label: 'Landing Page Design & Optimization', href: '/landing-page-optimization' },
-  { label: 'Website Redesigns', href: '/ecommerce-website-redesign' },
-];
+export const topBarMessage = { text: '20 Shopify product pages rebuilt. Average mobile speed score 54 → 100.', link: { label: 'See them all', href: '/case-studies' } };
 
 export const mainNav: Link[] = [
-  { label: 'Case Studies', href: '/case-studies' },
-  { label: 'Before/After', href: '/pdp-revamp' },
-  { label: 'Podcast', href: '/minds-of-ecommerce-podcast' },
-  { label: 'Blog', href: '/blog' },
-  { label: 'Swipe Files', href: '/swipe-files' },
+  { label: 'Before & afters', href: '/case-studies' },
+  { label: 'How it works', href: '/#how-it-works' },
   { label: 'Contact', href: '/contact' },
 ];
 
 export const ctas = {
-  proposal: { label: 'Get Proposal', href: '/get-proposal' },
-  discovery: { label: 'Book a Free Discovery Call', href: '/diagnostic' },
-  diagnostic: { label: 'Book Your 1-1 CRO Diagnostic Call', href: '/diagnostic' },
-  contact: { label: 'Get in Touch', href: '/contact' },
-  assessment: { label: 'Take the 3-min CRO Assessment →', href: '/assessment' },
+  contact: { label: 'Send us a product page', href: '/contact' },
+  /** Kept for the unpublished pages in src/pages/_*: every ask on the live site goes to /contact. */
+  proposal: { label: 'Send us a product page', href: '/contact' },
 } satisfies Record<string, Link>;
 
 export const footerColumns: { title: string; links: Link[] }[] = [
   {
-    title: 'Our Services',
+    title: 'Work',
     links: [
-      { label: 'Landing Page Design & Optimization', href: '/landing-page-optimization' },
-      { label: 'Website Redesigns', href: '/ecommerce-website-redesign' },
-      { label: 'Full-Site A/B Testing & Conversion Optimization', href: '/cro-services' },
-      { label: 'Shopify CRO', href: '/shopify-cro-agency' },
-      { label: 'CRO Audit', href: '/cro-audit' },
-      { label: 'Website & Landing Page Teardowns', href: '/landing-page-teardowns' },
-      { label: 'PDP Before/After (20 Shopify stores)', href: '/pdp-revamp' },
-    ],
-  },
-  {
-    title: 'Resources',
-    links: [
-      { label: 'CRO Opportunity Assessment', href: '/assessment' },
-      { label: 'Conversion Optimization ROI Calculator', href: '/conversion-optimization-roi-calculator' },
-      { label: 'DTC Swipe File', href: '/swipe-files' },
-      { label: 'Minds of Ecommerce Podcast', href: '/minds-of-ecommerce-podcast' },
-      { label: 'About Us', href: '/about-us' },
-      { label: 'Blog', href: '/blog' },
-      { label: 'Careers', href: '/careers' },
-      { label: 'AI Info', href: '/ai-llm-info-page' },
-      { label: 'FAQs for AI', href: '/faqs-directory' },
+      { label: 'All 20 before & afters', href: '/case-studies' },
+      { label: 'How it works', href: '/#how-it-works' },
+      { label: 'Contact', href: '/contact' },
     ],
   },
 ];

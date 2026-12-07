@@ -43,7 +43,6 @@ const org = {
   '@type': 'Organization',
   name: site.name,
   url: site.url,
-  foundingDate: String(site.foundingYear),
   description: site.defaultDescription,
 };
 const extra = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];

@@ -10,6 +10,7 @@ import Icon from '@/components/ui/Icon.astro';
 import { work } from '@/data/work';
 import { logoOf } from '@/data/pdp/logo';
 import { results } from '@/data/home';
+import { workDisclaimer } from '@/data/site';
 
 // a roomier version of the PDP header's rule: every mark gets about the same area, so crests aren't dwarfed by wordmarks
 const wallHeight = (img: ImageMetadata) => Math.round(Math.min(64, Math.max(20, Math.sqrt(5200 / (img.width / img.height)))));
@@ -23,7 +24,7 @@ const brands = work.map((w) => {
   <div class="container">
     <div class="results__head">
       <div>
-        <p class="eyebrow">What we delivered</p>
+        <p class="eyebrow">The work</p>
         <h2 id="results-title" class="h2 results__title">{results.title}</h2>
       </div>
       <div class="results__aside">
@@ -60,6 +61,7 @@ const brands = work.map((w) => {
         </a>
       </li>
     </ul>
+    <p class="results__note">{workDisclaimer}</p>
   </div>
 </section>
 
@@ -82,6 +84,14 @@ const brands = work.map((w) => {
     align-content: end;
     justify-items: start;
     max-width: 30rem;
+  }
+
+  .results__note {
+    max-width: 46rem;
+    margin-top: 1.25rem;
+    color: var(--c-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
   }
 
   /* hairline wall: the 1px gaps show the line colour behind the cells */

@@ -14,7 +14,7 @@ interface Props {
   cta?: Link;
 }
 
-const { title = closingCta.title, body = closingCta.body, checklist = ctaChecklist, cta = ctas.diagnostic, headingId = 'cta-title' } = Astro.props;
+const { title = closingCta.title, body = closingCta.body, checklist = ctaChecklist, cta = ctas.contact, headingId = 'cta-title' } = Astro.props;
 ---
 
 <section class="section cta" aria-labelledby={headingId}>

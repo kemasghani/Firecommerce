@@ -1,7 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import Button from '@/components/ui/Button.astro';
-import { footerColumns, legalLinks, ctas, site } from '@/data/site';
+import { footerColumns, legalLinks, ctas, site, workDisclaimer } from '@/data/site';
 
 const year = new Date().getFullYear();
 ---
@@ -32,6 +32,7 @@ const year = new Date().getFullYear();
       }
     </div>
     <div class="footer__legal">
+      <p class="footer__note">{workDisclaimer}</p>
       <p>Copyright © {year} {site.name}. All rights reserved.</p>
       {legalLinks.map((l) => <a href={l.href}>{l.label}</a>)}
     </div>
@@ -107,6 +108,11 @@ const year = new Date().getFullYear();
     padding-top: 1.5rem;
     font-size: 0.8125rem;
     color: var(--c-muted);
+  }
+  .footer__note {
+    max-width: 52rem;
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
   }
   .footer__legal a {
     color: var(--c-sienna-text);

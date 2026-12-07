@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://splitbase-clone.local/sitemap-index.xml
+Sitemap: https://firecommerce.co/sitemap-index.xml

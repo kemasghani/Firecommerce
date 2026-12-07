@@ -17,7 +17,7 @@ const w = workBySlug(steps.store);
 const host = new URL(w.storeUrl).hostname;
 ---
 
-<section class="steps band-night" aria-labelledby="steps-title" data-steps>
+<section id="how-it-works" class="steps band-night" aria-labelledby="steps-title" data-steps>
   <div class="container steps__grid">
     <div class="steps__text">
       <p class="eyebrow">{steps.eyebrow}</p>
@@ -53,7 +53,7 @@ const host = new URL(w.storeUrl).hostname;
       </ol>
 
       <div class="steps__cta">
-        <Button href={ctas.discovery.href} size="lg" variant="light">{ctas.discovery.label}</Button>
+        <Button href={ctas.contact.href} size="lg" variant="light">{ctas.contact.label}</Button>
         <a class="steps__link" href={w.compareHref}>
           Compare {w.brand} side by side <Icon name="arrow-right" size={16} />
         </a>

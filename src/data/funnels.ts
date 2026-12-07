@@ -52,25 +52,19 @@ const revenueChoices: Choice[] = [
 /* /contact                                                                   */
 /* -------------------------------------------------------------------------- */
 
+/** /contact: no form and no backend, just our address and what to send. */
 export const contactPage = {
-  title: 'Contact Us | SplitBase',
-  description:
-    'Can we help with your next CRO project? Need ecommerce landing pages, or a data-driven Shopify design? Get in Touch.',
-  heading: "Let's Talk",
-  body: 'Get in touch with one of our ecommerce growth experts.',
-  address: ['160 Saint Viateur Est, Suite 509', 'Montreal, Quebec', 'H2T 1A8, Canada'],
-  fields: [
-    { kind: 'text', name: 'name', label: 'Full Name', required: true, autocomplete: 'name' },
-    { kind: 'email', name: 'email', label: 'Email Address', required: true, autocomplete: 'email' },
-    { kind: 'text', name: 'company', label: 'Company', autocomplete: 'organization' },
-    { kind: 'tel', name: 'phone', label: 'Phone', autocomplete: 'tel' },
-    { kind: 'textarea', name: 'message', label: 'How can we help?', required: true, rows: 5 },
-  ] satisfies Field[],
-  submit: 'Send Message',
-  success: {
-    title: 'Thank you! Your submission has been received!',
-    body: 'This is a demo clone, so your message wasn’t sent anywhere. On the real site, a growth expert replies within one business day.',
-  } satisfies FormSuccess,
+  title: 'Contact | FireCommerce',
+  description: 'Send us one Shopify product page. We reply with where it loses shoppers and what we would change first.',
+  eyebrow: 'Contact',
+  heading: 'Send us one product page',
+  body: 'Email us the link to the product page that matters most: your best seller, or the one your ads point to. We reply with where it loses shoppers and what we would change first.',
+  send: [
+    'The product page link',
+    'Which traffic lands on it (ads, email, search)',
+    'Anything you already tried on it',
+  ],
+  mailSubject: 'Product page review',
 };
 
 /* -------------------------------------------------------------------------- */

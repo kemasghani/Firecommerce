@@ -20,6 +20,11 @@ const crumbs = ['Home', product.collection, product.title];
 const sizeGuide = revamp.modules.find((m) => m.kind === 'sizeGuide') as Extract<Module, { kind: 'sizeGuide' }> | undefined;
 ---
 
+<!-- not sticky: it scrolls away, then the store header pins as usual -->
+<p class="concept">
+  <span>Redesign concept by <a href="/case-studies">FireCommerce</a>. Not the official {store.name} store; nothing here is for sale.</span>
+  <a href={store.pdpUrl} rel="noopener" target="_blank">Shop the real page<span class="visually-hidden"> (opens {store.domain})</span> ↗</a>
+</p>
 <StoreChrome {brand} {crumbs} logo={logoOf(store.slug)} />
 <main id="main">
   <div class="pdp-wrap pdp-top">
@@ -34,7 +39,7 @@ const sizeGuide = revamp.modules.find((m) => m.kind === 'sizeGuide') as Extract<
 </main>
 <footer class="pdp-foot">
   <div class="pdp-wrap">
-    <p>{brand.wordmark} · Redesign mockup by FireCommerce. Product data and images © {store.name}; shown for a private redesign proposal.</p>
+    <p>{brand.wordmark} · Redesign mockup by FireCommerce. Independent concept: {store.name} is not a FireCommerce client and did not commission or endorse it. Product data and images © {store.name}.</p>
   </div>
 </footer>
 <StickyBar slug={store.slug} product={product} buy={buyBox} />
@@ -44,6 +49,22 @@ const sizeGuide = revamp.modules.find((m) => m.kind === 'sizeGuide') as Extract<
 </script>
 
 <style>
+  .concept {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1rem;
+    padding: 0.55rem 1rem;
+    background: var(--c-night);
+    color: var(--c-night-ink);
+    font: 500 0.78rem/1.4 system-ui, sans-serif;
+    text-align: center;
+  }
+  .concept a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
   .pdp-top {
     display: grid;
     gap: 0;

@@ -185,183 +185,48 @@ export const careers = {
 
 export const privacy = {
   seo: {
-    title: 'Privacy Policy | SplitBase',
-    description:
-      'How SplitBase collects, uses and protects personal data on this website, and the rights you have over your data.',
+    title: 'Privacy Policy | FireCommerce',
+    description: 'What firecommerce.co collects when you visit (very little), who hosts it, and how to reach us about your data.',
   } satisfies Seo,
   eyebrow: 'Legal',
   title: 'Privacy Policy',
-  intro:
-    'This website collects some personal data from its users. This summary explains what we collect, why, and the choices you have. You can print it for reference with your browser’s print command.',
-  updated: 'Latest update: March 7, 2024',
+  intro: 'This is a static website: no accounts, no forms, no advertising or analytics trackers. Here is the short version of what that means for your data.',
+  updated: 'Latest update: December 8, 2026',
   sections: [
     {
       id: 'owner',
-      title: 'Owner and data controller',
-      blocks: [
-        { type: 'p', text: 'SplitBase, Montreal, Quebec, Canada.' },
-        { type: 'p', text: 'Owner contact: use our [contact page](/contact).' },
-      ],
+      title: 'Who we are',
+      blocks: [{ type: 'p', text: 'FireCommerce runs firecommerce.co. For anything about your data, email [hello@firecommerce.co](mailto:hello@firecommerce.co).' }],
     },
     {
       id: 'data-collected',
-      title: 'Types of data collected',
+      title: 'What we collect',
+      blocks: [
+        { type: 'p', text: 'We do not set cookies, run analytics or advertising trackers, or ask you for personal data on this site.' },
+        {
+          type: 'p',
+          text: 'The site is hosted on Cloudflare. Like any web host, Cloudflare processes technical request data (such as your IP address and browser type) to deliver pages and protect the site from abuse. See the [Cloudflare privacy policy](https://www.cloudflare.com/privacypolicy/).',
+        },
+        { type: 'p', text: 'Your browser may keep a copy of pages and images (a service worker cache) so repeat visits load faster. That copy stays on your device; you can clear it in your browser settings.' },
+      ],
+    },
+    {
+      id: 'email',
+      title: 'When you email us',
       blocks: [
         {
           type: 'p',
-          text: 'Among the personal data this website collects, by itself or through third parties: trackers, usage data, first and last name, phone number, company name, email address, website and other information you choose to share.',
-        },
-        {
-          type: 'p',
-          text: 'You provide most data yourself, for example through our forms. Usage data is collected automatically. Unless stated otherwise, the data we request is required to provide the service; where a field is optional, leaving it blank has no consequence.',
-        },
-        {
-          type: 'p',
-          text: 'Any use of cookies or other trackers, by us or by third-party services we use, serves to provide the service you requested and the other purposes described in this policy. You are responsible for any third-party personal data you share through this website.',
+          text: 'If you email us, we use your address and what you send only to reply and to discuss the work you asked about. We do not sell it or add you to a mailing list. Ask us to delete it at any time.',
         },
       ],
     },
     {
-      id: 'processing',
-      title: 'Mode and place of processing',
-      blocks: [
-        { type: 'h', text: 'Methods of processing' },
-        {
-          type: 'p',
-          text: 'We take appropriate security measures to prevent unauthorized access, disclosure, modification or destruction of data. Processing uses computers and IT tools under organizational procedures tied to the purposes listed here. Besides us, data may be accessible to people involved in running the site (administration, sales, marketing, legal, system administration) or to external providers such as hosting, IT and communications companies, appointed as data processors where necessary. You can ask us for an up-to-date list at any time.',
-        },
-        { type: 'h', text: 'Place' },
-        {
-          type: 'p',
-          text: 'Data is processed at our operating offices and wherever the parties involved in processing are located. Depending on where you are, this may involve transferring your data to another country.',
-        },
-        { type: 'h', text: 'Retention time' },
-        {
-          type: 'p',
-          text: 'Unless stated otherwise, personal data is kept as long as needed for the purpose it was collected for, and may be kept longer because of a legal obligation or with your consent.',
-        },
-      ],
-    },
-    {
-      id: 'purposes',
-      title: 'Purposes of processing',
+      id: 'brands',
+      title: 'Brands shown on this site',
       blocks: [
         {
           type: 'p',
-          text: 'We collect data to provide our service, comply with legal obligations, respond to enforcement requests, protect our rights and interests (or those of users and third parties), detect malicious or fraudulent activity, and for:',
-        },
-        {
-          type: 'list',
-          items: [
-            'Analytics',
-            'Interaction with external social networks and platforms',
-            'Advertising',
-            'Contacting you',
-            'User database management',
-            'Heat mapping and session recording',
-            'Interaction with online survey platforms',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'ad-opt-out',
-      title: 'Opting out of interest-based advertising',
-      blocks: [
-        {
-          type: 'p',
-          text: 'Besides any opt-out offered by the services listed in this policy, you can set your tracking preferences for most advertising tools through industry initiatives such as [YourOnlineChoices](https://www.youronlinechoices.com/) (EU), the [Network Advertising Initiative](https://thenai.org/about-online-advertising/) (US), the [Digital Advertising Alliance](https://www.aboutads.info/consumers/) (US) and [DAAC](https://youradchoices.ca/understanding-online-advertising) (Canada).',
-        },
-        {
-          type: 'p',
-          text: 'You can also limit some advertising features through your device settings, such as the advertising settings on your phone.',
-        },
-      ],
-    },
-    {
-      id: 'legal-basis',
-      title: 'Legal basis and retention',
-      blocks: [
-        { type: 'p', text: 'We may process personal data when one of the following applies:' },
-        {
-          type: 'list',
-          items: [
-            'You have given consent for one or more specific purposes.',
-            'Processing is necessary to perform an agreement with you or for pre-contractual steps.',
-            'Processing is necessary to comply with a legal obligation.',
-            'Processing relates to a task carried out in the public interest or under official authority.',
-            'Processing is necessary for our legitimate interests or those of a third party.',
-          ],
-        },
-        {
-          type: 'p',
-          text: 'Data collected to perform a contract is kept until that contract is fully performed. Data collected for our legitimate interests is kept as long as needed for those purposes. Once the retention period ends, data is deleted, after which access, erasure, rectification and portability rights can no longer be enforced.',
-        },
-      ],
-    },
-    {
-      id: 'your-rights',
-      title: 'Your rights (GDPR)',
-      blocks: [
-        { type: 'p', text: 'To the extent permitted by law, you have the right to:' },
-        {
-          type: 'list',
-          items: [
-            '**Withdraw consent** at any time where you previously gave it.',
-            '**Object to processing** carried out on a legal basis other than consent, including direct marketing, at any time and free of charge.',
-            '**Access your data** and get a copy of it.',
-            '**Verify and seek rectification** of inaccurate data.',
-            '**Restrict processing**, so we only store your data.',
-            '**Have your data deleted.**',
-            '**Receive your data** in a structured, machine-readable format and have it transferred to another controller.',
-            '**Lodge a complaint** with your competent data protection authority.',
-          ],
-        },
-        { type: 'h', text: 'How to exercise these rights' },
-        {
-          type: 'p',
-          text: 'Send requests through the contact details in this policy. Requests are free and answered as early as possible, always within one month.',
-        },
-      ],
-    },
-    {
-      id: 'additional',
-      title: 'Additional information',
-      blocks: [
-        { type: 'h', text: 'Legal action' },
-        {
-          type: 'p',
-          text: 'Personal data may be used in court, or in steps leading to legal action, arising from improper use of this website. Public authorities may require us to disclose personal data.',
-        },
-        { type: 'h', text: 'System logs and maintenance' },
-        {
-          type: 'p',
-          text: 'For operation and maintenance, this website and third-party services may record interactions (system logs) or use other personal data such as IP addresses.',
-        },
-        { type: 'h', text: 'Changes to this policy' },
-        {
-          type: 'p',
-          text: 'We may update this policy at any time and will notify users on this page. Where changes affect processing based on consent, we will ask for consent again where required. Please check the date of the latest update below.',
-        },
-      ],
-    },
-    {
-      id: 'definitions',
-      title: 'Definitions',
-      blocks: [
-        {
-          type: 'facts',
-          items: [
-            { label: 'Personal Data', value: 'Any information that, directly or indirectly, identifies or can identify a natural person.' },
-            {
-              label: 'Usage Data',
-              value: 'Information collected automatically, such as IP address, browser and operating system, pages visited, request times and time spent on each page.',
-            },
-            { label: 'User / Data Subject', value: 'The natural person using this website, to whom the personal data refers.' },
-            { label: 'Data Processor', value: 'A person or body that processes personal data on behalf of the controller.' },
-            { label: 'Data Controller', value: 'The owner of this website, who decides the purposes and means of processing.' },
-            { label: 'Cookie / Tracker', value: 'Technology, such as cookies, identifiers or web beacons, that stores or reads information on your device.' },
-          ],
+          text: 'The product pages shown are independent redesign concepts built from public store pages. The brands are not our clients and did not commission or endorse them. If you represent one of these brands and want a page removed, email us and we will take it down.',
         },
       ],
     },
@@ -631,7 +496,7 @@ export const aiInfo = {
 
 export const notFound = {
   seo: {
-    title: 'Page not found | SplitBase',
+    title: 'Page not found | FireCommerce',
     description: 'The page you’re looking for doesn’t exist or has moved.',
   } satisfies Seo,
   code: '404',
@@ -639,7 +504,7 @@ export const notFound = {
   body: 'The page you’re looking for doesn’t exist or has moved. Even our best tests have a losing variant. Here’s where to go next:',
   links: [
     { label: 'Back to the homepage', href: '/', note: 'Start from the top.' },
-    { label: 'See our case studies', href: '/case-studies', note: 'Real results from DTC brands.' },
+    { label: 'See our case studies', href: '/case-studies', note: '20 product pages, before and after.' },
     { label: 'Contact us', href: '/contact', note: 'Ask us anything.' },
   ] satisfies (Link & { note: string })[],
 };

@@ -1,13 +1,13 @@
 ---
-/** Text wordmark (placeholder for the brand's logo asset; the original is also a plain wordmark). */
+/** FireCommerce text wordmark. */
 interface Props {
   class?: string;
 }
 const { class: className } = Astro.props;
 ---
 
-<a href="/" class:list={['logo', className]} aria-label="SplitBase home">
-  <span aria-hidden="true">SplitBase</span>
+<a href="/" class:list={['logo', className]} aria-label="FireCommerce home">
+  <span aria-hidden="true">FireCommerce</span>
 </a>
 
 <style>

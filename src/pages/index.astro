@@ -6,16 +6,13 @@ import PdpIntel from '@/components/sections/home/PdpIntel.astro';
 import PdpSteps from '@/components/sections/home/PdpSteps.astro';
 import PdpFilm from '@/components/sections/home/PdpFilm.astro';
 import Results from '@/components/sections/home/Results.astro';
-import Programs from '@/components/sections/home/Programs.astro';
-import Testimonials from '@/components/sections/Testimonials.astro';
-import Faq from '@/components/sections/Faq.astro';
 import CtaBand from '@/components/sections/CtaBand.astro';
-import { testimonialsHeading, faqs } from '@/data/home';
 ---
 
 <!--
   One story, light → dark → light: the proof (hero numbers, every before & after), the data, how we work
-  (steps + film share one night chapter), then what teams say, how to work with us, questions, and the ask.
+  (steps + film share one night chapter), the 20 brands, and the ask. Only our own work: no borrowed
+  testimonials, client logos or track record.
 -->
 <BaseLayout>
   <HomeHero />
@@ -24,8 +21,5 @@ import { testimonialsHeading, faqs } from '@/data/home';
   <PdpSteps />
   <PdpFilm />
   <Results />
-  <Testimonials eyebrow="In their words" heading={testimonialsHeading} />
-  <Programs />
-  <Faq title={faqs.title} items={faqs.items} />
   <CtaBand />
 </BaseLayout>

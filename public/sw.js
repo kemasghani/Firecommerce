@@ -5,7 +5,7 @@
  *  - other same-origin GETs (favicon, og image, …): stale-while-revalidate
  * Bump VERSION to invalidate everything.
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const STATIC = `static-${VERSION}`;
 const PAGES = `pages-${VERSION}`;
 

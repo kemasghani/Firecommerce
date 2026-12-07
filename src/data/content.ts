@@ -34,7 +34,7 @@ export const blogPage = {
   postCta: {
     title: 'Want results like these on your site?',
     body: 'Get a research-backed plan for your store, built by the team that has run thousands of ecommerce experiments.',
-    cta: { label: 'Get a free proposal', href: '/get-proposal' } satisfies Link,
+    cta: { label: 'Send us a product page', href: '/contact' } satisfies Link,
   },
 };
 
@@ -46,12 +46,12 @@ export const caseStudiesPage = {
     'Twenty Shopify product pages rebuilt for conversion: the live page, our redesign, every change and the reason for it, and lab-measured speed before and after.',
   heading: '20 product pages, rebuilt for conversion',
   body: 'Real stores, real products, real screenshots. Each case shows the live product page, our redesign of it, every CRO change with the reasoning behind it, and Lighthouse numbers measured on both. These are redesign concepts for prospects, not launched client work, so you will find no revenue claims here.',
-  heroCta: { label: 'Get a redesign like these', href: '/get-proposal' } satisfies Link,
+  heroCta: { label: 'Send us a product page', href: '/contact' } satisfies Link,
   statsHeading: 'Across all 20 redesigns',
   indexHeading: 'Product page redesigns',
   closing: {
     title: 'Want your product page in this list, with live numbers next time?',
-    cta: { label: 'Request your free proposal', href: '/get-proposal' } satisfies Link,
+    cta: { label: 'Send us a product page', href: '/contact' } satisfies Link,
   },
 };
 
@@ -62,8 +62,8 @@ export const caseStudyDetail = {
   disclaimer:
     'Redesign concept for a prospect, built on the store’s real product, copy and photos. Not launched, so there are no conversion or revenue numbers yet; every number on this page is a lab measurement.',
   closing: {
-    body: 'Want the same treatment, measured on your own traffic? Request a free proposal.',
-    cta: { label: 'Get a free proposal', href: '/get-proposal' } satisfies Link,
+    body: 'Want the same treatment for your product page? Send it to us.',
+    cta: { label: 'Send us a product page', href: '/contact' } satisfies Link,
   },
   moreHeading: 'More redesigns',
 };

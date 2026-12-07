@@ -1,0 +1,11 @@
+// Cloudflare Workers, static assets only (no Worker script): serves the Astro build in ./dist.
+// Deploy: npm run build && npx wrangler deploy. The custom domain is attached once firecommerce.co is on this account.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "firecommerce",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

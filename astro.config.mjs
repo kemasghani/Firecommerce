@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
-  site: 'https://splitbase-clone.local',
+  site: 'https://firecommerce.co',
 
   // Hover/focus prefetch for every internal link: near-instant MPA navigation
   // without shipping a client router. Falls back to `tap` on Save-Data / slow connections.

@@ -1,26 +1,18 @@
 ---
+/** Contact: an email address and what to send. The site has no backend, so there is no form to pretend with. */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import DemoForm from '@/components/funnels/DemoForm.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
 import { contactPage as page } from '@/data/funnels';
 import { site } from '@/data/site';
 
+const mailto = `mailto:${site.email}?subject=${encodeURIComponent(page.mailSubject)}`;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ContactPage',
   name: page.title,
   description: page.description,
-  mainEntity: {
-    '@type': 'Organization',
-    name: site.name,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: '160 Saint Viateur Est, Suite 509',
-      addressLocality: 'Montreal',
-      addressRegion: 'QC',
-      postalCode: 'H2T 1A8',
-      addressCountry: 'CA',
-    },
-  },
+  mainEntity: { '@type': 'Organization', name: site.name, url: site.url, email: site.email },
 };
 ---
 
@@ -28,13 +20,24 @@ const jsonLd = {
   <section class="contact" aria-labelledby="contact-title">
     <div class="container contact__inner">
       <header class="contact__head">
-        <h1 id="contact-title" class="contact__title">{page.heading}</h1>
-        <p class="contact__body">{page.body}</p>
-        <address class="contact__address">
-          {page.address.map((line) => <span>{line}</span>)}
-        </address>
+        <p class="eyebrow">{page.eyebrow}</p>
+        <h1 id="contact-title" class="h2 contact__title">{page.heading}</h1>
+        <p class="lead contact__body">{page.body}</p>
       </header>
-      <DemoForm id="contact-form" label="Contact SplitBase" fields={page.fields} submit={page.submit} success={page.success} />
+      <div class="contact__card">
+        <p class="contact__label">What to send</p>
+        <ul role="list" class="contact__list">
+          {
+            page.send.map((item) => (
+              <li>
+                <Icon name="check" size={16} strokeWidth={2.5} /> {item}
+              </li>
+            ))
+          }
+        </ul>
+        <Button href={mailto} size="lg" icon="arrow-right">Email us</Button>
+        <p class="contact__addr">or write to <a href={mailto}>{site.email}</a></p>
+      </div>
     </div>
   </section>
 </BaseLayout>
@@ -44,24 +47,64 @@ const jsonLd = {
     padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) var(--section-y);
   }
   .contact__inner {
-    max-width: calc(64rem + var(--gutter) * 2);
     display: grid;
-    gap: 2rem;
+    gap: 2.5rem;
   }
   .contact__head {
     display: grid;
-    gap: 1.25rem;
+    gap: 1.1rem;
+    max-width: 40rem;
   }
   .contact__title {
-    font-size: clamp(2.5rem, 1.8rem + 2.5vw, 3.5rem);
-    letter-spacing: -0.01em;
+    font-size: clamp(2.5rem, 1.3rem + 4.4vw, 4.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
   }
   .contact__body {
     color: var(--c-body);
   }
-  .contact__address {
+  .contact__card {
     display: grid;
-    font-style: normal;
-    color: var(--c-body);
+    gap: 1.25rem;
+    justify-items: start;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-lg);
+    background: var(--c-white);
+  }
+  .contact__label {
+    color: var(--c-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .contact__list {
+    display: grid;
+    gap: 0.7rem;
+    color: var(--c-ink-strong);
+  }
+  .contact__list li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .contact__list :global(svg) {
+    flex: none;
+    color: var(--c-ember-text);
+  }
+  .contact__addr {
+    color: var(--c-muted);
+    font-size: 0.9rem;
+  }
+  .contact__addr a {
+    color: var(--c-ink-strong);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  @media (min-width: 64em) {
+    .contact__inner {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      align-items: end;
+      gap: 4rem;
+    }
   }
 </style>
