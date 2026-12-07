@@ -1,0 +1,150 @@
+---
+/**
+ * Store header for the after-PDP: announcement bar, text wordmark, nav, utility icons, breadcrumb.
+ * Purely presentational (it's a mockup of the client's store), so nav items aren't links.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import FactText from './FactText.astro';
+import type { Brand } from '@/data/pdp/types';
+interface Props {
+  brand: Brand;
+  crumbs: string[];
+}
+const { brand, crumbs } = Astro.props;
+---
+
+{
+  brand.announcement && (
+    <p class="sc-ann">
+      <FactText fact={brand.announcement} />
+    </p>
+  )
+}
+<header class="sc">
+  <div class="pdp-wrap sc__bar">
+    <span class="sc__menu" aria-hidden="true"><Icon name="menu" size={22} /></span>
+    <span class:list={['sc__logo', `sc__logo--${brand.wordmarkStyle ?? 'sans'}`]}>{brand.wordmark}</span>
+    <ul class="sc__nav" role="list" aria-label="Store navigation (mockup)">
+      {brand.nav.map((n) => <li>{n}</li>)}
+    </ul>
+    <span class="sc__icons" aria-hidden="true">
+      <Icon name="search" size={20} />
+      <Icon name="user" size={20} />
+      <Icon name="bag" size={20} />
+    </span>
+  </div>
+</header>
+<nav class="pdp-wrap sc__crumbs" aria-label="Breadcrumb">
+  <ol role="list">
+    {crumbs.map((c, i) => <li aria-current={i === crumbs.length - 1 ? 'page' : undefined}>{c}</li>)}
+  </ol>
+</nav>
+
+<style>
+  .sc-ann {
+    padding: 0.55rem 1rem;
+    background: var(--pdp-ink);
+    color: var(--pdp-bg);
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+  .sc-ann :global(.pdp-unv) {
+    color: #fbbf24;
+  }
+  .sc {
+    background: var(--pdp-bg);
+    border-bottom: 1px solid var(--pdp-line);
+  }
+  .sc__bar {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    min-height: 4.25rem;
+  }
+  .sc__menu {
+    display: none;
+  }
+  .sc__logo {
+    font-family: var(--pdp-font-h);
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .sc__logo--caps {
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 1.2rem;
+  }
+  .sc__logo--condensed {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 800;
+  }
+  .sc__logo--serif {
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .sc__nav {
+    display: flex;
+    gap: 1.6rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--pdp-ink);
+  }
+  .sc__icons {
+    display: flex;
+    gap: 1.1rem;
+    margin-left: auto;
+  }
+  .sc__crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding-block: 1rem 0.25rem;
+    font-size: 0.8rem;
+    color: var(--pdp-muted);
+  }
+  .sc__crumbs li + li::before {
+    content: '/';
+    margin-right: 0.4rem;
+    opacity: 0.6;
+  }
+  .sc__crumbs [aria-current] {
+    color: var(--pdp-ink);
+  }
+  @media (max-width: 900px) {
+    .sc__nav {
+      display: none;
+    }
+    .sc__menu {
+      display: inline-flex;
+    }
+    /* menu | wordmark | icons: the wordmark takes the leftover width and shrinks, so long store names never hit the icons */
+    .sc__bar {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 0.75rem;
+      min-height: 3.5rem;
+    }
+    .sc__logo {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+      font-size: clamp(0.95rem, 0.55rem + 2.6vw, 1.3rem);
+    }
+    .sc__logo--caps {
+      letter-spacing: 0.08em;
+      font-size: clamp(0.85rem, 0.5rem + 2.2vw, 1.1rem);
+    }
+    .sc__icons {
+      gap: 0.75rem;
+    }
+    .sc__crumbs {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,75 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import FactText from '../FactText.astro';
+import type { Module } from '@/data/pdp/types';
+type Props = Extract<Module, { kind: 'sizeGuide' }>;
+const { title, unit, columns, rows, fitNote, modelNote } = Astro.props;
+---
+
+<div class="sg">
+  <div class="pdp-head">
+    <p class="pdp-eyebrow"><Icon name="ruler" size={14} /> Fit & sizing</p>
+    <h2 class="pdp-h2">{title}</h2>
+    {fitNote && <p class="pdp-muted">{fitNote}</p>}
+    {modelNote && <p class="pdp-muted"><FactText fact={modelNote} /></p>}
+  </div>
+  <div class="sg__scroll" tabindex="0" role="region" aria-label={`${title} (${unit})`}>
+    <table>
+      <caption class="visually-hidden">{title}, measurements in {unit}</caption>
+      <thead>
+        <tr>{columns.map((c) => <th scope="col">{c}</th>)}</tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((r) => (
+            <tr>
+              {r.map((cell, i) => (i === 0 ? <th scope="row">{cell}</th> : <td>{cell}</td>))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="pdp-muted sg__unit">Measurements in {unit}.</p>
+</div>
+
+<style>
+  .sg__scroll {
+    overflow-x: auto;
+    border: 1px solid var(--pdp-line);
+    border-radius: var(--pdp-r);
+    background: var(--pdp-surface);
+  }
+  .sg table {
+    width: 100%;
+    min-width: 32rem;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .sg th,
+  .sg td {
+    padding: 0.75rem 1rem;
+    text-align: center;
+    border-bottom: 1px solid var(--pdp-line);
+  }
+  .sg thead th {
+    font-weight: 650;
+    background: color-mix(in oklab, var(--pdp-accent) 8%, var(--pdp-surface));
+  }
+  .sg tbody th {
+    font-weight: 650;
+  }
+  .sg tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  .sg__unit {
+    margin-top: 0.6rem;
+    font-size: 0.8rem;
+  }
+  .sg .pdp-eyebrow {
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: center;
+  }
+</style>

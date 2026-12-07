@@ -1,0 +1,40 @@
+---
+/** Renders the below-the-fold modules of a PdpRevamp in order: one map from `kind` to component. */
+import Benefits from './modules/Benefits.astro';
+import Story from './modules/Story.astro';
+import Stats from './modules/Stats.astro';
+import Specs from './modules/Specs.astro';
+import SizeGuide from './modules/SizeGuide.astro';
+import Condition from './modules/Condition.astro';
+import Included from './modules/Included.astro';
+import Steps from './modules/Steps.astro';
+import Comparison from './modules/Comparison.astro';
+import CrossSell from './modules/CrossSell.astro';
+import Reviews from './modules/Reviews.astro';
+import Ugc from './modules/Ugc.astro';
+import Faq from './modules/Faq.astro';
+import Cta from './modules/Cta.astro';
+import type { PdpRevamp } from '@/data/pdp/types';
+
+interface Props {
+  revamp: PdpRevamp;
+}
+const { revamp } = Astro.props;
+const { slug } = revamp.store;
+const components = { benefits: Benefits, story: Story, stats: Stats, specs: Specs, sizeGuide: SizeGuide, condition: Condition, included: Included, steps: Steps, comparison: Comparison, crossSell: CrossSell, reviews: Reviews, ugc: Ugc, faq: Faq, cta: Cta } as const;
+// Extra context some modules need, passed uniformly.
+const ctx = { slug, currency: revamp.product.currency, rating: revamp.product.rating };
+---
+
+{
+  revamp.modules.map((m) => {
+    const C = components[m.kind] as any;
+    return (
+      <section class="pdp-section pdp-lazy" id={m.kind === 'reviews' ? 'reviews' : undefined}>
+        <div class="pdp-wrap">
+          <C {...m} {...ctx} />
+        </div>
+      </section>
+    );
+  })
+}

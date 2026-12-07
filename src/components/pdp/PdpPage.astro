@@ -1,0 +1,71 @@
+---
+/**
+ * The after-PDP. Takes one PdpRevamp and renders the full store-branded page:
+ * store chrome → gallery + buy box (above the fold) → modules → footer → sticky buy bar.
+ */
+import StoreChrome from './StoreChrome.astro';
+import Gallery from './Gallery.astro';
+import BuyBox from './BuyBox.astro';
+import Modules from './Modules.astro';
+import StickyBar from './StickyBar.astro';
+import type { PdpRevamp } from '@/data/pdp/types';
+
+interface Props {
+  revamp: PdpRevamp;
+}
+const { revamp } = Astro.props;
+const { store, brand, product, buyBox } = revamp;
+const crumbs = ['Home', product.collection, product.title];
+---
+
+<StoreChrome {brand} {crumbs} />
+<main id="main">
+  <div class="pdp-wrap pdp-top">
+    <div class="pdp-top__gallery">
+      <Gallery slug={store.slug} images={product.images} badges={product.badges} />
+    </div>
+    <div class="pdp-top__buy">
+      <BuyBox product={product} buy={buyBox} />
+    </div>
+  </div>
+  <Modules {revamp} />
+</main>
+<footer class="pdp-foot">
+  <div class="pdp-wrap">
+    <p>{brand.wordmark} · Redesign mockup by FireCommerce. Product data and images © {store.name}; shown for a private redesign proposal.</p>
+  </div>
+</footer>
+<StickyBar slug={store.slug} product={product} buy={buyBox} />
+
+<script>
+  import '@/components/pdp/pdp';
+</script>
+
+<style>
+  .pdp-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(1.5rem, 4vw, 4.5rem);
+    align-items: start;
+    padding-block: 1.25rem clamp(3rem, 5vw, 5rem);
+  }
+  .pdp-top__buy {
+    position: sticky;
+    top: 1.25rem;
+  }
+  .pdp-foot {
+    padding-block: 2.5rem 6rem;
+    border-top: 1px solid var(--pdp-line);
+    font-size: 0.82rem;
+    color: var(--pdp-muted);
+  }
+  @media (max-width: 999px) {
+    .pdp-top {
+      grid-template-columns: 1fr;
+      padding-top: 0;
+    }
+    .pdp-top__buy {
+      position: static;
+    }
+  }
+</style>

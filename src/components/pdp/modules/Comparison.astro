@@ -1,0 +1,77 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import type { Module } from '@/data/pdp/types';
+type Props = Extract<Module, { kind: 'comparison' }>;
+const { title, columns, rows } = Astro.props;
+---
+
+<div class="pdp-head"><h2 class="pdp-h2">{title}</h2></div>
+<div class="cmp" role="region" aria-label={title} tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <td></td>
+        <th scope="col" class="cmp__us">{columns[0]}</th>
+        <th scope="col">{columns[1]}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((r) => (
+          <tr>
+            <th scope="row">{r.label}</th>
+            {[r.a, r.b].map((v, i) => (
+              <td class:list={{ cmp__us: i === 0 }}>
+                {typeof v === 'boolean' ? (
+                  <Icon name={v ? 'check' : 'close'} size={18} strokeWidth={2.4} label={v ? 'Yes' : 'No'} class={v ? 'cmp__yes' : 'cmp__no'} />
+                ) : (
+                  v
+                )}
+              </td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .cmp {
+    overflow-x: auto;
+    border: 1px solid var(--pdp-line);
+    border-radius: var(--pdp-r);
+    background: var(--pdp-surface);
+  }
+  .cmp table {
+    width: 100%;
+    min-width: 30rem;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+  .cmp th,
+  .cmp td {
+    padding: 0.85rem 1.1rem;
+    border-bottom: 1px solid var(--pdp-line);
+    text-align: center;
+  }
+  .cmp tbody th {
+    text-align: left;
+    font-weight: 500;
+  }
+  .cmp .cmp__us {
+    background: color-mix(in oklab, var(--pdp-accent) 9%, var(--pdp-surface));
+    font-weight: 650;
+  }
+  .cmp tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  .cmp :global(.cmp__yes) {
+    color: #15803d;
+    display: inline;
+  }
+  .cmp :global(.cmp__no) {
+    color: var(--pdp-muted);
+    display: inline;
+  }
+</style>

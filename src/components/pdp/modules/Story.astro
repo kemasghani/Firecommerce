@@ -1,0 +1,58 @@
+---
+import Media from '@/components/ui/Media.astro';
+import { productImage } from '@/data/pdp/assets';
+import type { Module } from '@/data/pdp/types';
+type Props = Extract<Module, { kind: 'story' }> & { slug: string };
+const { eyebrow, title, body, image, imageAlt, reverse, slug } = Astro.props;
+---
+
+<div class:list={['story', { 'story--rev': reverse, 'story--solo': !image }]}>
+  {
+    image && (
+      <div class="story__media">
+        <Media src={productImage(slug, image)} alt={imageAlt ?? ''} ratio="4 / 5" width={640} sizes="(min-width: 900px) 40vw, 100vw" />
+      </div>
+    )
+  }
+  <div class="story__text">
+    {eyebrow && <p class="pdp-eyebrow">{eyebrow}</p>}
+    <h2 class="pdp-h2">{title}</h2>
+    {body.split('\n\n').map((para) => <p>{para}</p>)}
+  </div>
+</div>
+
+<style>
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+  }
+  .story--rev .story__media {
+    order: 2;
+  }
+  .story--solo {
+    grid-template-columns: minmax(0, 44rem);
+  }
+  .story__media {
+    border-radius: var(--pdp-r);
+    overflow: hidden;
+  }
+  .story__text {
+    display: grid;
+    gap: 1rem;
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+  .story__text p:not(.pdp-eyebrow) {
+    opacity: 0.88;
+  }
+  @media (max-width: 800px) {
+    .story {
+      grid-template-columns: 1fr;
+    }
+    .story--rev .story__media {
+      order: 0;
+    }
+  }
+</style>

@@ -1,0 +1,33 @@
+---
+import Media from '@/components/ui/Media.astro';
+import type { Module } from '@/data/pdp/types';
+type Props = Extract<Module, { kind: 'ugc' }>;
+const { title, body } = Astro.props;
+---
+
+<div class="pdp-head">
+  <h2 class="pdp-h2">{title}</h2>
+  {body && <p class="pdp-muted">{body}</p>}
+  <p><span class="pdp-note">UGC slot: feed from review photos / Instagram tags</span></p>
+</div>
+<ul class="ugc" role="list">
+  {
+    Array.from({ length: 5 }, (_, i) => (
+      <li>
+        <Media alt="" label={`Customer photo ${i + 1}`} ratio="4 / 5" hue={20 + i * 30} />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .ugc {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(9rem, 1fr));
+    gap: 0.75rem;
+    overflow-x: auto;
+  }
+  .ugc :global(.media) {
+    border-radius: var(--pdp-r);
+  }
+</style>

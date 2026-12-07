@@ -1,0 +1,99 @@
+---
+/** Slim bar above every mockup page: where you are, before/after links, and the notes toggle. */
+import Icon from '@/components/ui/Icon.astro';
+interface Props {
+  label: string;
+  compareHref?: string;
+  liveHref?: string;
+  originalHref?: string;
+}
+const { label, compareHref, liveHref, originalHref } = Astro.props;
+---
+
+<div class="mbar" role="region" aria-label="Mockup controls">
+  <a class="mbar__home" href="/pdp-revamp/"><Icon name="chevron-left" size={16} /> All 20 PDPs</a>
+  <p class="mbar__label">{label}</p>
+  <div class="mbar__actions">
+    {originalHref && <a href={originalHref} rel="noopener noreferrer" target="_blank">Original <Icon name="external" size={14} /></a>}
+    {liveHref && <a href={liveHref}>Live after page</a>}
+    {compareHref && <a class="mbar__cta" href={compareHref}>Before / After <Icon name="arrow-right" size={14} /></a>}
+    <button type="button" class="mbar__notes" data-notes-toggle aria-pressed="true">
+      <span class="pdp-unv-demo" aria-hidden="true">*</span> Notes
+    </button>
+  </div>
+</div>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-notes-toggle]');
+  const root = document.documentElement;
+  const sync = () => btn?.setAttribute('aria-pressed', String(root.dataset.notes !== 'off'));
+  sync();
+  btn?.addEventListener('click', () => {
+    root.dataset.notes = root.dataset.notes === 'off' ? 'on' : 'off';
+    try { localStorage.setItem('pdp-notes', root.dataset.notes); } catch {}
+    sync();
+  });
+</script>
+
+<style>
+  .mbar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 2.75rem;
+    padding: 0.35rem clamp(0.75rem, 2vw, 1.5rem);
+    background: #16181d;
+    color: #e8e9ec;
+    font: 500 0.8125rem/1.3 var(--font-sans-stack);
+  }
+  .mbar a,
+  .mbar button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 2.75rem;
+    padding: 0 0.6rem;
+    border-radius: 999px;
+    color: inherit;
+    white-space: nowrap;
+  }
+  .mbar a:hover,
+  .mbar button:hover {
+    background: rgb(255 255 255 / 0.1);
+  }
+  .mbar__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #b9bcc4;
+  }
+  .mbar__actions {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .mbar .mbar__cta {
+    background: #fff;
+    color: #16181d;
+  }
+  .mbar .mbar__cta:hover {
+    background: #e8e9ec;
+  }
+  .mbar__notes[aria-pressed='false'] {
+    opacity: 0.6;
+  }
+  .pdp-unv-demo {
+    color: #f5b14c;
+    font-weight: 700;
+  }
+  @media (max-width: 700px) {
+    .mbar__label,
+    .mbar__actions a:not(.mbar__cta) {
+      display: none;
+    }
+    .mbar__actions {
+      margin-left: auto;
+    }
+  }
+</style>

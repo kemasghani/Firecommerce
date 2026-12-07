@@ -1,0 +1,13 @@
+---
+/**
+ * Renders a Fact. Unverified facts get a "needs confirmation" marker that mockup notes mode shows
+ * (toggle in MockupBar). Verified facts render as plain text.
+ */
+import type { Fact } from '@/data/pdp/types';
+interface Props {
+  fact: Fact;
+}
+const { fact } = Astro.props;
+---
+
+{fact.text}{!fact.verified && <span class="pdp-unv" title="Proposed copy: confirm with the store before launch">*</span>}

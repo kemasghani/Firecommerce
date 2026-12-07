@@ -1,0 +1,572 @@
+---
+/**
+ * The buy box: answers "what is it, what does it cost, which one, can I trust it, when does it arrive"
+ * in that order, with one primary CTA. All server-rendered for the default variant, so it is complete
+ * without JS; pdp.ts makes variant/purchase-mode/quantity changes update price, stock and CTA live.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import FactText from './FactText.astro';
+import { money, ratingText } from '@/data/pdp/format';
+import { jsonLd as serialize } from '@/lib/text';
+import type { BuyBox, Product } from '@/data/pdp/types';
+
+interface Props {
+  product: Product;
+  buy: BuyBox;
+}
+const { product: p, buy } = Astro.props;
+const cur = p.currency;
+const initial = p.variants.find((v) => v.available) ?? p.variants[0]!;
+const mode0 = buy.purchaseModes?.[0];
+const price0 = initial.price * (1 - (mode0?.discount ?? 0));
+const ref0 = Math.max(initial.compareAt ?? 0, initial.price);
+// No saving without a real price: a $0 variant is "price on request", not "save 100%".
+const saving = price0 > 0 && ref0 > price0 ? ref0 - price0 : 0;
+const availableValues = (i: number) => new Set(p.variants.filter((v) => v.available).map((v) => v.options[i]));
+const state = {
+  currency: cur,
+  options: p.options.map((o) => o.name),
+  variants: p.variants,
+  images: p.options.map((o) => Object.fromEntries(o.values.filter((v) => v.image).map((v) => [v.label, v.image]))),
+  imageOrder: p.images.map((im) => ('n' in im ? im.n : -1)),
+  instalments: buy.instalments?.count ?? 0,
+  freeShippingOver: buy.freeShippingOver ?? 0,
+  ctaLabel: buy.ctaLabel,
+};
+const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(n));
+---
+
+<form class="bb" id="buy" data-buy novalidate aria-label="Purchase options">
+  <script type="application/json" data-state set:html={serialize(state)} />
+
+  <div class="bb__meta">
+    {p.vendor && <p class="pdp-eyebrow">{p.vendor}</p>}
+    {
+      p.rating && (
+        <a class="bb__rating" href="#reviews">
+          <span class="pdp-stars" aria-hidden="true">
+            {stars(p.rating.average).map((on) => (
+              <Icon name="star" size={15} class={on ? '' : 'bb__star-off'} />
+            ))}
+          </span>
+          <span>
+            <strong>{ratingText(p.rating.average)}</strong> · {p.rating.count.toLocaleString('en-US')} reviews
+          </span>
+        </a>
+      )
+    }
+  </div>
+
+  <h1 class="bb__title">{p.title}</h1>
+  {p.subtitle && <p class="bb__sub">{p.subtitle}</p>}
+
+  <div class="bb__price" aria-live="polite">
+    <span class="bb__now" data-price>{price0 > 0 ? money(price0, cur) : 'Price on request'}</span>
+    <s class="bb__was" data-compare hidden={!saving}>{saving ? money(ref0, cur) : ''}</s>
+    <span class="pdp-badge bb__save" data-save hidden={!saving}>Save {money(Math.round(saving * 100) / 100, cur)}</span>
+  </div>
+  {
+    buy.instalments && (
+      <p class="bb__inst" data-inst-row hidden={!(price0 > 0)}>
+        or {buy.instalments.count} interest-free payments of <strong data-inst>{money(Math.round((price0 / buy.instalments.count) * 100) / 100, cur)}</strong> with {buy.instalments.provider}
+        {!buy.instalments.verified && <span class="pdp-unv" title="Proposed: confirm the store offers this">*</span>}
+      </p>
+    )
+  }
+  {p.priceNote && <p class="bb__pnote"><FactText fact={p.priceNote} /></p>}
+
+  <p class="bb__summary">{p.summary}</p>
+  <ul class="bb__hl" role="list">
+    {
+      p.highlights.map((h) => (
+        <li>
+          <Icon name="check" size={16} strokeWidth={2.4} /> {h}
+        </li>
+      ))
+    }
+  </ul>
+
+  {
+    p.options.map((o, i) => {
+      const avail = availableValues(i);
+      const selected = initial.options[i];
+      return (
+        <fieldset class={`bb__opt bb__opt--${o.display}`}>
+          <legend>
+            {o.name}: <span data-selected={i}>{selected}</span>
+          </legend>
+          <div class="bb__vals">
+            {o.values.map((v) => (
+              <label class:list={['bb__val', { 'is-out': !avail.has(v.label) }]} title={v.label}>
+                <input type="radio" name={`opt${i}`} value={v.label} checked={v.label === selected} data-opt={i} aria-label={avail.has(v.label) ? undefined : `${v.label} (sold out)`} />
+                {o.display === 'swatch' ? (
+                  <span class="bb__sw" style={`--sw:${v.swatch ?? '#ccc'}`}>
+                    <span class="visually-hidden">{v.label}</span>
+                  </span>
+                ) : (
+                  <span class="bb__chip">
+                    {v.badge && <em class="bb__vbadge">{v.badge}</em>}
+                    <span class="bb__vlabel">{v.label}</span>
+                    {v.note && <small>{v.note}</small>}
+                  </span>
+                )}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      );
+    })
+  }
+
+  {
+    buy.purchaseModes && (
+      <fieldset class="bb__modes">
+        <legend class="visually-hidden">Purchase type</legend>
+        {buy.purchaseModes.map((m, i) => (
+          <label class="bb__mode">
+            <input type="radio" name="mode" value={m.id} checked={i === 0} data-discount={m.discount ?? 0} />
+            <span class="bb__mode-body">
+              <span class="bb__mode-top">
+                <strong>{m.label}</strong>
+                {m.badge && <span class="pdp-badge">{m.badge}</span>}
+                <span class="bb__mode-price" data-mode-price={m.discount ?? 0}>
+                  {money(initial.price * (1 - (m.discount ?? 0)), cur)}
+                </span>
+              </span>
+              {m.detail && <small>{m.detail}</small>}
+            </span>
+          </label>
+        ))}
+      </fieldset>
+    )
+  }
+
+  <div class="bb__buy">
+    {
+      buy.quantity && (
+        <div class="bb__qty" role="group" aria-label="Quantity">
+          <button type="button" data-qty="-1" aria-label="Decrease quantity">
+            <Icon name="minus" size={16} />
+          </button>
+          <input type="number" name="qty" value="1" min="1" max="99" inputmode="numeric" aria-label="Quantity" data-qty-input />
+          <button type="button" data-qty="1" aria-label="Increase quantity">
+            <Icon name="plus" size={16} />
+          </button>
+        </div>
+      )
+    }
+    <button type="submit" class="pdp-btn bb__atc" data-atc disabled={!initial.available}>
+      <span data-atc-label>{initial.available ? (price0 > 0 ? `${buy.ctaLabel} · ${money(price0, cur)}` : buy.ctaLabel) : 'Sold out'}</span>
+    </button>
+  </div>
+  {
+    buy.secondaryCta && (
+      <div class="bb__second">
+        <button type="button" class="pdp-btn pdp-btn--ghost pdp-btn--full" data-secondary>
+          {buy.secondaryCta.label}
+        </button>
+        {buy.secondaryCta.note && <p class="pdp-muted">{buy.secondaryCta.note}</p>}
+      </div>
+    )
+  }
+  <p class="bb__toast" role="status" data-toast hidden></p>
+
+  {
+    buy.freeShippingOver && (
+      <p class="bb__ship" data-ship>
+        <span class="bb__ship-bar" aria-hidden="true">
+          <span data-ship-fill style={`width:${Math.min(100, (price0 / buy.freeShippingOver) * 100)}%`} />
+        </span>
+        <span data-ship-text>
+          {price0 >= buy.freeShippingOver
+            ? 'You’ve unlocked free shipping'
+            : `${money(Math.round((buy.freeShippingOver - price0) * 100) / 100, cur)} away from free shipping`}
+        </span>
+      </p>
+    )
+  }
+  {buy.urgency && <p class="bb__urgency"><Icon name="clock" size={16} /> <FactText fact={buy.urgency} /></p>}
+
+  <ul class="bb__info" role="list">
+    <li>
+      <Icon name="truck" size={20} />
+      <span><strong>Delivery</strong> <FactText fact={buy.delivery} /></span>
+    </li>
+    <li>
+      <Icon name="rotate-ccw" size={20} />
+      <span><strong>Returns</strong> <FactText fact={buy.returns} /></span>
+    </li>
+    {
+      buy.guarantee && (
+        <li>
+          <Icon name="shield" size={20} />
+          <span>
+            <strong>Guarantee</strong> <FactText fact={buy.guarantee} />
+          </span>
+        </li>
+      )
+    }
+  </ul>
+
+  <ul class="bb__trust" role="list">
+    {
+      buy.trust.map((t) => (
+        <li>
+          <Icon name={t.icon} size={22} />
+          <span>
+            {t.label}
+            {!t.verified && <span class="pdp-unv" title="Proposed: confirm with the store">*</span>}
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</form>
+
+<style>
+  .bb {
+    display: grid;
+    gap: 1rem;
+  }
+  .bb__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .bb__rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+    color: var(--pdp-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--pdp-line);
+  }
+  .bb__rating :global(.bb__star-off) {
+    opacity: 0.25;
+  }
+  .bb__title {
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.6rem);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .bb__sub {
+    margin-top: -0.5rem;
+    color: var(--pdp-muted);
+    font-size: 0.98rem;
+  }
+  .bb__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  .bb__now {
+    font-size: 1.6rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .bb__was {
+    color: var(--pdp-muted);
+  }
+  .bb__inst,
+  .bb__pnote {
+    margin-top: -0.55rem;
+    font-size: 0.88rem;
+    color: var(--pdp-muted);
+  }
+  .bb__summary {
+    color: var(--pdp-ink);
+    opacity: 0.88;
+    max-width: 38rem;
+  }
+  .bb__hl {
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.95rem;
+  }
+  .bb__hl li {
+    display: flex;
+    gap: 0.55rem;
+    align-items: flex-start;
+  }
+  .bb__hl :global(.icon) {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--pdp-accent);
+  }
+
+  /* options */
+  .bb__opt {
+    border: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .bb__opt legend {
+    margin-bottom: 0.6rem;
+    font-size: 0.9rem;
+    font-weight: 650;
+  }
+  .bb__opt legend span {
+    font-weight: 400;
+    color: var(--pdp-muted);
+  }
+  .bb__vals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .bb__val {
+    position: relative;
+    cursor: pointer;
+  }
+  .bb__val input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .bb__sw {
+    display: block;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--sw);
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.12),
+      0 0 0 3px var(--pdp-bg);
+    transition: box-shadow 0.15s;
+  }
+  .bb__val input:checked + .bb__sw {
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.12),
+      0 0 0 3px var(--pdp-bg),
+      0 0 0 4.5px var(--pdp-ink);
+  }
+  .bb__chip {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    min-width: 3.25rem;
+    min-height: 2.75rem;
+    padding: 0.55rem 1rem;
+    border: 1.5px solid var(--pdp-line);
+    border-radius: calc(var(--pdp-r) * 0.7);
+    background: var(--pdp-surface);
+    font-size: 0.9rem;
+    font-weight: 550;
+    text-align: center;
+    transition:
+      border-color 0.15s,
+      background 0.15s;
+  }
+  .bb__chip small {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--pdp-muted);
+  }
+  .bb__opt--card .bb__chip {
+    min-width: 7.5rem;
+    padding-block: 0.8rem;
+  }
+  .bb__vbadge {
+    position: absolute;
+    top: -0.6rem;
+    left: 50%;
+    translate: -50% 0;
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    background: var(--pdp-ink);
+    color: var(--pdp-bg);
+    font-size: 0.62rem;
+    font-style: normal;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .bb__val:hover .bb__chip {
+    border-color: var(--pdp-muted);
+  }
+  .bb__val input:checked + .bb__chip {
+    border-color: var(--pdp-ink);
+    box-shadow: inset 0 0 0 1px var(--pdp-ink);
+  }
+  .bb__val input:focus-visible + * {
+    outline: 2px solid var(--pdp-accent);
+    outline-offset: 3px;
+  }
+  .bb__val.is-out .bb__vlabel {
+    text-decoration: line-through;
+    color: var(--pdp-muted);
+  }
+  .bb__val.is-out .bb__sw {
+    opacity: 0.4;
+  }
+
+  /* purchase modes */
+  .bb__modes {
+    display: grid;
+    gap: 0.5rem;
+    border: 0;
+    padding: 0;
+  }
+  .bb__mode {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+    border: 1.5px solid var(--pdp-line);
+    border-radius: calc(var(--pdp-r) * 0.8);
+    background: var(--pdp-surface);
+    cursor: pointer;
+  }
+  .bb__mode:has(input:checked) {
+    border-color: var(--pdp-ink);
+  }
+  .bb__mode input {
+    accent-color: var(--pdp-ink);
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-top: 0.2rem;
+  }
+  .bb__mode-body {
+    display: grid;
+    gap: 0.2rem;
+    flex: 1;
+  }
+  .bb__mode-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .bb__mode-price {
+    margin-left: auto;
+    font-weight: 700;
+  }
+  .bb__mode small {
+    color: var(--pdp-muted);
+    font-size: 0.82rem;
+  }
+
+  /* buy row */
+  .bb__buy {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 0.25rem;
+  }
+  .bb__qty {
+    display: flex;
+    align-items: center;
+    border: 1.5px solid var(--pdp-line);
+    border-radius: var(--pdp-r);
+    background: var(--pdp-surface);
+  }
+  .bb__qty button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 100%;
+    min-height: 3.4rem;
+    cursor: pointer;
+  }
+  .bb__qty input {
+    width: 2.25rem;
+    border: 0;
+    background: none;
+    text-align: center;
+    font-weight: 650;
+    -moz-appearance: textfield;
+  }
+  .bb__qty input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+  }
+  .bb__atc {
+    flex: 1;
+  }
+  .bb__second {
+    display: grid;
+    gap: 0.4rem;
+    text-align: center;
+    font-size: 0.82rem;
+  }
+  .bb__toast {
+    padding: 0.7rem 0.9rem;
+    border-radius: calc(var(--pdp-r) * 0.7);
+    background: color-mix(in oklab, var(--pdp-accent) 12%, var(--pdp-surface));
+    font-size: 0.88rem;
+  }
+  .bb__ship {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    color: var(--pdp-muted);
+  }
+  .bb__ship-bar {
+    display: block;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--pdp-line);
+    overflow: hidden;
+  }
+  .bb__ship-bar span {
+    display: block;
+    height: 100%;
+    background: var(--pdp-accent);
+    transition: width 0.3s ease;
+  }
+  .bb__urgency {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: color-mix(in oklab, var(--pdp-accent) 45%, var(--pdp-ink));
+  }
+  .bb__info {
+    display: grid;
+    border: 1px solid var(--pdp-line);
+    border-radius: var(--pdp-r);
+    background: var(--pdp-surface);
+  }
+  .bb__info li {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+  .bb__info li + li {
+    border-top: 1px solid var(--pdp-line);
+  }
+  .bb__info :global(.icon) {
+    flex: none;
+    color: var(--pdp-accent);
+  }
+  .bb__info strong {
+    display: block;
+    font-size: 0.82rem;
+  }
+  .bb__trust {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+    gap: 0.75rem;
+    padding-top: 0.25rem;
+  }
+  .bb__trust li {
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    text-align: center;
+    font-size: 0.76rem;
+    font-weight: 550;
+    line-height: 1.3;
+    color: var(--pdp-muted);
+  }
+  .bb__trust :global(.icon) {
+    color: var(--pdp-ink);
+  }
+</style>

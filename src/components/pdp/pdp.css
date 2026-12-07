@@ -1,0 +1,168 @@
+/* ==========================================================================
+   PDP revamp base. Every value comes from the --pdp-* tokens that PdpLayout sets
+   from the store's Brand, so one component set renders 20 different brands.
+   ========================================================================== */
+.pdp-body {
+  background: var(--pdp-bg);
+  color: var(--pdp-ink);
+  font-family: var(--pdp-font-b);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.pdp-body [hidden] {
+  display: none !important;
+}
+.pdp-body :focus-visible {
+  outline: 2px solid var(--pdp-accent);
+  outline-offset: 3px;
+}
+.pdp-body h1,
+.pdp-body h2,
+.pdp-body h3 {
+  font-family: var(--pdp-font-h);
+  color: var(--pdp-ink);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.pdp-wrap {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 2.5rem);
+}
+.pdp-section {
+  padding-block: clamp(3rem, 2rem + 4vw, 5.5rem);
+}
+.pdp-section + .pdp-section {
+  border-top: 1px solid var(--pdp-line);
+}
+.pdp-h2 {
+  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.pdp-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pdp-muted);
+}
+.pdp-muted {
+  color: var(--pdp-muted);
+}
+.pdp-head {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: clamp(1.75rem, 1rem + 2vw, 2.75rem);
+  max-width: 44rem;
+}
+
+/* buttons */
+.pdp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.4rem;
+  padding: 0.9rem 1.6rem;
+  border: 1.5px solid var(--pdp-cta);
+  border-radius: var(--pdp-r);
+  background: var(--pdp-cta);
+  color: var(--pdp-cta-ink);
+  font-weight: 650;
+  font-size: 1.02rem;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition:
+    filter 0.18s ease,
+    transform 0.18s ease;
+}
+.pdp-btn:hover {
+  filter: brightness(1.12);
+}
+.pdp-btn:active {
+  transform: translateY(1px);
+}
+.pdp-btn[disabled] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.pdp-btn--ghost {
+  background: transparent;
+  color: var(--pdp-ink);
+  border-color: var(--pdp-ink);
+}
+.pdp-btn--ghost:hover {
+  filter: none;
+  background: color-mix(in oklab, var(--pdp-ink) 7%, transparent);
+}
+.pdp-btn--full {
+  width: 100%;
+}
+
+/* chips / badges */
+.pdp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--pdp-accent) 14%, var(--pdp-surface));
+  color: var(--pdp-ink);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+.pdp-card {
+  background: var(--pdp-surface);
+  border: 1px solid var(--pdp-line);
+  border-radius: var(--pdp-r);
+}
+
+/* stars (rating) */
+.pdp-stars {
+  display: inline-flex;
+  gap: 1px;
+  color: var(--pdp-ink);
+}
+
+/* "needs confirmation" marker on unverified facts (mockup notes mode) */
+.pdp-unv {
+  display: inline-block;
+  margin-left: 0.15em;
+  color: #b45309;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: help;
+}
+html[data-notes='off'] .pdp-unv,
+html[data-notes='off'] .pdp-note {
+  display: none;
+}
+.pdp-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px dashed #b45309;
+  border-radius: 6px;
+  color: #92400e;
+  background: #fffbeb;
+  font: 600 0.72rem/1.3 var(--font-sans-stack);
+  letter-spacing: 0.01em;
+}
+
+/* below-the-fold sections render lazily (no layout cost until near the viewport) */
+.pdp-lazy {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 800px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdp-body * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -39,9 +39,14 @@ For local and learning use only: it copies a real company's brand and copy, so d
   - `src/components/content/` + `src/content/`: case studies, blog, podcast and swipe files. `queries.ts` is the only place that sorts or relates entries.
   - `src/components/funnels/` + `src/data/funnels*.ts`: contact, proposal, diagnostic, assessment quiz and ROI calculator. Pure logic lives in `*.ts` next to the components.
   - `src/components/company/` + `src/data/company*.ts`: about, careers, privacy, AI info, FAQ directory and 404.
+  - `src/components/pdp/` + `src/data/pdp/`: PDP before/after redesigns for 20 Shopify prospects.
+    - One typed `PdpRevamp` per store in `src/data/pdp/stores/<slug>.ts`, rendered by `PdpPage.astro`. Brand theming comes only from `--pdp-*` vars that `PdpLayout` sets, and fonts come from `fontsFor()`.
+    - Images and screenshots live in `src/assets/pdp/<slug>/`: `img-N` for product images, `before-*`/`after-*.jpg` for screenshots.
+    - Honesty rule: shopper-facing claims are `Fact`s with `verified`; reviews are always labelled samples; `rating` appears only when the live store shows one.
+    - Routes: `/pdp-revamp/` (overview) and `/pdp-revamp/<slug>/compare/` use BaseLayout. `/pdp-revamp/<slug>/` is the branded live redesign: noindex, and excluded from the sitemap.
 - Forms are demos: there's no backend, and success messages say so. Each form script owns a unique `data-*` hook, so never reuse another form's hook.
 - Structured data goes through `jsonLd()` from `src/lib/text.ts`, never a raw `JSON.stringify` inside `set:html`.
-- `src/layouts/BaseLayout.astro`: the only place that owns `<head>`: SEO, fonts, vitals, service worker.
+- `src/components/layout/Head.astro`: the only place that owns `<head>` markup (SEO, fonts, JSON-LD). Both layouts (`BaseLayout`, `PdpLayout`) render it and load `@/scripts/perf` (vitals, service worker).
 - `src/styles/global.css`: design tokens and base styles. Use the tokens and don't hard-code colors.
 
 Client JS ships only as small vanilla `<script>` modules (bundled by Astro). Use `popover`, `<details>`

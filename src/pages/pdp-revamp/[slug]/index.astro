@@ -1,0 +1,25 @@
+---
+/** The live AFTER PDP for one prospect, themed as their own store. */
+import PdpLayout from '@/layouts/PdpLayout.astro';
+import PdpPage from '@/components/pdp/PdpPage.astro';
+import { revamps } from '@/data/pdp';
+import type { PdpRevamp } from '@/data/pdp/types';
+
+export function getStaticPaths() {
+  return revamps.map((revamp) => ({ params: { slug: revamp.store.slug }, props: { revamp } }));
+}
+interface Props {
+  revamp: PdpRevamp;
+}
+const { revamp } = Astro.props;
+const { store, product, brand } = revamp;
+---
+
+<PdpLayout
+  title={`${product.title} · ${store.name} (redesign mockup)`}
+  description={`CRO redesign mockup of the ${store.name} product page: ${revamp.strategy}`}
+  brand={brand}
+  bar={{ label: `After: ${store.name} PDP redesign (mockup)`, compareHref: `/pdp-revamp/${store.slug}/compare/`, originalHref: store.pdpUrl }}
+>
+  <PdpPage {revamp} />
+</PdpLayout>

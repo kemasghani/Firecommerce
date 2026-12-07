@@ -1,0 +1,36 @@
+---
+import type { Module } from '@/data/pdp/types';
+type Props = Extract<Module, { kind: 'cta' }>;
+const { title, body, label } = Astro.props;
+---
+
+<div class="cta">
+  <h2 class="pdp-h2">{title}</h2>
+  <p>{body}</p>
+  <a class="pdp-btn" href="#buy">{label}</a>
+</div>
+
+<style>
+  .cta {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    padding: clamp(2.5rem, 5vw, 4.5rem) 1.5rem;
+    border-radius: var(--pdp-r);
+    background: var(--pdp-ink);
+    color: var(--pdp-bg);
+    text-align: center;
+  }
+  .cta h2 {
+    color: var(--pdp-bg);
+  }
+  .cta p {
+    max-width: 36rem;
+    opacity: 0.85;
+  }
+  .cta .pdp-btn {
+    background: var(--pdp-bg);
+    color: var(--pdp-ink);
+    border-color: var(--pdp-bg);
+  }
+</style>

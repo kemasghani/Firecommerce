@@ -1,14 +1,12 @@
 ---
-import { jsonLd as serializeJsonLd } from '@/lib/text';
 /**
- * The single owner of <head>. Pages pass SEO props; everything performance-critical
- * (font preload, inlined CSS, deferred scripts) is decided here once.
+ * Site layout (SplitBase clone pages): top bar, header, footer.
+ * <head> markup (SEO, font preload, structured data) lives in Head.astro, shared with PdpLayout.
  */
-import { Font } from 'astro:assets';
+import Head from '@/components/layout/Head.astro';
 import TopBar from '@/components/layout/TopBar.astro';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
-import { site } from '@/data/site';
 import '@/styles/global.css';
 
 interface Props {
@@ -23,57 +21,13 @@ interface Props {
   hideTopBar?: boolean;
 }
 
-const {
-  title = site.defaultTitle,
-  description = site.defaultDescription,
-  image = '/og.png',
-  noindex = false,
-  jsonLd,
-  hideTopBar = false,
-} = Astro.props;
-
-const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
-const ogImage = new URL(image, Astro.site ?? site.url).href;
-
-const organization = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: site.name,
-  url: site.url,
-  foundingDate: String(site.foundingYear),
-  description: site.defaultDescription,
-};
-const structured = [organization, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+const { title, description, image, noindex = false, jsonLd, hideTopBar = false } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
-
-    <Font cssVariable="--font-sans" preload />
-
-    <meta name="theme-color" content="#f1eeea" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
-
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={site.name} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={ogImage} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
-
-    <script type="application/ld+json" set:html={serializeJsonLd(structured)} />
+    <Head {title} {description} {image} {noindex} {jsonLd} />
     <slot name="head" />
   </head>
   <body>

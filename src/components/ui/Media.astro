@@ -46,6 +46,9 @@ const {
   class: className,
 } = Astro.props;
 
+// Never ask for more pixels than the source has: Astro drops srcset widths above the original, so a
+// 900px request on a 600px image would leave every <source> with an empty srcset (browser falls back to the PNG/JPG).
+const renderWidth = src && width ? Math.min(width, src.width) : width;
 const tint = hue ?? hueFrom(label ?? alt ?? 'media');
 const style = [ratio && `aspect-ratio: ${ratio}`, `--h: ${tint}`].filter(Boolean).join('; ');
 const decorative = alt === '';
@@ -58,7 +61,7 @@ const decorative = alt === '';
         src={src}
         alt={alt}
         formats={['avif', 'webp']}
-        width={width}
+        width={renderWidth}
         sizes={sizes}
         priority={priority}
         fit={fit}

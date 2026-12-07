@@ -1,0 +1,76 @@
+---
+/** A before/after screenshot in a labelled frame. Full-page shots scroll inside the frame. */
+import Media from '@/components/ui/Media.astro';
+import { screenshot, type ShotName } from '@/data/pdp/assets';
+interface Props {
+  slug: string;
+  name: ShotName;
+  label: string;
+  alt: string;
+  scroll?: boolean;
+  priority?: boolean;
+}
+const { slug, name, label, alt, scroll = false, priority = false } = Astro.props;
+const src = screenshot(slug, name);
+const isAfter = name.startsWith('after');
+const mobile = name.includes('mobile');
+---
+
+<figure class:list={['shot', { 'shot--after': isAfter, 'shot--scroll': scroll, 'shot--mobile': mobile }]}>
+  <figcaption><span class="shot__tag">{isAfter ? 'After' : 'Before'}</span> {label}</figcaption>
+  <div class="shot__frame" tabindex={scroll ? 0 : undefined} role={scroll ? 'region' : undefined} aria-label={scroll ? `${isAfter ? 'After' : 'Before'}: ${label} (scrollable)` : undefined}>
+    {
+      src ? (
+        <Media {src} {alt} width={mobile ? 420 : 760} sizes={mobile ? '(min-width: 900px) 22vw, 45vw' : '(min-width: 900px) 46vw, 100vw'} {priority} />
+      ) : (
+        <Media alt={alt} label="Screenshot pending" ratio={mobile ? '390 / 844' : '1440 / 900'} variant="screen" />
+      )
+    }
+  </div>
+</figure>
+
+<style>
+  .shot {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.92rem;
+    color: var(--c-muted);
+  }
+  .shot__tag {
+    padding: 0.25rem 0.7rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-tan-500);
+    color: var(--c-ink-strong);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .shot--after .shot__tag {
+    background: var(--c-blue);
+    color: var(--c-white);
+  }
+  .shot__frame {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--c-line-soft);
+    background: var(--c-white);
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+  }
+  .shot--scroll .shot__frame {
+    max-height: min(78vh, 56rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .shot--mobile .shot__frame {
+    border-radius: 1.5rem;
+    border-width: 6px;
+    border-color: var(--c-device);
+  }
+</style>

@@ -1,0 +1,47 @@
+---
+/**
+ * Layout for the PDP revamp mockups and their report pages. Shares <head> with BaseLayout via Head.astro,
+ * but none of the SplitBase chrome: each page is themed by a `Brand` (colours, radius, font pair).
+ */
+import Head from '@/components/layout/Head.astro';
+import MockupBar from '@/components/pdp/MockupBar.astro';
+import type { Brand } from '@/data/pdp/types';
+import { fontPairs, fontsFor } from '@/data/pdp/fonts';
+import '@/styles/global.css';
+import '@/components/pdp/pdp.css';
+
+interface Props {
+  title: string;
+  description: string;
+  brand: Brand;
+  /** Mockup bar context. */
+  bar: { label: string; compareHref?: string; liveHref?: string; originalHref?: string };
+}
+const { title, description, brand, bar } = Astro.props;
+const c = brand.colors;
+const radius = { sharp: '0px', soft: '10px', round: '22px' }[brand.radius];
+const fp = fontPairs[brand.font];
+const vars = [
+  `--pdp-bg:${c.bg}`, `--pdp-surface:${c.surface}`, `--pdp-ink:${c.ink}`, `--pdp-muted:${c.muted}`,
+  `--pdp-line:${c.line}`, `--pdp-accent:${c.accent}`, `--pdp-cta:${c.cta}`, `--pdp-cta-ink:${c.ctaInk}`,
+  `--pdp-r:${radius}`, `--pdp-font-h:var(${fp.heading}),Georgia,serif`, `--pdp-font-b:var(${fp.body}),Arial,sans-serif`,
+].join(';');
+---
+
+<!doctype html>
+<html lang="en" style={vars} data-notes="on">
+  <head>
+    <Head {title} {description} noindex organization={false} fonts={fontsFor(brand.font)} preload={[{ weight: 600 }]} themeColor={c.bg} />
+    <script is:inline>
+      try { if (localStorage.getItem('pdp-notes') === 'off') document.documentElement.dataset.notes = 'off'; } catch {}
+    </script>
+  </head>
+  <body class="pdp-body">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <MockupBar {...bar} />
+    <slot />
+    <script>
+      import '@/scripts/perf';
+    </script>
+  </body>
+</html>

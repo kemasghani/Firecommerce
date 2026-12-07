@@ -1,0 +1,49 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import type { Module } from '@/data/pdp/types';
+type Props = Extract<Module, { kind: 'benefits' }>;
+const { title, items } = Astro.props;
+---
+
+<div class="pdp-head"><h2 class="pdp-h2">{title}</h2></div>
+<ul class="ben" role="list">
+  {
+    items.map((it) => (
+      <li class="ben__item">
+        <span class="ben__icon"><Icon name={it.icon} size={24} /></span>
+        <h3 class="ben__t">{it.title}</h3>
+        <p class="pdp-muted">{it.body}</p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .ben {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: clamp(1rem, 2vw, 1.75rem);
+  }
+  .ben__item {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    padding: 1.5rem;
+    background: var(--pdp-surface);
+    border: 1px solid var(--pdp-line);
+    border-radius: var(--pdp-r);
+  }
+  .ben__icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--pdp-accent) 14%, var(--pdp-surface));
+    color: var(--pdp-ink);
+  }
+  .ben__t {
+    font-size: 1.15rem;
+    line-height: 1.25;
+  }
+</style>

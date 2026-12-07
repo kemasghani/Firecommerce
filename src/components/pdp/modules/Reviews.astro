@@ -1,0 +1,127 @@
+---
+import { ratingText } from '@/data/pdp/format';
+/**
+ * Review module. Real rating summary only if scraped from the live store (product.rating).
+ * Sample cards are design placeholders and are always labelled as such: we never present invented
+ * reviews as real customer reviews.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import type { Module, Product } from '@/data/pdp/types';
+type Props = Extract<Module, { kind: 'reviews' }> & { rating?: Product['rating'] };
+const { title, samples, rating } = Astro.props;
+const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(n));
+---
+
+<div class="rv">
+  <div class="rv__summary">
+    <h2 class="pdp-h2">{title}</h2>
+    {
+      rating ? (
+        <div class="rv__score">
+          <p class="rv__avg">{ratingText(rating.average)}</p>
+          <p class="pdp-stars" role="img" aria-label={`${ratingText(rating.average)} out of 5 stars`}>
+            {stars(rating.average).map((on) => (
+              <Icon name="star" size={18} class={on ? '' : 'rv__off'} />
+            ))}
+          </p>
+          <p class="pdp-muted">Based on {rating.count.toLocaleString('en-US')} reviews on {rating.source}</p>
+        </div>
+      ) : (
+        <p class="pdp-muted">No reviews show on this product page yet. Collecting photo reviews (Judge.me, Okendo, Yotpo) with a post-delivery email is one of the recommendations.</p>
+      )
+    }
+    <p><span class="pdp-note">Sample cards below are placeholder copy, not real customer reviews</span></p>
+  </div>
+  <ul class="rv__list" role="list">
+    {
+      samples.map((s) => (
+        <li class="rv__card">
+          <p class="pdp-stars" role="img" aria-label={`${s.rating} out of 5 stars`}>
+            {stars(s.rating).map((on) => (
+              <Icon name="star" size={14} class={on ? '' : 'rv__off'} />
+            ))}
+          </p>
+          <h3>{s.title}</h3>
+          <p>{s.body}</p>
+          <p class="rv__who">
+            <span class="rv__sample">Sample</span> {s.name}
+            {s.meta && <span class="pdp-muted"> · {s.meta}</span>}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .rv {
+    display: grid;
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
+  }
+  .rv__summary {
+    display: grid;
+    gap: 1rem;
+    position: sticky;
+    top: 1.5rem;
+  }
+  .rv__score {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .rv__avg {
+    font-family: var(--pdp-font-h);
+    font-size: 3.4rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .rv :global(.rv__off) {
+    opacity: 0.22;
+  }
+  .rv__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1rem;
+  }
+  .rv__card {
+    display: grid;
+    align-content: start;
+    gap: 0.55rem;
+    padding: 1.4rem;
+    background: var(--pdp-surface);
+    border: 1px dashed var(--pdp-line);
+    border-radius: var(--pdp-r);
+  }
+  .rv__card h3 {
+    font-family: var(--pdp-font-b);
+    font-size: 1rem;
+    font-weight: 650;
+  }
+  .rv__card > p:not(.pdp-stars):not(.rv__who) {
+    font-size: 0.93rem;
+    opacity: 0.88;
+  }
+  .rv__who {
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .rv__sample {
+    display: inline-block;
+    margin-right: 0.3rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 4px;
+    background: var(--pdp-line);
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  @media (max-width: 800px) {
+    .rv {
+      grid-template-columns: 1fr;
+    }
+    .rv__summary {
+      position: static;
+    }
+  }
+</style>

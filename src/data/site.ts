@@ -30,6 +30,7 @@ export const serviceLinks: Link[] = [
 
 export const mainNav: Link[] = [
   { label: 'Case Studies', href: '/case-studies' },
+  { label: 'Before/After', href: '/pdp-revamp' },
   { label: 'Podcast', href: '/minds-of-ecommerce-podcast' },
   { label: 'Blog', href: '/blog' },
   { label: 'Swipe Files', href: '/swipe-files' },
@@ -54,6 +55,7 @@ export const footerColumns: { title: string; links: Link[] }[] = [
       { label: 'Shopify CRO', href: '/shopify-cro-agency' },
       { label: 'CRO Audit', href: '/cro-audit' },
       { label: 'Website & Landing Page Teardowns', href: '/landing-page-teardowns' },
+      { label: 'PDP Before/After (20 Shopify stores)', href: '/pdp-revamp' },
     ],
   },
   {

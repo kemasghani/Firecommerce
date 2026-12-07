@@ -1,0 +1,101 @@
+---
+/** The CRO change log: what changed, why, and the research behind it. */
+import type { Change } from '@/data/pdp/types';
+interface Props {
+  changes: Change[];
+}
+const { changes } = Astro.props;
+---
+
+<ol class="cl" role="list">
+  {
+    changes.map((c, i) => (
+      <li class="cl__item">
+        <span class="cl__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <div class="cl__body">
+          <p class="cl__area">{c.area}</p>
+          <div class="cl__ba">
+            <p>
+              <strong>Before</strong> {c.before}
+            </p>
+            <p>
+              <strong>After</strong> {c.after}
+            </p>
+          </div>
+          <p class="cl__why">{c.why}</p>
+          {c.evidence && <p class="cl__ev">{c.evidence}</p>}
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .cl {
+    display: grid;
+    gap: 1rem;
+  }
+  .cl__item {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1.5rem;
+    background: var(--c-bg-soft);
+    border: 1px solid var(--c-line-soft);
+    border-radius: var(--radius);
+  }
+  .cl__n {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--c-sienna-text);
+  }
+  .cl__body {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .cl__area {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--c-ink-strong);
+  }
+  .cl__ba {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .cl__ba p {
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--c-bg);
+    font-size: 0.95rem;
+    color: var(--c-body);
+  }
+  .cl__ba p:last-child {
+    background: color-mix(in oklab, var(--c-blue) 8%, var(--c-white));
+  }
+  .cl__ba strong {
+    display: block;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c-ink-strong);
+  }
+  .cl__why {
+    color: var(--c-ink);
+  }
+  .cl__ev {
+    font-size: 0.85rem;
+    color: var(--c-muted);
+    border-left: 2px solid var(--c-sienna);
+    padding-left: 0.75rem;
+  }
+  @media (max-width: 700px) {
+    .cl__item {
+      grid-template-columns: 1fr;
+      padding: 1.1rem;
+    }
+    .cl__ba {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

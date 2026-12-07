@@ -1,0 +1,50 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import type { Module } from '@/data/pdp/types';
+type Props = Extract<Module, { kind: 'included' }>;
+const { title, items } = Astro.props;
+---
+
+<div class="pdp-head"><p class="pdp-eyebrow">In the box</p><h2 class="pdp-h2">{title}</h2></div>
+<ul class="inc" role="list">
+  {
+    items.map((it) => (
+      <li>
+        <span class="inc__icon"><Icon name="box" size={20} /></span>
+        <span>
+          <strong>{it.label}</strong>
+          {it.detail && <small class="pdp-muted">{it.detail}</small>}
+        </span>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .inc {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 0.75rem;
+  }
+  .inc li {
+    display: flex;
+    gap: 0.85rem;
+    align-items: flex-start;
+    padding: 1.1rem 1.2rem;
+    background: var(--pdp-surface);
+    border: 1px solid var(--pdp-line);
+    border-radius: var(--pdp-r);
+  }
+  .inc li > span:last-child {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .inc small {
+    font-size: 0.84rem;
+  }
+  .inc__icon {
+    color: var(--pdp-accent);
+    flex: none;
+    margin-top: 0.1rem;
+  }
+</style>

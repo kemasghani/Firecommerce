@@ -1,0 +1,96 @@
+---
+/**
+ * Sticky buy bar (Rhode-style): slides up once the main CTA has scrolled out of view, so the
+ * primary action is always one tap away on long PDPs. Its button submits the same #buy form.
+ * Hidden (and inert) until pdp.ts reveals it; without JS it never appears.
+ */
+import Media from '@/components/ui/Media.astro';
+import { productImage } from '@/data/pdp/assets';
+import { money } from '@/data/pdp/format';
+import type { BuyBox, Product } from '@/data/pdp/types';
+interface Props {
+  slug: string;
+  product: Product;
+  buy: BuyBox;
+}
+const { slug, product: p, buy } = Astro.props;
+const v = p.variants.find((x) => x.available) ?? p.variants[0]!;
+const price = v.price * (1 - (buy.purchaseModes?.[0]?.discount ?? 0));
+---
+
+<div class="sb" data-sticky inert aria-hidden="true">
+  <div class="pdp-wrap sb__inner">
+    <div class="sb__thumb">
+      <Media src={productImage(slug, 'n' in p.images[0]! ? p.images[0].n : 1)} alt="" ratio="1 / 1" width={56} sizes="56px" />
+    </div>
+    <div class="sb__text">
+      <p class="sb__title">{p.title}</p>
+      <p class="sb__sel" data-sticky-sel>{v.options.join(' · ')}</p>
+    </div>
+    <span class="sb__price" data-sticky-price>{price > 0 ? money(price, p.currency) : ""}</span>
+    <button type="submit" form="buy" class="pdp-btn sb__btn" data-sticky-btn disabled={!v.available}>{v.available ? buy.ctaLabel : 'Sold out'}</button>
+  </div>
+</div>
+
+<style>
+  .sb {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 40;
+    padding-block: 0.6rem calc(0.6rem + env(safe-area-inset-bottom));
+    background: color-mix(in oklab, var(--pdp-surface) 96%, transparent);
+    border-top: 1px solid var(--pdp-line);
+    box-shadow: 0 -10px 30px -18px rgb(0 0 0 / 0.35);
+    translate: 0 110%;
+    transition: translate 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sb.is-on {
+    translate: 0 0;
+  }
+  .sb__inner {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  .sb__thumb {
+    width: 3.5rem;
+    flex: none;
+    border-radius: calc(var(--pdp-r) * 0.5);
+    overflow: hidden;
+  }
+  .sb__text {
+    flex: 1;
+    min-width: 0;
+  }
+  .sb__title {
+    font-weight: 650;
+    font-size: 0.92rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sb__sel {
+    font-size: 0.78rem;
+    color: var(--pdp-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sb__price {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .sb__btn {
+    min-height: 2.9rem;
+    padding-inline: 1.4rem;
+  }
+  @media (max-width: 640px) {
+    .sb__thumb,
+    .sb__sel {
+      display: none;
+    }
+    .sb__btn {
+      padding-inline: 1rem;
+    }
+  }
+</style>

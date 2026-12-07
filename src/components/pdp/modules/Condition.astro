@@ -1,0 +1,106 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import FactText from '../FactText.astro';
+import type { Module } from '@/data/pdp/types';
+type Props = Extract<Module, { kind: 'condition' }>;
+const { title, grade, gradeScale, items, note } = Astro.props;
+---
+
+<div class="cond">
+  <div class="cond__grade pdp-card">
+    <p class="pdp-eyebrow"><Icon name="badge-check" size={14} /> Condition grade</p>
+    <p class="cond__g">{grade}</p>
+    {
+      gradeScale && (
+        <ol class="cond__scale" role="list" aria-label="Grading scale">
+          {gradeScale.map((g) => (
+            <li class:list={{ 'is-on': g === grade }}>{g}</li>
+          ))}
+        </ol>
+      )
+    }
+  </div>
+  <div class="cond__body">
+    <h2 class="pdp-h2">{title}</h2>
+    <dl class="cond__list">
+      {
+        items.map((it) => (
+          <div>
+            <dt>{it.label}</dt>
+            <dd>{it.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    {note && <p class="pdp-muted"><FactText fact={note} /></p>}
+  </div>
+</div>
+
+<style>
+  .cond {
+    display: grid;
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
+  }
+  .cond__grade {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.75rem;
+  }
+  .cond__grade .pdp-eyebrow {
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: center;
+  }
+  .cond__g {
+    font-family: var(--pdp-font-h);
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+  .cond__scale {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    font-size: 0.72rem;
+  }
+  .cond__scale li {
+    padding: 0.25rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid var(--pdp-line);
+    color: var(--pdp-muted);
+  }
+  .cond__scale li.is-on {
+    background: var(--pdp-ink);
+    border-color: var(--pdp-ink);
+    color: var(--pdp-bg);
+  }
+  .cond__body {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .cond__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--pdp-line);
+  }
+  .cond__list div {
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--pdp-line);
+    padding-right: 1rem;
+  }
+  .cond__list dt {
+    font-size: 0.78rem;
+    color: var(--pdp-muted);
+  }
+  .cond__list dd {
+    font-weight: 600;
+  }
+  @media (max-width: 800px) {
+    .cond {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

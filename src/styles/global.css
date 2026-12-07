@@ -5,6 +5,8 @@
   /* surfaces */
   --c-bg: #f1eeea;
   --c-bg-soft: #f8f5f0;
+  --c-white: #fff;
+  --c-device: #1c1d22; /* phone-frame bezel around mobile screenshots */
   --c-card: #ebe3da;
   --c-tan-300: #ede4da;
   --c-tan-400: #e5dbd0;

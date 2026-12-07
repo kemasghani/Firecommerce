@@ -1,0 +1,77 @@
+---
+/**
+ * The single owner of <head> markup. Every layout renders this, so SEO, font preload and
+ * structured data are decided in one place.
+ */
+import { Font } from 'astro:assets';
+import { jsonLd as serializeJsonLd } from '@/lib/text';
+import { site } from '@/data/site';
+import type { FontPreload, FontVar } from '@/lib/fonts';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Absolute or root-relative OG image. */
+  image?: string;
+  noindex?: boolean;
+  /** Extra JSON-LD objects for this page. */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** Include the site Organization JSON-LD (off for third-party mockup pages). */
+  organization?: boolean;
+  /** Font cssVariables (from astro.config `fonts`) this page uses; the first one is preloaded. */
+  fonts?: FontVar[];
+  /** What to preload of the first font: every file by default, or e.g. `[{ weight: 600 }]` for just the heading weight. */
+  preload?: FontPreload;
+  themeColor?: string;
+}
+
+const {
+  title = site.defaultTitle,
+  description = site.defaultDescription,
+  image = '/og.png',
+  noindex = false,
+  jsonLd,
+  organization = true,
+  fonts = ['--font-sans'],
+  themeColor = '#f1eeea', preload = true } = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+const ogImage = new URL(image, Astro.site ?? site.url).href;
+
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.name,
+  url: site.url,
+  foundingDate: String(site.foundingYear),
+  description: site.defaultDescription,
+};
+const extra = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const structured = organization ? [org, ...extra] : extra;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+{fonts.map((v, i) => <Font cssVariable={v} preload={i === 0 ? preload : false} />)}
+
+<meta name="theme-color" content={themeColor} />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+{structured.length > 0 && <script type="application/ld+json" set:html={serializeJsonLd(structured)} />}

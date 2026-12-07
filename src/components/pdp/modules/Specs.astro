@@ -1,0 +1,64 @@
+---
+import type { Module } from '@/data/pdp/types';
+type Props = Extract<Module, { kind: 'specs' }>;
+const { title, groups } = Astro.props;
+---
+
+<div class="pdp-head"><h2 class="pdp-h2">{title}</h2></div>
+<div class="specs">
+  {
+    groups.map((g, i) => (
+      <details class="specs__group" open={i < 2}>
+        <summary>{g.name}</summary>
+        <table>
+          <tbody>
+            {g.rows.map(([k, v]) => (
+              <tr>
+                <th scope="row">{k}</th>
+                <td>{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .specs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+  .specs__group {
+    background: var(--pdp-surface);
+    border: 1px solid var(--pdp-line);
+    border-radius: var(--pdp-r);
+    overflow: hidden;
+  }
+  .specs summary {
+    padding: 1rem 1.25rem;
+    font-weight: 650;
+    cursor: pointer;
+    list-style-position: inside;
+  }
+  .specs table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  .specs th,
+  .specs td {
+    padding: 0.7rem 1.25rem;
+    border-top: 1px solid var(--pdp-line);
+    text-align: left;
+    vertical-align: top;
+  }
+  .specs th {
+    width: 42%;
+    font-weight: 500;
+    color: var(--pdp-muted);
+  }
+</style>

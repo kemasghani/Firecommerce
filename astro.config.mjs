@@ -44,7 +44,28 @@ export default defineConfig({
         ],
       },
     },
+    // PDP revamp mockups (/pdp-revamp): one heading + body pair per store category. Downloaded from Google
+    // at build time and self-hosted; each page emits <Font> only for its own pair (src/data/pdp/fonts.ts).
+    ...[
+      ['Playfair Display', '--font-playfair', [400, 600, 700], 'serif'],
+      ['DM Sans', '--font-dmsans', [400, 500, 600, 700]],
+      ['Cormorant Garamond', '--font-cormorant', [500, 600, 700], 'serif'],
+      ['Montserrat', '--font-montserrat', [400, 500, 600, 700]],
+      ['Barlow Condensed', '--font-barlow-condensed', [600, 700, 800]],
+      ['Barlow', '--font-barlow', [400, 500, 600, 700]],
+      ['Manrope', '--font-manrope', [400, 500, 600, 700, 800]],
+      ['Fraunces', '--font-fraunces', [500, 600, 700], 'serif'],
+    ].map(([name, cssVariable, weights, generic = 'sans-serif']) => ({
+      provider: fontProviders.google(),
+      name: /** @type {string} */ (name),
+      cssVariable: /** @type {string} */ (cssVariable),
+      weights: /** @type {[number, ...number[]]} */ (weights),
+      styles: /** @type {['normal']} */ (['normal']),
+      subsets: /** @type {['latin']} */ (['latin']),
+      fallbacks: /** @type {[string]} */ ([generic]),
+    })),
   ],
 
-  integrations: [sitemap()],
+  // The PDP revamp pages are private pitch mockups of other brands: keep them out of the sitemap (and noindex).
+  integrations: [sitemap({ filter: (page) => !page.includes('/pdp-revamp') })],
 });

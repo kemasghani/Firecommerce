@@ -1,0 +1,223 @@
+---
+/** Before vs after for one prospect, inside the FireCommerce site: screenshots + CRO change log. */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Shot from '@/components/pdp/report/Shot.astro';
+import ChangeLog from '@/components/pdp/report/ChangeLog.astro';
+import { revamps, priorityLabel } from '@/data/pdp';
+import type { PdpRevamp } from '@/data/pdp/types';
+
+export function getStaticPaths() {
+  return revamps.map((revamp, i) => ({
+    params: { slug: revamp.store.slug },
+    props: { revamp, index: i, prev: revamps[i - 1], next: revamps[i + 1] },
+  }));
+}
+interface Props {
+  revamp: PdpRevamp;
+  index: number;
+  prev?: PdpRevamp;
+  next?: PdpRevamp;
+}
+const { revamp, index, prev, next } = Astro.props;
+const { store, product, changes, strategy } = revamp;
+const meta = [store.country, product.collection, store.theme, store.revenue && `${store.revenue} est. revenue`].filter(Boolean);
+---
+
+<BaseLayout title={`${store.name}: PDP before & after | FireCommerce`} description={`CRO redesign of the ${store.name} product page: ${strategy}`} noindex>
+  <section class="section cmp-hero">
+    <div class="container cmp-hero__inner">
+      <p class="eyebrow"><a href="/pdp-revamp/">PDP Before/After</a> · #{index + 1} of {revamps.length} · {priorityLabel(store.priority)}</p>
+      <h1 class="h1">{store.name}: product page, before & after</h1>
+      <p class="lead measure">{strategy}</p>
+      <ul class="cmp-hero__meta" role="list">{meta.map((m) => <li>{m}</li>)}</ul>
+      <p class="cmp-hero__audit"><strong>Audit note (from the prospect list):</strong> {store.auditNote}</p>
+      <div class="cmp-hero__ctas">
+        <Button href={`/pdp-revamp/${store.slug}/`} size="lg" icon="arrow-right">Open the live redesign</Button>
+        <Button href={store.pdpUrl} variant="outline" size="lg" icon="external" target="_blank" rel="noopener noreferrer">Original PDP</Button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--flush-top" aria-labelledby="shots-title">
+    <div class="container">
+      <div class="cmp-bar">
+        <h2 id="shots-title" class="h2">{product.title}</h2>
+        <div class="cmp-tabs" role="radiogroup" aria-label="Device">
+          <label><input type="radio" name="device" value="desktop" checked /> <span>Desktop</span></label>
+          <label><input type="radio" name="device" value="mobile" /> <span>Mobile</span></label>
+        </div>
+      </div>
+
+      <div class="cmp-view cmp-view--desktop">
+        <h3 class="cmp-sub">Above the fold (1440 × 900)</h3>
+        <div class="cmp-pair">
+          <Shot slug={store.slug} name="before-desktop-fold" label="Live store today" alt={`${store.name} product page before, desktop first screen`} priority />
+          <Shot slug={store.slug} name="after-desktop-fold" label="FireCommerce redesign" alt={`${store.name} product page after redesign, desktop first screen`} />
+        </div>
+        <h3 class="cmp-sub">Full page <span>(scroll inside each frame)</span></h3>
+        <div class="cmp-pair">
+          <Shot slug={store.slug} name="before-desktop-full" label="Live store today" alt={`${store.name} full product page before, desktop`} scroll />
+          <Shot slug={store.slug} name="after-desktop-full" label="FireCommerce redesign" alt={`${store.name} full product page after redesign, desktop`} scroll />
+        </div>
+      </div>
+
+      <div class="cmp-view cmp-view--mobile">
+        <h3 class="cmp-sub">Mobile first screen and full page (390 px)</h3>
+        <div class="cmp-pair cmp-pair--mobile">
+          <Shot slug={store.slug} name="before-mobile-fold" label="Before, first screen" alt={`${store.name} product page before, mobile first screen`} />
+          <Shot slug={store.slug} name="after-mobile-fold" label="After, first screen" alt={`${store.name} product page after, mobile first screen`} />
+          <Shot slug={store.slug} name="before-mobile-full" label="Before, full page" alt={`${store.name} full product page before, mobile`} scroll />
+          <Shot slug={store.slug} name="after-mobile-full" label="After, full page" alt={`${store.name} full product page after, mobile`} scroll />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section cmp-log" aria-labelledby="log-title">
+    <div class="container container--narrow">
+      <p class="eyebrow">CRO change log</p>
+      <h2 id="log-title" class="h2">What we changed, and why</h2>
+      <p class="lead">{changes.length} changes, most impactful first. Items marked with an orange asterisk on the live redesign are proposed copy we would confirm with {store.name} before launch.</p>
+      <ChangeLog {changes} />
+    </div>
+  </section>
+
+  <nav class="section section--flush-top" aria-label="Other prospects">
+    <div class="container cmp-pn">
+      {prev ? <a href={`/pdp-revamp/${prev.store.slug}/compare/`}><Icon name="arrow-right" size={16} class="cmp-pn__back" /> {prev.store.name}</a> : <span />}
+      <a href="/pdp-revamp/">All 20 prospects</a>
+      {next ? <a href={`/pdp-revamp/${next.store.slug}/compare/`}>{next.store.name} <Icon name="arrow-right" size={16} /></a> : <span />}
+    </div>
+  </nav>
+</BaseLayout>
+
+<style>
+  .cmp-hero__inner {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+  }
+  .cmp-hero .eyebrow a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .cmp-hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .cmp-hero__meta li {
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--c-line-soft);
+    border-radius: var(--radius-pill);
+    font-size: 0.88rem;
+    color: var(--c-muted);
+    background: var(--c-bg-soft);
+  }
+  .cmp-hero__audit {
+    max-width: 52rem;
+    padding: 1rem 1.25rem;
+    border-left: 3px solid var(--c-sienna);
+    background: var(--c-bg-soft);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    color: var(--c-body);
+  }
+  .cmp-hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+  .cmp-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .cmp-tabs {
+    display: inline-flex;
+    padding: 0.3rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-tan-300);
+  }
+  .cmp-tabs input {
+    position: absolute;
+    opacity: 0;
+  }
+  .cmp-tabs span {
+    display: inline-block;
+    padding: 0.6rem 1.3rem;
+    border-radius: var(--radius-pill);
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--c-muted);
+  }
+  .cmp-tabs input:checked + span {
+    background: var(--c-white);
+    color: var(--c-ink-strong);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
+  }
+  .cmp-tabs input:focus-visible + span {
+    outline: 2px solid var(--c-blue);
+    outline-offset: 2px;
+  }
+  .cmp-view--mobile {
+    display: none;
+  }
+  .section:has(input[value='mobile']:checked) .cmp-view--mobile {
+    display: block;
+  }
+  .section:has(input[value='mobile']:checked) .cmp-view--desktop {
+    display: none;
+  }
+  .cmp-sub {
+    margin: 2rem 0 1rem;
+    font-size: 1.15rem;
+    font-weight: 500;
+  }
+  .cmp-sub span {
+    color: var(--c-muted);
+    font-size: 0.9rem;
+  }
+  .cmp-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(1rem, 2.5vw, 2rem);
+    align-items: start;
+  }
+  .cmp-pair--mobile {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .cmp-log .container {
+    display: grid;
+    gap: 1rem;
+  }
+  .cmp-pn {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .cmp-pn a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--c-blue);
+    font-weight: 500;
+  }
+  .cmp-pn :global(.cmp-pn__back) {
+    rotate: 180deg;
+  }
+  @media (max-width: 900px) {
+    .cmp-pair {
+      grid-template-columns: 1fr;
+    }
+    .cmp-pair--mobile {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

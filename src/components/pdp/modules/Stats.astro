@@ -1,0 +1,45 @@
+---
+import type { Module } from '@/data/pdp/types';
+type Props = Extract<Module, { kind: 'stats' }>;
+const { items } = Astro.props;
+---
+
+<dl class="stats">
+  {
+    items.map((s) => (
+      <div class="stats__item">
+        <dt class="stats__v">
+          {s.value}
+          {!s.verified && <span class="pdp-unv" title="Proposed: confirm with the store">*</span>}
+        </dt>
+        <dd class="pdp-muted">{s.label}</dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 1rem;
+  }
+  .stats__item {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1.4rem 1.25rem;
+    border-radius: var(--pdp-r);
+    background: var(--pdp-surface);
+    border: 1px solid var(--pdp-line);
+    text-align: center;
+  }
+  .stats__v {
+    font-family: var(--pdp-font-h);
+    font-size: clamp(1.8rem, 1.4rem + 1.5vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .stats dd {
+    font-size: 0.88rem;
+  }
+</style>

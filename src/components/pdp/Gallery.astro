@@ -1,0 +1,195 @@
+---
+/**
+ * Product gallery: a scroll-snap track (swipe on mobile) plus a thumbnail rail on desktop.
+ * Works without JS (native horizontal scroll); pdp.ts adds thumb sync, the counter and prev/next.
+ * The first image is the LCP element: eager + fetchpriority=high, never lazy (grip.tools / Web Almanac).
+ */
+import Media from '@/components/ui/Media.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { productImage } from '@/data/pdp/assets';
+import type { PdpImage } from '@/data/pdp/types';
+
+interface Props {
+  slug: string;
+  images: PdpImage[];
+  badges?: string[];
+}
+const { slug, images, badges = [] } = Astro.props;
+const metas = images.map((im) => ('n' in im ? productImage(slug, im.n) : undefined));
+const first = metas[0];
+if (!first) throw new Error(`[pdp] ${slug}: the first gallery slot must be a real image`);
+const single = images.length < 2;
+// One box ratio for the whole track (from the first image, clamped 3:4 … 1:1) so slides never jump.
+const r = Math.min(1, Math.max(0.75, first.width / first.height));
+const ratio = `${Math.round(r * 1000)} / 1000`;
+---
+
+<div class:list={['gal', { 'gal--single': single }]} data-gallery>
+  <ul class="gal__thumbs" role="list">
+    {
+      images.map((im, i) => (
+        <li>
+          <button type="button" class="gal__thumb" data-thumb={i} aria-label={`Show image ${i + 1}: ${'n' in im ? im.alt : im.recommend}`} aria-current={i === 0 ? 'true' : undefined}>
+            <Media src={metas[i]} alt="" label={'n' in im ? undefined : 'Shot'} ratio="1 / 1" width={96} sizes="96px" />
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="gal__stage">
+    {
+      badges.length > 0 && (
+        <div class="gal__badges">
+          {badges.map((b) => (
+            <span class="pdp-badge">{b}</span>
+          ))}
+        </div>
+      )
+    }
+    <ul class="gal__track" role="list" data-track aria-label="Product images" tabindex="0">
+      {
+        images.map((im, i) => (
+          <li class="gal__slide" data-slide={i} aria-label={`${i + 1} of ${images.length}`}>
+            {'n' in im ? (
+              <Media src={metas[i]} alt={im.alt} ratio={ratio} fit="cover" priority={i === 0} width={900} sizes="(min-width: 1000px) 46vw, 100vw" />
+            ) : (
+              <div class="gal__rec">
+                <Media alt={`Recommended shot: ${im.recommend}`} label={`Recommended shot: ${im.recommend}`} ratio={ratio} />
+                <span class="pdp-note gal__rec-note">New photo to produce: {im.role}</span>
+              </div>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+    <div class="gal__ctrl" aria-hidden="true">
+      <button type="button" class="gal__nav" data-prev tabindex="-1"><Icon name="chevron-left" size={20} /></button>
+      <span class="gal__count"><span data-count>1</span> / {images.length}</span>
+      <button type="button" class="gal__nav" data-next tabindex="-1"><Icon name="chevron-right" size={20} /></button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .gal {
+    display: grid;
+    grid-template-columns: 5.25rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+  .gal--single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gal--single .gal__thumbs,
+  .gal--single .gal__ctrl {
+    display: none;
+  }
+  .gal__rec {
+    position: relative;
+  }
+  .gal__rec-note {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+  }
+  .gal__thumbs {
+    display: grid;
+    gap: 0.6rem;
+    max-height: 44rem;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .gal__thumb {
+    display: block;
+    width: 100%;
+    border: 1.5px solid transparent;
+    border-radius: calc(var(--pdp-r) * 0.6);
+    overflow: hidden;
+    opacity: 0.7;
+    transition:
+      opacity 0.18s,
+      border-color 0.18s;
+  }
+  .gal__thumb:hover,
+  .gal__thumb[aria-current='true'] {
+    opacity: 1;
+  }
+  .gal__thumb[aria-current='true'] {
+    border-color: var(--pdp-ink);
+  }
+  .gal__stage {
+    position: relative;
+    border-radius: var(--pdp-r);
+    overflow: hidden;
+    background: var(--pdp-surface);
+  }
+  .gal__badges {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .gal__track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .gal__track::-webkit-scrollbar {
+    display: none;
+  }
+  .gal__slide {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+  }
+  .gal__ctrl {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.92);
+    color: #16181d;
+    font-size: 0.8rem;
+    font-weight: 600;
+    box-shadow: 0 4px 14px -6px rgb(0 0 0 / 0.3);
+  }
+  .gal__count {
+    min-width: 3rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .gal__nav {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    color: inherit;
+    cursor: pointer;
+  }
+  .gal__nav:hover {
+    background: rgb(0 0 0 / 0.07);
+  }
+  @media (max-width: 999px) {
+    .gal {
+      grid-template-columns: 1fr;
+      margin-inline: calc(clamp(1rem, 3vw, 2.5rem) * -1);
+    }
+    .gal__thumbs {
+      display: none;
+    }
+    .gal__stage {
+      border-radius: 0;
+    }
+  }
+</style>
