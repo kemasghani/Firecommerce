@@ -7,12 +7,10 @@
  * driven by pointer events on the handle only, so touch scrolling inside the frame keeps working.
  * Without JS it simply shows half and half.
  *
- * Each page is a stack of tiles (`tilesOf`, src/data/pdp/tiles.ts), rendered as plain lazy <img>s via
- * getImage rather than <Media>: a <picture> with three formats per tile would triple the markup for 20+
- * tiles per page, and the tiles only ever need one format. The live page is usually shorter than ours, so
+ * Each page is a stack of tiles (`tilesOf` + `tileSources`, src/data/pdp/tiles.ts) as plain lazy <img>s. The live page is usually shorter than ours, so
  * its column ends with an "end of the live page" marker instead of blank white.
  */
-import { getImage } from 'astro:assets';
+import { tileSources } from '@/data/pdp/tiles';
 import Icon from '@/components/ui/Icon.astro';
 
 interface Props {
@@ -28,14 +26,7 @@ interface Props {
 
 const { before, after, subject, device = 'phone', url, class: className } = Astro.props;
 const maxWidth = device === 'phone' ? 640 : 1100;
-const render = (tiles: ImageMetadata[]) =>
-  Promise.all(
-    tiles.map(async (t) => {
-      const img = await getImage({ src: t, width: Math.min(maxWidth, t.width), format: 'webp', quality: 78 });
-      return { src: img.src, width: img.attributes.width ?? t.width, height: img.attributes.height ?? t.height };
-    }),
-  );
-const [beforeTiles, afterTiles] = await Promise.all([render(before), render(after)]);
+const [beforeTiles, afterTiles] = await Promise.all([tileSources(before, maxWidth), tileSources(after, maxWidth)]);
 ---
 
 <div class:list={['cmp', `cmp--${device}`, className]} data-cmp style="--pos: 50%">

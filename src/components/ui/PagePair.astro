@@ -6,6 +6,7 @@
  * `bar` pins our sticky buy bar to the bottom of the redesign's screen, the way a shopper sees it on a phone.
  */
 import { getImage } from 'astro:assets';
+import { tileSources } from '@/data/pdp/tiles';
 
 interface Props {
   before: ImageMetadata[];
@@ -17,14 +18,7 @@ interface Props {
 }
 
 const { before, after, bar, subject, class: className } = Astro.props;
-const render = (tiles: ImageMetadata[]) =>
-  Promise.all(
-    tiles.map(async (t) => {
-      const img = await getImage({ src: t, width: Math.min(640, t.width), format: 'webp', quality: 78 });
-      return { src: img.src, width: img.attributes.width ?? t.width, height: img.attributes.height ?? t.height };
-    }),
-  );
-const [b, a] = await Promise.all([render(before), render(after)]);
+const [b, a] = await Promise.all([tileSources(before, 640), tileSources(after, 640)]);
 const barImg = bar ? await getImage({ src: bar, width: Math.min(780, bar.width), format: 'webp', quality: 82 }) : undefined;
 const sides = [
   { key: 'before', label: 'Before', note: 'Live page', tiles: b, alt: `${subject} as it is live today, full length` },

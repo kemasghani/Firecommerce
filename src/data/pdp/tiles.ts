@@ -4,6 +4,7 @@
  * decoded whole (≈30 MB of bitmap) the moment it appears, which made the homepage stutter while scrolling.
  */
 import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
 
 export type FullShot = 'before-mobile-full' | 'after-mobile-full' | 'before-desktop-full' | 'after-desktop-full';
 
@@ -24,3 +25,21 @@ const bars = import.meta.glob<ImageMetadata>('/src/assets/pdp/*/after-mobile-bar
 
 /** Our redesign's sticky buy bar on a phone (390px at 2x), captured from the built PDP. */
 export const barOf = (slug: string): ImageMetadata | undefined => bars[`/src/assets/pdp/${slug}/after-mobile-bar.jpg`];
+
+export interface TileSource {
+  src: string;
+  width: number;
+  height: number;
+}
+
+/**
+ * Tiles as single-format webp sources for plain lazy <img>s. A <picture> with three formats per tile (Media)
+ * would triple the markup for the 10-20 tiles of one page, and tiles only ever need one format.
+ */
+export const tileSources = (tiles: ImageMetadata[], maxWidth: number): Promise<TileSource[]> =>
+  Promise.all(
+    tiles.map(async (t) => {
+      const img = await getImage({ src: t, width: Math.min(maxWidth, t.width), format: 'webp', quality: 78 });
+      return { src: img.src, width: Number(img.attributes.width ?? t.width), height: Number(img.attributes.height ?? t.height) };
+    }),
+  );
