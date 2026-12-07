@@ -1,5 +1,5 @@
 /** Homepage copy. Sections receive these objects as props. Work shown here comes from src/data/work.ts. */
-import { pick, portfolio, work, type Work } from './work';
+import { pick, portfolio, work } from './work';
 
 export interface Program {
   icon: 'refresh' | 'tools' | 'cursor';
@@ -85,17 +85,10 @@ export const film = {
   poster: '/video/firecommerce-pdp.webp',
 };
 
-/** Three phones in the results panel: our redesigns' first mobile screens. */
-export const resultScreens: Work[] = pick('lume', 'glass-slipper', 'body-basics');
-
+/** "What we delivered": the wall of the 20 brands (logos, country, measured speed score). */
 export const results = {
-  title: `${portfolio.stores} real product pages, rebuilt for conversion`,
-  paragraphs: [
-    `We took ${portfolio.stores} live Shopify product pages in ${portfolio.countries} countries, kept each store’s own products, policies and photos, and rebuilt them around what makes people buy: clear offers, honest delivery promises, sizing help and proof. ${portfolio.changes} changes in total, each with the reason behind it.`,
-    portfolio.measured
-      ? `Measured in the lab on the same products: the average mobile Lighthouse score went from ${portfolio.perfBefore} to ${portfolio.perfAfter}, and the main image now shows in ${portfolio.lcpAfter.toFixed(1)} s instead of ${portfolio.lcpBefore.toFixed(1)} s.`
-      : 'Every redesign ships under our performance budget: Lighthouse 95+ on mobile and no layout shift.',
-  ],
+  title: `${portfolio.stores}\u00a0brands. ${portfolio.stores}\u00a0product pages. All\u00a0rebuilt.`,
+  body: `Live Shopify product pages in ${portfolio.countries} countries. Each kept its own products, photos and policies, and every change came with a written reason: ${portfolio.changes} in total.`,
   cta: { label: 'See all 20 before & afters', href: '/case-studies' },
 };
 

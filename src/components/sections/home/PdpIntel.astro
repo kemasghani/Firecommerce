@@ -1,473 +1,556 @@
 ---
 /**
- * "Where the product page loses the sale": a compact report board, one number and one small picture per
- * widget, around our portfolio in the middle. Research figures come from src/data/research.ts (sources in the footnote); our numbers are
- * the Lighthouse lab runs in src/data/pdp/vitals.ts. Charts are inline SVG with <title> tooltips.
+ * "Where the product page loses the sale", told in three acts with one accent and big type, not a dashboard:
+ *  1. the loss: 70 of every 100 carts never check out (a field of 100 dots, 70 hollow), and the three top reasons,
+ *     each next to what our redesigns put in the buy box to answer it
+ *  2. the race: time until the main image shows, live vs ours (a bullet chart on a seconds ruler), and the score
+ *  3. the ledger: every one of our changes as one tick, grouped by what it fixes; the groups that answer act 1's
+ *     reasons are ember
+ * Research figures come from src/data/research.ts (sources in the footnote); ours are counted (work.ts) or measured
+ * in the Lighthouse lab (src/data/pdp/vitals.ts). Dots, lanes and ticks settle once when their act first comes into
+ * view; without JS, with reduced motion, or when the section is already on screen, they just show the final state.
  */
-import Media from '@/components/ui/Media.astro';
 import Icon from '@/components/ui/Icon.astro';
-import { work, portfolio, leakTypes } from '@/data/work';
-import { abandonment, speed, reviews } from '@/data/research';
+import { portfolio, leakTypes } from '@/data/work';
+import { abandonment, speed } from '@/data/research';
 import { intel } from '@/data/home';
 
-const measured = work.filter((w) => w.vitals).sort((a, b) => a.vitals!.before.perf - b.vitals!.before.perf);
-const n = measured.length;
+const lost = Math.round(abandonment.rate); // of 100 carts
+const share = (label: string) => abandonment.reasons.find((r) => r.label === label)!.value;
+const reasons = [
+  { value: share('Extra costs too high (shipping, tax, fees)'), label: 'Surprise costs', fix: 'Total price, the saving and the gap to free shipping sit beside the button' },
+  { value: share('Delivery was too slow'), label: 'Slow delivery', fix: 'A real arrival date, worked out from the store’s own lead times' },
+  { value: share('Returns policy wasn’t satisfactory'), label: 'Returns policy', fix: 'The actual return window, right next to Add to cart' },
+];
 
-/* score columns: one thin bar per store (live score), behind it our score */
-const CW = 300;
-const CH = 96;
-const gap = 4;
-const bw = (CW - gap * (n - 1)) / n;
-const cols = measured.map((w, i) => ({
-  x: i * (bw + gap),
-  before: (w.vitals!.before.perf / 100) * CH,
-  after: (w.vitals!.after.perf / 100) * CH,
-  title: `${w.brand}: ${w.vitals!.before.perf} → ${w.vitals!.after.perf}`,
-}));
-
-/* load-time lines: LCP per store, live vs ours, slowest live page first */
-const lcpMax = Math.ceil(Math.max(...measured.map((w) => w.vitals!.before.lcp)));
-const px = (i: number) => (i / (n - 1)) * CW;
-const py = (s: number) => CH - (s / lcpMax) * CH;
-const byLcp = [...measured].sort((a, b) => b.vitals!.before.lcp - a.vitals!.before.lcp);
-const line = (k: 'before' | 'after') => byLcp.map((w, i) => `${i ? 'L' : 'M'}${px(i).toFixed(1)} ${py(w.vitals![k].lcp).toFixed(1)}`).join(' ');
-const area = `${line('before')} L${CW} ${CH} L0 ${CH} Z`;
+// act 2: a seconds ruler just past the slowest average
+const RULER = Math.ceil(portfolio.lcpBefore + 0.5);
+const pct = (s: number) => `${(s / RULER) * 100}%`;
 const s1 = (v: number) => `${v.toFixed(1)} s`;
 
-const shortName: Record<string, string> = {
-  'Extra costs too high (shipping, tax, fees)': 'Surprise costs',
-  'Delivery was too slow': 'Slow delivery',
-  'Returns policy wasn’t satisfactory': 'Returns policy',
-};
-const topReasons = abandonment.reasons.filter((r) => r.label in shortName);
-const reasonMax = Math.max(...topReasons.map((r) => r.value));
-const leakIcons: Record<string, 'info' | 'truck' | 'ruler'> = {
-  'Product info & brand': 'info',
-  'Delivery, returns & warranty': 'truck',
-  'Sizes, variants & stock': 'ruler',
-};
-const topLeaks = leakTypes.slice(0, 3);
+// act 3: the groups that answer the cart reasons above are ember
+const answers = new Set(['Price, offer & payment', 'Delivery, returns & warranty']);
+const groups = leakTypes.map((g) => ({ ...g, hot: answers.has(g.type) }));
+const starts = groups.map((_, k) => groups.slice(0, k).reduce((s, g) => s + g.count, 0));
 ---
 
-<section class="intel" aria-labelledby="intel-title">
+<section class="intel" aria-labelledby="intel-title" data-intel>
   <div class="container intel__head">
     <p class="eyebrow">{intel.eyebrow}</p>
     <h2 id="intel-title" class="h2 intel__title">{intel.title}</h2>
     <p class="lead intel__body">{intel.body}</p>
   </div>
 
-  <div class="container">
-    <div class="board">
-      <div class="board__col">
-        <article class="w">
-          <h3 class="w__label">Carts left behind</h3>
-          <div class="w__card">
-            <p class="big">{Math.round(abandonment.rate)}%</p>
-            <p class="w__sub">of online carts are abandoned. Top reasons:</p>
-            <ul role="list" class="mini">
-              {
-                topReasons.map((r) => (
-                  <li style={`--v:${r.value / reasonMax}`}>
-                    <span>{shortName[r.label]}</span>
-                    <span class="mini__val">{r.value}%</span>
-                    <span class="mini__bar" aria-hidden="true" />
-                  </li>
-                ))
-              }
-            </ul>
-            <p class="w__note">All three can be answered on the product page.</p>
-          </div>
-        </article>
-
-        <article class="w">
-          <h3 class="w__label">A faster page sells more</h3>
-          <div class="w__card w__card--row">
-            <p class="big big--ember">{speed.tenth[0]!.value}</p>
-            <p class="w__sub">mobile conversions from loading just 0.1&nbsp;s faster</p>
-          </div>
-        </article>
+  <div class="container act act--loss">
+    <figure class="field">
+      <p class="field__num"><b>{lost}</b><span>%</span></p>
+      <figcaption class="field__cap">of online carts are left behind. Out of every 100, only {100 - lost} turn into an order.</figcaption>
+      <div class="field__dots" role="img" aria-label={`100 dots: ${100 - lost} filled for carts that become orders, ${lost} hollow for carts left behind`}>
+        {Array.from({ length: 100 }, (_, i) => <i class:list={{ out: i >= 100 - lost }} style={`--i:${Math.max(0, i - (100 - lost))}`} />)}
       </div>
+      <p class="field__key" aria-hidden="true">
+        <span><i class="k"></i> Order placed</span>
+        <span><i class="k k--out"></i> Cart left behind</span>
+      </p>
+    </figure>
 
-      <div class="board__col board__col--mid">
-        <div class="ident">
-          <span class="ident__mark" aria-hidden="true">FC</span>
-          <p class="ident__name">
-            {portfolio.stores} product pages <Icon name="badge-check" size={22} class="ident__ok" />
-          </p>
-          <p class="ident__sub">rebuilt by FireCommerce</p>
-        </div>
-
-        <article class="w">
-          <h3 class="w__label">Speed score on a phone</h3>
-          <div class="w__card">
-            <div class="w__top">
-              <p class="big">
-                {portfolio.perfBefore} <span class="big__arrow">→</span> <span class="big--ember">{portfolio.perfAfter}</span>
+    <div class="why">
+      <h3 class="act__label">The top reasons, and where we answer them</h3>
+      <ol role="list" class="why__list">
+        {
+          reasons.map((r) => (
+            <li class="why__row">
+              <p class="why__val">
+                {r.value}
+                <span>%</span>
               </p>
-              <p class="key">
-                <span><i class="key__dot key__dot--before"></i> Live page</span>
-                <span><i class="key__dot key__dot--after"></i> Our redesign</span>
-              </p>
-            </div>
-            <svg
-              class="chart"
-              viewBox={`0 0 ${CW} ${CH}`}
-              preserveAspectRatio="none"
-              role="img"
-              aria-label={`Lighthouse mobile score for ${n} stores: ${portfolio.perfBefore} live on average, ${portfolio.perfAfter} after our redesign`}>
-              {
-                cols.map((c) => (
-                  <g class="chart__col">
-                    <title>{c.title}</title>
-                    <rect x={c.x} y={CH - c.after} width={bw} height={c.after} rx="2" class="chart__after" />
-                    <rect x={c.x} y={CH - c.before} width={bw} height={c.before} rx="2" class="chart__before" />
-                  </g>
-                ))
-              }
-            </svg>
-          </div>
-        </article>
-
-        <article class="w">
-          <h3 class="w__label">Main image on screen, average of {n} stores</h3>
-          <div class="w__card">
-            <div class="w__top">
-              <p class="big">
-                {s1(portfolio.lcpBefore)} <span class="big__arrow">→</span> <span class="big--ember">{s1(portfolio.lcpAfter)}</span>
-              </p>
-              <p class="key">
-                <span><i class="key__dot key__dot--before"></i> Live page</span>
-                <span><i class="key__dot key__dot--after"></i> Our redesign</span>
-              </p>
-            </div>
-            <svg
-              class="chart"
-              viewBox={`0 0 ${CW} ${CH}`}
-              preserveAspectRatio="none"
-              role="img"
-              aria-label={`Time to show the main image, per store: ${s1(portfolio.lcpBefore)} live on average, ${s1(portfolio.lcpAfter)} after`}>
-              <path d={area} class="chart__area" />
-              <path d={line('before')} class="chart__line chart__line--before" vector-effect="non-scaling-stroke" />
-              <path d={line('after')} class="chart__line chart__line--after" vector-effect="non-scaling-stroke" />
-            </svg>
-          </div>
-        </article>
-      </div>
-
-      <div class="board__col">
-        <article class="w">
-          <h3 class="w__label">What we fix most</h3>
-          <div class="w__card">
-            <ul role="list" class="leaks">
-              {
-                topLeaks.map((l) => (
-                  <li>
-                    <span class="leaks__icon">
-                      <Icon name={leakIcons[l.type] ?? 'info'} size={16} />
-                    </span>
-                    <span>{l.type}</span>
-                    <span class="leaks__val">{l.count}</span>
-                  </li>
-                ))
-              }
-            </ul>
-            <p class="w__note">Out of {portfolio.changes} changes across {portfolio.stores} stores.</p>
-          </div>
-        </article>
-
-        <article class="w">
-          <h3 class="w__label">Reviews do the selling</h3>
-          <div class="w__card w__card--row">
-            <p class="big big--ember">+{reviews.lift.value}</p>
-            <p class="w__sub">more likely to be bought with five reviews than with none</p>
-          </div>
-        </article>
-      </div>
+              <div>
+                <p class="why__label">{r.label}</p>
+                <p class="why__fix">
+                  <Icon name="arrow-right" size={14} /> {r.fix}
+                </p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="why__note">Share of shoppers who left a cart for that reason. All three can be answered before checkout, on the product page.</p>
     </div>
-
-    <p class="sources">
-      Sources: <a href={abandonment.source.url} rel="noopener" target="_blank">Baymard Institute 2026</a> ·{' '}
-      <a href={speed.tenthSource.url} rel="noopener" target="_blank">Deloitte 2020</a> ·{' '}
-      <a href={reviews.liftSource.url} rel="noopener" target="_blank">Spiegel Research Center</a> · our numbers: Lighthouse mobile lab runs.
-    </p>
   </div>
 
+  <div class="container act act--race">
+    <div class="race">
+      <h3 class="act__label">Main image on screen, average of {portfolio.measured} stores</h3>
+      <div
+        class="race__lanes"
+        style={`--ruler:${RULER}`}
+        role="img"
+        aria-label={`Live pages show the main image after ${s1(portfolio.lcpBefore)} on average, our redesigns after ${s1(portfolio.lcpAfter)}`}>
+        <div class="lane">
+          <span class="lane__name">Live page</span>
+          <span class="lane__track"><span class="lane__bar lane__bar--before" style={`--w:${pct(portfolio.lcpBefore)}`}></span></span>
+          <span class="lane__val">{s1(portfolio.lcpBefore)}</span>
+        </div>
+        <div class="lane">
+          <span class="lane__name">Our redesign</span>
+          <span class="lane__track"><span class="lane__bar lane__bar--after" style={`--w:${pct(portfolio.lcpAfter)}`}></span></span>
+          <span class="lane__val lane__val--after">{s1(portfolio.lcpAfter)}</span>
+        </div>
+        <div class="ruler" aria-hidden="true">
+          {Array.from({ length: RULER + 1 }, (_, s) => <span style={`--x:${pct(s)}`}>{s}s</span>)}
+        </div>
+      </div>
+    </div>
+    <div class="score">
+      <p class="score__num">
+        <span class="score__was">{portfolio.perfBefore}</span>
+        <Icon name="arrow-right" size={30} class="score__arrow" />
+        <b>{portfolio.perfAfter}</b>
+      </p>
+      <p class="score__cap">Average mobile speed score, live page vs our redesign, same Lighthouse lab run.</p>
+      <p class="score__why">
+        Why it matters: loading just 0.1&nbsp;s faster lifted mobile retail conversions by <b>{speed.tenth[0]!.value}</b>.
+      </p>
+    </div>
+  </div>
+
+  <div class="container act act--ledger">
+    <div class="ledger__head">
+      <h3 class="act__label">Every change we made, one line each</h3>
+      <p class="ledger__total"><b>{portfolio.changes}</b> changes across {portfolio.stores} stores, each written down with its reason.</p>
+    </div>
+    <div class="ticks" role="img" aria-label={groups.map((g) => `${g.type}: ${g.count}`).join(', ')}>
+      {
+        groups.map((g, k) => (
+          <span class:list={['ticks__group', { hot: g.hot }]} style={`--n:${g.count}`}>
+            {Array.from({ length: g.count }, (_, j) => (
+              <i style={`--t:${starts[k]! + j}`} />
+            ))}
+          </span>
+        ))
+      }
+    </div>
+    <ul role="list" class="ledger__key">
+      {
+        groups.map((g) => (
+          <li class:list={{ hot: g.hot }}>
+            <b>{g.count}</b> {g.type}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <p class="container sources">
+    Sources: <a href={abandonment.source.url} rel="noopener" target="_blank">Baymard Institute 2026</a> ·{' '}
+    <a href={speed.tenthSource.url} rel="noopener" target="_blank">Deloitte 2020</a> · ours: counted from the change logs and measured in Lighthouse mobile lab runs.
+  </p>
 </section>
+
+<script>
+  // arm the one-time settle only when it will be seen happening; otherwise everything stays in its final state
+  const intel = document.querySelector<HTMLElement>('[data-intel]');
+  if (intel && matchMedia('(prefers-reduced-motion: no-preference)').matches && intel.getBoundingClientRect().top > innerHeight) {
+    intel.toggleAttribute('data-armed', true);
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.toggleAttribute('data-seen', true);
+          io.unobserve(e.target);
+        }
+      },
+      { threshold: 0.3 },
+    );
+    intel.querySelectorAll('.act').forEach((a) => io.observe(a));
+  }
+</script>
 
 <style>
   .intel {
     padding-block: var(--section-y);
-    background:
-      radial-gradient(60rem 30rem at 50% 0%, var(--c-bg-soft), transparent 70%),
-      var(--c-bg);
-    overflow: hidden;
   }
   .intel__head {
     display: grid;
-    justify-items: center;
-    gap: 1rem;
-    text-align: center;
-    margin-bottom: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+    gap: 1.1rem;
   }
   .intel__title {
-    max-width: 20ch;
+    max-width: 16ch;
+    font-size: clamp(2.5rem, 1.3rem + 4.4vw, 5rem);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
   }
   .intel__body {
     max-width: 40rem;
   }
 
-  /* ---------------------------------------------------------------- board */
-  .board {
+  .act {
     display: grid;
-    gap: 1.25rem;
-    color: var(--c-ink-strong);
+    gap: 2.5rem;
+    margin-top: clamp(3.5rem, 2rem + 5vw, 6.5rem);
+    padding-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+    border-top: 1px solid var(--c-line);
   }
-  .board__col {
-    display: grid;
-    align-content: start;
-    gap: 1.25rem;
-  }
-  .board__col--mid {
-    order: -1;
-  }
-  .w {
-    display: grid;
-    gap: 0.5rem;
-  }
-  .w__label {
+  .act__label {
     color: var(--c-muted);
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0;
   }
-  .w__card {
+
+  /* ---- act 1: the loss ---- */
+  .field {
     display: grid;
-    gap: 0.85rem;
-    padding: 1.25rem;
-    border: 1px solid var(--c-line-soft);
-    border-radius: 1rem;
-    background: #fff;
-    box-shadow: 0 12px 30px -24px rgb(68 52 40 / 0.35);
+    gap: 1.4rem;
+    align-content: start;
+    margin: 0;
   }
-  .w__card--row {
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    gap: 1rem;
+  .field__num {
+    display: flex;
+    align-items: flex-start;
+    color: var(--c-ink-strong);
+    font-size: clamp(7rem, 3rem + 14vw, 13.5rem);
+    font-weight: 500;
+    letter-spacing: -0.075em;
+    line-height: 0.78;
   }
-  .w__top {
+  .field__num b {
+    font-weight: inherit;
+  }
+  .field__num span {
+    margin: 0.06em 0 0 0.04em;
+    color: var(--c-ember-text);
+    font-size: 0.36em;
+    letter-spacing: -0.02em;
+  }
+  .field__cap {
+    max-width: 24rem;
+    color: var(--c-body);
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+  .field__dots {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: clamp(0.4rem, 0.25rem + 0.6vw, 0.65rem);
+    max-width: 21rem;
+  }
+  .field__dots i,
+  .k {
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--c-ink-strong);
+  }
+  .field__dots i.out,
+  .k--out {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--c-ember-text);
+  }
+  .field__key {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-    align-items: end;
-    justify-content: space-between;
-  }
-  .w__sub {
-    color: var(--c-muted);
-    font-size: 0.9rem;
-    line-height: 1.45;
-  }
-  .w__note {
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--c-line-soft);
-    color: var(--c-muted);
-    font-size: 0.85rem;
-  }
-  .big {
-    font-size: clamp(2rem, 1.6rem + 1.4vw, 2.6rem);
-    font-weight: 600;
-    letter-spacing: -0.045em;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .big--ember {
-    color: var(--c-ember-text);
-  }
-  .big__arrow {
-    color: var(--c-line);
-    font-weight: 400;
-  }
-
-  /* mini bars */
-  .mini {
-    display: grid;
-    gap: 0.6rem;
-  }
-  .mini li {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0.3rem;
-    font-size: 0.9rem;
-  }
-  .mini__val {
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-  .mini__bar {
-    grid-column: 1 / -1;
-    height: 6px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--c-series-before) calc(var(--v) * 100%), var(--c-bg) 0);
-  }
-
-  /* key */
-  .key {
-    display: flex;
-    gap: 0.9rem;
+    gap: 0.4rem 1.25rem;
     color: var(--c-muted);
     font-size: 0.8rem;
   }
-  .key span {
+  .field__key span {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.45rem;
   }
-  .key__dot {
+  .k {
     width: 0.6rem;
-    height: 0.6rem;
-    border-radius: 50%;
-  }
-  .key__dot--before {
-    background: var(--c-series-before);
-  }
-  .key__dot--after {
-    background: var(--c-series-after);
   }
 
-  /* charts */
-  .chart {
-    display: block;
-    width: 100%;
-    height: 6.5rem;
-    overflow: visible;
-  }
-  .chart__after {
-    fill: var(--c-series-after);
-  }
-  .chart__before {
-    fill: var(--c-series-before);
-    stroke: #fff;
-    stroke-width: 1;
-  }
-  .chart__col:hover .chart__before {
-    fill: var(--c-ink-strong);
-  }
-  .chart__area {
-    fill: rgb(79 102 176 / 0.1);
-  }
-  .chart__line {
-    fill: none;
-    stroke-width: 2;
-    stroke-linejoin: round;
-  }
-  .chart__line--before {
-    stroke: var(--c-series-before);
-  }
-  .chart__line--after {
-    stroke: var(--c-series-after);
-  }
-
-  /* leaks */
-  .leaks {
+  .why {
     display: grid;
-    gap: 0.5rem;
+    gap: 1.5rem;
+    align-content: start;
   }
-  .leaks li {
+  .why__row {
     display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 0.75rem;
-    align-items: center;
-    padding: 0.55rem 0.7rem;
-    border-radius: 0.6rem;
-    background: var(--c-bg-soft);
-    font-size: 0.9rem;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: baseline;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--c-line);
   }
-  .leaks__icon {
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 0.5rem;
-    background: #fff;
-    color: var(--c-ember-text);
-    box-shadow: 0 1px 0 var(--c-line-soft);
+  .why__row:first-child {
+    border-top: 1px solid var(--c-line);
   }
-  .leaks__val {
-    font-weight: 600;
+  .why__val {
+    color: var(--c-ink-strong);
+    font-size: clamp(2.6rem, 2rem + 2vw, 3.75rem);
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    line-height: 0.9;
     font-variant-numeric: tabular-nums;
   }
-
-  /* centre identity */
-  .ident {
-    display: grid;
-    justify-items: center;
-    gap: 0.4rem;
-    padding-block: 0.25rem 0.5rem;
-    text-align: center;
+  .why__val span {
+    color: var(--c-ember-text);
+    font-size: 0.5em;
   }
-  .ident__mark {
-    display: grid;
-    place-items: center;
-    width: 4.5rem;
-    height: 4.5rem;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 25%, #e88a58, var(--c-series-after) 60%, #8a3a14);
-    color: #fff;
-    font-size: 1.35rem;
-    font-weight: 700;
-    letter-spacing: -0.04em;
-    box-shadow: 0 14px 30px -12px rgb(194 90 38 / 0.6);
+  .why__label {
+    color: var(--c-ink-strong);
+    font-size: 1.2rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
   }
-  .ident__name {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: clamp(1.6rem, 1.1rem + 1.4vw, 2.2rem);
-    font-weight: 600;
-    letter-spacing: -0.035em;
+  .why__fix {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+    color: var(--c-body);
+    font-size: 0.95rem;
+    line-height: 1.5;
   }
-  .ident :global(.ident__ok) {
-    color: var(--c-series-before);
+  .why__fix :global(svg) {
+    flex: none;
+    margin-top: 0.3em;
+    color: var(--c-ember-text);
   }
-  .ident__sub {
+  .why__note {
     color: var(--c-muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  /* ---- act 2: the race ---- */
+  .race {
+    display: grid;
+    gap: 1.75rem;
+  }
+  .race__lanes {
+    display: grid;
+    gap: 1rem;
+  }
+  .lane {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr) 3.5rem;
+    align-items: center;
+    gap: 1rem;
+  }
+  .lane__name {
+    color: var(--c-muted);
+    font-size: 0.9rem;
+  }
+  /* the track carries the seconds grid, so each bar reads against the ruler below */
+  .lane__track {
+    position: relative;
+    height: 2.75rem;
+    background: repeating-linear-gradient(90deg, var(--c-line) 0 1px, transparent 1px 100%) 0 0 / calc(100% / var(--ruler)) 100%;
+    box-shadow: inset 0 -1px 0 var(--c-line);
+  }
+  .lane__bar {
+    position: absolute;
+    inset: 0.3rem auto 0.3rem 0;
+    width: var(--w);
+    border-radius: 0 0.4rem 0.4rem 0;
+    transform-origin: left;
+  }
+  .lane__bar--before {
+    background: var(--c-series-before);
+  }
+  .lane__bar--after {
+    background: var(--c-ember-text);
+  }
+  .lane__val {
+    color: var(--c-muted);
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .lane__val--after {
+    color: var(--c-ink-strong);
+    font-weight: 600;
+  }
+  .ruler {
+    position: relative;
+    height: 1.2rem;
+    margin-inline: calc(6.5rem + 1rem) calc(3.5rem + 1rem);
+    color: var(--c-subtle);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .ruler span {
+    position: absolute;
+    left: var(--x);
+    translate: -50% 0;
+  }
+  .score {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+  .score__num {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--c-ink-strong);
+    font-size: clamp(4.75rem, 2.5rem + 7vw, 8.5rem);
+    font-weight: 500;
+    letter-spacing: -0.065em;
+    line-height: 0.85;
+    font-variant-numeric: tabular-nums;
+  }
+  .score__was {
+    color: var(--c-subtle);
+    font-size: 0.5em;
+  }
+  .score__num :global(.score__arrow) {
+    flex: none;
+    color: var(--c-ember-text);
+  }
+  .score__num b {
+    font-weight: inherit;
+  }
+  .score__cap,
+  .score__why {
+    max-width: 24rem;
+    color: var(--c-body);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .score__why {
+    padding-top: 1rem;
+    border-top: 1px solid var(--c-line);
+    color: var(--c-muted);
+    font-size: 0.85rem;
+  }
+  .score__why b {
+    color: var(--c-ember-text);
+  }
+
+  /* ---- act 3: the ledger ---- */
+  .ledger__head {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .ledger__total {
+    max-width: 34rem;
+    color: var(--c-body);
+    font-size: 1.15rem;
+    line-height: 1.4;
+  }
+  .ledger__total b {
+    color: var(--c-ink-strong);
+    font-size: 1.6em;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+  .ticks {
+    display: flex;
+    gap: clamp(4px, 0.6vw, 10px);
+    height: clamp(4rem, 3rem + 4vw, 7rem);
+  }
+  .ticks__group {
+    display: flex;
+    flex: var(--n) 1 0;
+    gap: 1px;
+    min-width: 0;
+  }
+  .ticks i {
+    flex: 1 1 0;
+    min-width: 0;
+    border-radius: 1px;
+    background: color-mix(in oklab, var(--c-ink-strong) 26%, transparent);
+    transform-origin: bottom;
+  }
+  .ticks__group.hot i {
+    background: var(--c-ember-text);
+  }
+  .ledger__key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.5rem;
+    color: var(--c-muted);
+    font-size: 0.85rem;
+  }
+  .ledger__key b {
+    color: var(--c-ink-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .ledger__key li.hot,
+  .ledger__key li.hot b {
+    color: var(--c-ember-text);
   }
 
   .sources {
-    margin-top: 1.75rem;
-    color: var(--c-muted);
-    font-size: 0.75rem;
-    text-align: center;
+    margin-top: 3rem;
+    color: var(--c-subtle);
+    font-size: 0.8rem;
   }
   .sources a {
     color: inherit;
     text-decoration: underline;
-    text-decoration-color: var(--c-line);
     text-underline-offset: 0.2em;
   }
 
-  @media (min-width: 52em) {
-    .board {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .board__col--mid {
-      grid-column: 1 / -1;
-      grid-row: 1;
-    }
+  /* ---- the one-time settle: transform and colour only, armed by the script (no-JS shows the final state) ---- */
+  [data-armed] .field__dots i.out {
+    transition:
+      background-color 0.4s,
+      box-shadow 0.4s;
+    transition-delay: calc(var(--i) * 16ms + 0.25s);
   }
-  @media (min-width: 72em) {
-    .board {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  [data-armed] .act:not([data-seen]) .field__dots i.out {
+    background: var(--c-ink-strong);
+    box-shadow: none;
+  }
+  [data-armed] .lane__bar {
+    transition: transform 1.1s var(--ease-out) 0.15s;
+  }
+  [data-armed] .lane__bar--before {
+    transition-duration: 2.2s;
+  }
+  [data-armed] .act:not([data-seen]) .lane__bar {
+    transform: scaleX(0);
+  }
+  [data-armed] .ticks i {
+    transition: transform 0.7s var(--ease-out);
+    transition-delay: calc(var(--t) * 5ms);
+  }
+  [data-armed] .act:not([data-seen]) .ticks i {
+    transform: scaleY(0.06);
+  }
+
+  @media (min-width: 64em) {
+    .act--loss {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: clamp(3rem, 6vw, 7rem);
     }
-    .board__col--mid {
+    .act--race {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      align-items: end;
+      gap: clamp(3rem, 6vw, 7rem);
+    }
+    .act--ledger {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+      gap: 2rem clamp(3rem, 6vw, 7rem);
+      align-items: end;
+    }
+    .act--ledger .ledger__key {
       grid-column: 2;
-      grid-row: 1;
     }
   }
-  /* section heads: centred on wide screens, left on phones (same as SectionHeading) */
-  @media (max-width: 767px) {
-    .intel__head {
-      justify-items: start;
-      text-align: left;
+  @media (max-width: 40em) {
+    .why__row {
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+      gap: 0.9rem;
+    }
+    .lane {
+      grid-template-columns: minmax(0, 1fr) 3.25rem;
+      row-gap: 0.4rem;
+    }
+    .lane__name {
+      grid-column: 1 / -1;
+    }
+    .lane__track {
+      height: 2.25rem;
+    }
+    .ruler {
+      margin-inline: 0 calc(3.25rem + 1rem);
     }
   }
 </style>

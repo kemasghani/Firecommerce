@@ -1,58 +1,223 @@
 ---
-import Media from '@/components/ui/Media.astro';
+/**
+ * "What we delivered": the 20 brands as a hairline wall of their own logos (src/data/pdp/logo.ts; the two stores
+ * whose header is text show their name), each cell with country and the measured mobile speed score, live → ours,
+ * linking to its case study. Logos rest in greyscale and take their colour on hover or focus.
+ */
+import { Image } from 'astro:assets';
 import Button from '@/components/ui/Button.astro';
-import { results, resultScreens } from '@/data/home';
+import Icon from '@/components/ui/Icon.astro';
+import { work } from '@/data/work';
+import { logoOf } from '@/data/pdp/logo';
+import { results } from '@/data/home';
+
+// a roomier version of the PDP header's rule: every mark gets about the same area, so crests aren't dwarfed by wordmarks
+const wallHeight = (img: ImageMetadata) => Math.round(Math.min(64, Math.max(20, Math.sqrt(5200 / (img.width / img.height)))));
+const brands = work.map((w) => {
+  const logo = logoOf(w.slug);
+  return { w, logo, h: logo ? wallHeight(logo) : 0 };
+});
 ---
 
 <section class="section results" aria-labelledby="results-title">
   <div class="container">
-    <div class="results__panel panel">
-      <div class="results__screens">
-        {
-          resultScreens.map((w) => (
-            <a href={w.href} class="results__link" aria-label={`${w.brand} redesign`}>
-              <Media src={w.shots['after-mobile-fold']} alt="" ratio="9 / 16" position="top" width={260} sizes="(min-width: 900px) 11rem, 30vw" class="results__screen" />
-            </a>
-          ))
-        }
-      </div>
-      <div class="results__copy">
+    <div class="results__head">
+      <div>
         <p class="eyebrow">What we delivered</p>
         <h2 id="results-title" class="h2 results__title">{results.title}</h2>
-        {results.paragraphs.map((p) => <p class="body">{p}</p>)}
-        <div><Button href={results.cta.href} variant="outline" icon="arrow-right">{results.cta.label}</Button></div>
+      </div>
+      <div class="results__aside">
+        <p class="body">{results.body}</p>
+        <Button href={results.cta.href} variant="outline" icon="arrow-right">{results.cta.label}</Button>
       </div>
     </div>
+
+    <ul role="list" class="wall">
+      {
+        brands.map(({ w, logo, h }) => (
+          <li>
+            <a class="cell" href={w.href}>
+              <span class="cell__mark" style={logo ? `--h:${h}px` : undefined}>
+                {logo ? <Image src={logo} alt={w.brand} height={Math.ceil(h * 1.15)} densities={[2]} class="cell__logo" /> : <span class="cell__name">{w.brand}</span>}
+              </span>
+              <span class="cell__meta">
+                <span>{w.country.replace(/\s*\(.*\)$/, '')}</span>
+                {w.vitals && (
+                  <span class="cell__score" title="Mobile speed score, live page → our redesign">
+                    {w.vitals.before.perf} <Icon name="arrow-right" size={11} /> <b>{w.vitals.after.perf}</b>
+                  </span>
+                )}
+              </span>
+              <Icon name="arrow-up-right" size={16} class="cell__go" />
+            </a>
+          </li>
+        ))
+      }
+      <li class="wall__more">
+        <a class="cell cell--more" href={results.cta.href}>
+          <span>See every before &amp; after</span>
+          <Icon name="arrow-right" size={18} />
+        </a>
+      </li>
+    </ul>
   </div>
 </section>
 
 <style>
-  .results__panel {
+  .results__head {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    gap: clamp(2rem, 1rem + 4vw, 4rem);
-    align-items: center;
-    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem) clamp(1.5rem, 1rem + 4vw, 5.5rem) clamp(1.5rem, 1rem + 2vw, 2.5rem) 0;
-    overflow: hidden;
+    gap: 1.75rem;
+    margin-bottom: clamp(2.5rem, 1.5rem + 3vw, 4rem);
   }
-  .results__screens {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.9rem;
-    margin-left: -2rem;
+  .results__title {
+    max-width: 14ch;
+    margin-top: 1.1rem;
+    font-size: clamp(2.5rem, 1.3rem + 4.4vw, 5rem);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
   }
-  .results__copy {
+  .results__aside {
     display: grid;
     gap: 1.5rem;
+    align-content: end;
+    justify-items: start;
+    max-width: 30rem;
   }
-  @media (max-width: 900px) {
-    .results__panel {
-      grid-template-columns: 1fr;
-      padding: 1.5rem;
+
+  /* hairline wall: the 1px gaps show the line colour behind the cells */
+  .wall {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-lg);
+    background: var(--c-line);
+    overflow: hidden;
+  }
+  .cell {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 1.25rem;
+    height: 100%;
+    gap: 0.9rem;
+    min-height: clamp(7.25rem, 5rem + 7vw, 11.5rem);
+    padding: 1rem 0.6rem 0.75rem;
+    background: var(--c-bg);
+    color: var(--c-ink-strong);
+    text-decoration: none;
+    transition: background-color 0.25s;
+  }
+  .cell__mark {
+    display: grid;
+    place-items: center;
+    min-height: 3rem;
+  }
+  .cell__mark :global(.cell__logo) {
+    width: auto;
+    height: calc(var(--h) * 0.72);
+    max-width: 100%;
+    object-fit: contain;
+    filter: grayscale(1) brightness(0.8) contrast(1.35);
+    opacity: 0.85;
+    transition:
+      filter 0.3s,
+      opacity 0.3s;
+  }
+  .cell__name {
+    font-size: clamp(0.8rem, 0.6rem + 0.8vw, 1.05rem);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  /* fills the last row's empty third on phones (20 = 6 × 3 + 2); 4 and 5 columns come out even */
+  .cell--more {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.5rem;
+    color: var(--c-ember-text);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  /* phones: country over score, centred; wider screens: one row */
+  .cell__meta {
+    display: grid;
+    justify-items: center;
+    gap: 0.15rem;
+    color: var(--c-muted);
+    font-size: 0.7rem;
+  }
+  .cell__score {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .cell__score b {
+    color: var(--c-ember-text);
+  }
+  .cell :global(.cell__go) {
+    position: absolute;
+    top: 0.9rem;
+    right: 0.9rem;
+    color: var(--c-ember-text);
+    opacity: 0;
+    translate: -4px 4px;
+    transition:
+      opacity 0.25s,
+      translate 0.25s var(--ease-out);
+  }
+  .cell:hover,
+  .cell:focus-visible {
+    background: var(--c-white);
+  }
+  .cell:hover :global(.cell__logo),
+  .cell:focus-visible :global(.cell__logo) {
+    filter: none;
+    opacity: 1;
+  }
+  .cell:hover :global(.cell__go),
+  .cell:focus-visible :global(.cell__go) {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .cell:focus-visible {
+    outline: 2px solid var(--c-ember-text);
+    outline-offset: -2px;
+  }
+
+  @media (min-width: 40em) {
+    .wall {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
-    .results__screens {
-      margin-left: 0;
-      order: 2;
+    .wall__more {
+      display: none;
+    }
+    .cell {
+      gap: 1.25rem;
+      padding: 1.4rem 1.25rem 1.1rem;
+    }
+    .cell__mark :global(.cell__logo) {
+      height: var(--h);
+    }
+    .cell__meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+    }
+  }
+  @media (min-width: 64em) {
+    .results__head {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      align-items: end;
+      gap: 3rem;
+    }
+    .wall {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
     }
   }
 </style>
