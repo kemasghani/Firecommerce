@@ -131,8 +131,8 @@ const initial = {
       out('aovDelta').innerHTML = `Order value ${usd(aov)} → <span>${usd(aov * (1 + aovLift))}</span>`;
       out('monthly').textContent = '+ ' + usd(lift);
       out('yearly').textContent = '+ ' + usd(lift * 12);
-      out('cac').textContent = orders > 0 ? `${usd(spend / orders)} → ${usd(spend / newOrders)}` : '—';
-      out('spend').textContent = mer > 0 ? '+ ' + usd(lift / mer) : '—';
+      out('cac').textContent = orders > 0 ? `${usd(spend / orders)} → ${usd(spend / newOrders)}` : 'n/a';
+      out('spend').textContent = mer > 0 ? '+ ' + usd(lift / mer) : 'n/a';
     };
     form.addEventListener('input', render);
     form.addEventListener('submit', (e) => e.preventDefault());

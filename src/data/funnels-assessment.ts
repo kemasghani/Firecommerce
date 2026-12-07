@@ -55,7 +55,7 @@ export const questions: Question[] = [
     options: [
       "We rarely collect customer insight to inform messaging, UX, or product page improvements",
       "We occasionally run surveys, but they’re basic and not aimed at improving specific parts of the site",
-      "We regularly conduct structured research—like surveys, interviews, or reviews—to uncover insights that directly shape messaging, product pages, and UX",
+      "We regularly conduct structured research (surveys, interviews, reviews) to uncover insights that directly shape messaging, product pages, and UX",
     ],
   },
   {
@@ -63,7 +63,7 @@ export const questions: Question[] = [
     part: 'patterns',
     topic: "How you use qualitative customer research insights (from surveys, interviews, or polls)",
     options: [
-      "We rarely use customer insights strategically—they don’t play a meaningful role in our optimization or testing",
+      "We rarely use customer insights strategically. They don’t play a meaningful role in our optimization or testing",
       "We sometimes use research insights to inform decisions, but it’s inconsistent and not tied to a clear process",
       "We regularly use qualitative insights to shape test hypotheses, improve messaging, and guide website improvements",
     ],
@@ -105,7 +105,7 @@ export const questions: Question[] = [
     part: 'proof',
     topic: "How your website optimization efforts align with business goals",
     options: [
-      "We focus on metrics like bounce rate, click-throughs, or time on site—but we haven’t linked our CRO efforts to revenue, LTV, or CAC yet",
+      "We focus on metrics like bounce rate, click-throughs, or time on site, but we haven’t linked our CRO efforts to revenue, LTV, or CAC yet",
       "We think about LTV and profitability in our strategy, but our CRO decisions aren’t clearly driven by those metrics",
       "We prioritize and evaluate CRO initiatives based on their potential to impact revenue, LTV, CAC, and overall profitability",
     ],
@@ -229,7 +229,7 @@ export const questions: Question[] = [
     options: [
       "We don’t have a clear brand story, or it’s rarely communicated in a compelling or emotional way",
       "Our story shows up in some places, but it’s not consistently told or emotionally engaging across the site",
-      "We consistently tell a clear, emotionally resonant story across our website—from homepage to PDPs to landing pages",
+      "We consistently tell a clear, emotionally resonant story across our website, from homepage to PDPs to landing pages",
     ],
   },
   {

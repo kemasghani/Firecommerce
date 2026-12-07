@@ -5,6 +5,8 @@
    Components only use these primitives, so one markup renders ten visual languages.
    ========================================================================== */
 :root {
+  /* height of the sticky store header (StoreChrome); other sticky parts sit under it */
+  --sc-h: 3.5rem;
   /* art-direction tokens (defaults = a calm, neutral direction) */
   --sec-pad: 3.5rem;
   --tile-bg: var(--pdp-surface);
@@ -71,7 +73,7 @@
 .pdp-section {
   position: relative;
   padding-block: var(--sec-pad);
-  scroll-margin-top: 4rem;
+  scroll-margin-top: calc(var(--sc-h) + 3.5rem);
 }
 .pdp-section[data-band='tint'] {
   background: var(--pdp-tint);
@@ -118,7 +120,7 @@
 }
 .pdp-section > .pdp-wrap > .pdp-head .pdp-eyebrow::before {
   counter-increment: sec;
-  content: var(--idx-pre, '') counter(sec, decimal-leading-zero) var(--idx-post, '\2002—\2002');
+  content: var(--idx-pre, '') counter(sec, decimal-leading-zero) var(--idx-post, '\2003');
 }
 .pdp-h2 {
   font-size: var(--h2-size);
@@ -468,5 +470,10 @@ html[data-notes='off'] .pdp-note {
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;
+  }
+}
+@media (min-width: 64em) {
+  :root {
+    --sc-h: 4.5rem;
   }
 }

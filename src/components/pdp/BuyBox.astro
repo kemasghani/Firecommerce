@@ -12,12 +12,16 @@ import { money, ratingText } from '@/data/pdp/format';
 import { jsonLd as serialize } from '@/lib/text';
 import type { BuyBox, Module, Product } from '@/data/pdp/types';
 
+import { Image } from 'astro:assets';
+import { productImage } from '@/data/pdp/assets';
 interface Props {
+  slug: string;
   product: Product;
   buy: BuyBox;
   sizeGuide?: Extract<Module, { kind: 'sizeGuide' }>;
 }
-const { product: p, buy, sizeGuide } = Astro.props;
+const { slug, product: p, buy, sizeGuide } = Astro.props;
+const sibCurrent = p.siblings?.items.find((s) => s.current);
 const cur = p.currency;
 const initial = p.variants.find((v) => v.available) ?? p.variants[0]!;
 const mode0 = buy.purchaseModes?.[0];
@@ -73,7 +77,7 @@ const sizeOpt = sizeGuide ? p.options.findIndex((o) => isSize(o.name)) : -1;
     </div>
   </div>
 
-  <h1 class="bb__title">{p.title}</h1>
+  <h1 class="bb__title" style={`--chars:${p.title.length}`}>{p.title}</h1>
   {p.subtitle && <p class="bb__sub">{p.subtitle}</p>}
 
   <div class="bb__price" aria-live="polite">
@@ -101,6 +105,44 @@ const sizeOpt = sizeGuide ? p.options.findIndex((o) => isSize(o.name)) : -1;
     }
   </ul>
 
+  {
+    p.siblings && (
+      <div class="sib" role="group" aria-labelledby="sib-label">
+        <p class="sib__label" id="sib-label">
+          {p.siblings.label}: <strong>{sibCurrent?.name}</strong>
+          <span class="sib__count">{p.siblings.items.length} to choose from</span>
+        </p>
+        <ul class="sib__row" role="list">
+          {p.siblings.items.map((s) => {
+            const body = (
+              <>
+                <span class="sib__pic">
+                  <Image src={productImage(slug, s.image)} alt="" width={120} height={120} densities={[2]} fit="cover" />
+                  {s.tag && <em class="sib__tag">{s.tag}</em>}
+                </span>
+                <span class="sib__name">{s.name}</span>
+                {s.note && <small class="sib__note">{s.note}</small>}
+              </>
+            );
+            return (
+              <li>
+                {s.current ? (
+                  <span class="sib__item is-current" aria-current="true">
+                    {body}
+                  </span>
+                ) : (
+                  <a class="sib__item" href={s.url} target="_blank" rel="noopener">
+                    {body}
+                    <span class="visually-hidden">(opens on the live store)</span>
+                  </a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    )
+  }
   {
     p.options.map((o, i) => {
       const avail = availableValues(i);
@@ -361,6 +403,17 @@ const sizeOpt = sizeGuide ? p.options.findIndex((o) => isSize(o.name)) : -1;
     line-height: 1.04;
     text-wrap: balance;
   }
+  /* phones: the title always takes exactly one line. Its size comes from its length (--chars, set inline) and the
+     direction's average glyph width (--title-k, pdp-dir.css), capped at the usual size; the ellipsis is only a net */
+  @media (max-width: 39.99em) {
+    :root[data-dir] .bb__title {
+      font-size: clamp(1rem, calc((100vw - 2.6rem) / (var(--chars) * var(--title-k, 0.56))), 1.9rem);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
   .bb__sub {
     margin-top: -0.4rem;
     color: var(--pdp-muted);
@@ -416,6 +469,108 @@ const sizeOpt = sizeGuide ? p.options.findIndex((o) => isSize(o.name)) : -1;
     flex: none;
     margin-top: 0.22rem;
     color: var(--pdp-accent);
+  }
+
+  /* sibling products (flavours): a quiet shelf of packs; the current one stands on an ink ring */
+  .sib {
+    display: grid;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+  .sib__label {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    font-size: 0.92rem;
+    color: var(--pdp-muted);
+  }
+  .sib__label strong {
+    color: var(--pdp-ink);
+    font-weight: 600;
+  }
+  .sib__count {
+    margin-left: auto;
+    font-size: 0.78rem;
+  }
+  .sib__row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(3.9rem, 1fr);
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0.4rem 0.15rem 0.15rem;
+    margin-inline: -0.15rem;
+  }
+  .sib__item {
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    color: var(--pdp-ink);
+    text-align: center;
+    text-decoration: none;
+  }
+  .sib__pic {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: calc(var(--tile-r, 0.75rem) * 0.8);
+    background: var(--pdp-surface);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--pdp-ink) 10%, transparent);
+    transition:
+      box-shadow 0.2s,
+      translate 0.2s;
+  }
+  .sib__pic :global(img) {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+  }
+  .sib__item:hover .sib__pic {
+    translate: 0 -2px;
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--pdp-ink) 35%, transparent);
+  }
+  .sib__item:focus-visible {
+    outline: 2px solid var(--pdp-accent);
+    outline-offset: 3px;
+    border-radius: 0.5rem;
+  }
+  .is-current .sib__pic {
+    box-shadow:
+      0 0 0 2px var(--pdp-bg),
+      0 0 0 3.5px var(--pdp-ink);
+  }
+  .sib__tag {
+    position: absolute;
+    top: -0.45rem;
+    left: 50%;
+    translate: -50% 0;
+    padding: 0.1rem 0.4rem;
+    border-radius: var(--radius-pill, 999px);
+    background: var(--pdp-accent);
+    color: var(--pdp-cta-ink, #fff);
+    font-size: 0.6rem;
+    font-style: normal;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .sib__name {
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .is-current .sib__name {
+    font-weight: 700;
+  }
+  .sib__note {
+    margin-top: -0.25rem;
+    color: var(--pdp-muted);
+    font-size: 0.66rem;
   }
 
   /* options */

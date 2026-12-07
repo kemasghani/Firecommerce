@@ -73,7 +73,7 @@ export interface Brand {
     ctaInk: string;
   };
   radius: 'sharp' | 'soft' | 'round';
-  /** Text wordmark (we never copy the client's logo file). */
+  /** The store's name as set in its header. Alt text of the logo (src/data/pdp/logo.ts), or shown as text when the store has no logo file. */
   wordmark: string;
   wordmarkStyle?: 'serif' | 'sans' | 'caps' | 'condensed';
   art: Art;
@@ -137,6 +137,12 @@ export interface Product {
   badges?: string[];
   /** Price context: unit price, "per serving", "was … in-store" etc. */
   priceNote?: Fact;
+  /**
+   * Sibling products picked like an option: flavours or colourways the store sells as separate products (the live
+   * PDP's "Choose your flavour"). Real products of the store only: name, image (101+, or 1 for this product) and url
+   * from its JSON. Exactly one item is `current`. Rendered above the options; the others link to their live pages.
+   */
+  siblings?: { label: string; items: { name: string; image: number; url?: string; current?: boolean; tag?: string; note?: string }[] };
 }
 
 export interface PurchaseMode {

@@ -12,7 +12,8 @@
 import Media from '@/components/ui/Media.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { studio } from '@/data/home';
-import { tilesOf, tileSources } from '@/data/pdp/tiles';
+import { tilesOf, tileSources, headOf } from '@/data/pdp/tiles';
+import { getImage } from 'astro:assets';
 
 const R = 52;
 const C = 2 * Math.PI * R;
@@ -23,7 +24,9 @@ const pages = await Promise.all(
     const tiles = await tileSources(tilesOf(work.slug, 'after-mobile-full'), 520);
     const ratio = tiles.reduce((h, t) => h + t.height / t.width, 0); // page height / width
     const screens = ratio / SCREEN;
-    return { tiles, seconds: Math.round(Math.max(20, screens * 6)) };
+    const h = headOf(work.slug);
+    const head = h ? await getImage({ src: h, width: Math.min(520, h.width), format: 'webp', quality: 82 }) : undefined;
+    return { tiles, head, seconds: Math.round(Math.max(20, screens * 6)) };
   }),
 );
 ---
@@ -89,6 +92,9 @@ const pages = await Promise.all(
             </figure>
             <figure class="duo__phone duo__phone--after">
               <div class="glide" data-glide style={`--dur:${pages[i]!.seconds}s`}>
+                {pages[i]!.head && (
+                  <img class="glide__head" src={pages[i]!.head!.src} width={pages[i]!.head!.attributes.width} height={pages[i]!.head!.attributes.height} alt="" loading="lazy" decoding="async" />
+                )}
                 <div class="glide__page" tabindex="-1">
                   {pages[i]!.tiles.map((t, k) => (
                     <img
@@ -415,6 +421,18 @@ const pages = await Promise.all(
     background: #fff;
     container-type: size;
   }
+  /* our sticky logo header: drops in once the page starts to move, leaves with the fade back to the top */
+  .glide {
+    position: relative;
+  }
+  .glide__head {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    width: 100%;
+    height: auto;
+    opacity: 0;
+  }
   .glide__page img {
     display: block;
     width: 100%;
@@ -424,6 +442,15 @@ const pages = await Promise.all(
     .glide__page {
       animation: glide var(--dur) linear infinite paused;
       will-change: transform;
+    }
+    .glide__head {
+      animation: glide-head var(--dur) linear infinite paused;
+    }
+    .glide[data-play] .glide__head {
+      animation-play-state: running;
+    }
+    .glide:hover .glide__head {
+      animation-play-state: paused;
     }
     .glide[data-play] .glide__page {
       animation-play-state: running;
@@ -438,6 +465,23 @@ const pages = await Promise.all(
     }
     .glide__toggle {
       display: none;
+    }
+  }
+  @keyframes glide-head {
+    0%,
+    8% {
+      opacity: 0;
+      transform: translateY(-100%);
+    }
+    9.5%,
+    94% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    99%,
+    100% {
+      opacity: 0;
+      transform: translateY(0);
     }
   }
   /* hold at the top, glide down, hold at the bottom, fade out, start again from the top */

@@ -3,7 +3,8 @@
  * The live page and our redesign as two separate phones, side by side, each showing its whole page (tiles from
  * `tilesOf`). Each phone scrolls on its own; "Scroll together" (on by default) keeps both at the same point of
  * their pages, proportionally, since the pages differ in length. Nothing scrolls by itself.
- * `bar` pins our sticky buy bar to the bottom of the redesign's screen, the way a shopper sees it on a phone.
+ * `bar` pins our sticky buy bar to the bottom of the redesign's screen and `head` our sticky logo header to its top
+ * (once the page has moved past its own header), the way a shopper sees them on a phone.
  */
 import { getImage } from 'astro:assets';
 import { tileSources } from '@/data/pdp/tiles';
@@ -12,14 +13,16 @@ interface Props {
   before: ImageMetadata[];
   after: ImageMetadata[];
   bar?: ImageMetadata;
+  head?: ImageMetadata;
   /** Names the page in the alt text, e.g. "LÜME product page". */
   subject: string;
   class?: string;
 }
 
-const { before, after, bar, subject, class: className } = Astro.props;
+const { before, after, bar, head, subject, class: className } = Astro.props;
 const [b, a] = await Promise.all([tileSources(before, 640), tileSources(after, 640)]);
 const barImg = bar ? await getImage({ src: bar, width: Math.min(780, bar.width), format: 'webp', quality: 82 }) : undefined;
+const headImg = head ? await getImage({ src: head, width: Math.min(780, head.width), format: 'webp', quality: 82 }) : undefined;
 const sides = [
   { key: 'before', label: 'Before', note: 'Live page', tiles: b, alt: `${subject} as it is live today, full length` },
   { key: 'after', label: 'After', note: 'Our redesign', tiles: a, alt: `${subject}, our redesign, full length` },
@@ -40,6 +43,9 @@ const sides = [
             ))}
             <p class="pp__end">End of the page</p>
           </div>
+          {s.key === 'after' && headImg && (
+            <img class="pp__head" src={headImg.src} width={headImg.attributes.width} height={headImg.attributes.height} alt="" loading="lazy" decoding="async" />
+          )}
           {s.key === 'after' && barImg && (
             <img class="pp__bar" src={barImg.src} width={barImg.attributes.width} height={barImg.attributes.height} alt="" loading="lazy" decoding="async" />
           )}
@@ -58,6 +64,10 @@ const sides = [
     const sync = pair.querySelector<HTMLInputElement>('[data-pair-sync]');
     let lead: HTMLElement | null = null; // the screen the visitor is scrolling; the other follows
     let frame = 0;
+    // our sticky header shows once the redesign's screen has scrolled past the page's own header
+    const afterScreen = pair.querySelector<HTMLElement>('.pp__side--after [data-pair-screen]');
+    const afterPhone = afterScreen?.parentElement;
+    afterScreen?.addEventListener('scroll', () => afterPhone?.toggleAttribute('data-moved', afterScreen.scrollTop > afterScreen.clientWidth * 0.32), { passive: true });
     for (const el of screens) {
       el.addEventListener('pointerenter', () => (lead = el));
       el.addEventListener('focus', () => (lead = el));
@@ -114,13 +124,19 @@ const sides = [
   }
   .pp__phone {
     position: relative;
-    height: clamp(30rem, 82vh, 54rem);
+    /* phones: shorter than the screen, so there is always page around them to scroll by */
+    height: clamp(26rem, 66svh, 54rem);
     border: clamp(5px, 0.3rem, 8px) solid var(--c-device);
     border-radius: clamp(1.4rem, 1rem + 1.5vw, 2.4rem);
     overflow: hidden;
     background: #fff;
     box-shadow: 0 50px 90px -45px rgb(21 22 27 / 0.55);
     isolation: isolate;
+  }
+  @media (min-width: 52em) {
+    .pp__phone {
+      height: clamp(30rem, 82vh, 54rem);
+    }
   }
   .pp__side--after .pp__phone {
     box-shadow:
@@ -130,7 +146,7 @@ const sides = [
   .pp__screen {
     height: 100%;
     overflow-y: auto;
-    overscroll-behavior: contain;
+    /* no overscroll containment: at the top or bottom of a page, the scroll carries on into our page */
     scrollbar-width: thin;
   }
   .pp__screen:focus-visible {
@@ -150,6 +166,23 @@ const sides = [
     text-align: center;
   }
   /* the redesign's sticky buy bar, pinned like it is on a real phone */
+  .pp__head {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    width: 100%;
+    height: auto;
+    opacity: 0;
+    translate: 0 -100%;
+    transition:
+      opacity 0.2s,
+      translate 0.25s var(--ease-out);
+    pointer-events: none;
+  }
+  .pp__phone[data-moved] .pp__head {
+    opacity: 1;
+    translate: 0 0;
+  }
   .pp__bar {
     position: absolute;
     inset: auto 0 0;

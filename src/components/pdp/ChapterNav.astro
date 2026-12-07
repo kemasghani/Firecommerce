@@ -27,7 +27,7 @@ const { items } = Astro.props;
 <style>
   .cn {
     position: sticky;
-    top: 0;
+    top: var(--sc-h);
     z-index: 30;
     background: color-mix(in oklab, var(--pdp-bg) 88%, transparent);
     backdrop-filter: saturate(1.4) blur(14px);

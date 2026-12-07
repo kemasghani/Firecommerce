@@ -53,6 +53,16 @@ const lume: PdpRevamp = {
       { n: 4, alt: 'LÜME granola pouch on pink satin with melon and a bowl of granola', role: 'lifestyle' },
       { n: 6, alt: 'Nutrition facts: 140 calories per 1 oz serving, 3 g protein, 4 g sugar, 430% DV biotin', role: 'back' },
     ],
+    siblings: {
+      label: 'Flavour',
+      items: [
+        { name: 'Pumpkin Spice', image: 101, url: 'https://eatlume.co/products/pumpkin-spice-granola-limited-release', tag: 'Limited' },
+        { name: 'Cinnamon Almond', image: 1, current: true },
+        { name: 'Cacao Almond', image: 102, url: 'https://eatlume.co/products/cacao-almond-granola-new' },
+        { name: 'Lavender Vanilla', image: 103, url: 'https://eatlume.co/products/lavender-vanilla-granola-new' },
+        { name: 'Variety 3‑pack', image: 104, url: 'https://eatlume.co/products/variety-3-pack-new', note: '3 bags' },
+      ],
+    },
     options: [
       {
         name: 'Size',

@@ -7,7 +7,7 @@
 import PagePair from '@/components/ui/PagePair.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { wall } from '@/data/home';
-import { tilesOf, barOf } from '@/data/pdp/tiles';
+import { tilesOf, barOf, headOf } from '@/data/pdp/tiles';
 
 const total = wall.stores.length;
 ---
@@ -79,7 +79,7 @@ const total = wall.stores.length;
           <PagePair
             before={tilesOf(w.slug, 'before-mobile-full')}
             after={tilesOf(w.slug, 'after-mobile-full')}
-            bar={barOf(w.slug)}
+            bar={barOf(w.slug)} head={headOf(w.slug)}
             subject={`${w.brand} product page on a phone`}
             class="item__pair"
           />

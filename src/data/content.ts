@@ -71,7 +71,7 @@ export const caseStudyDetail = {
 /* -------------------------------------------------------------- podcast */
 
 export const podcastPage = {
-  title: 'Minds of Ecommerce Podcast — Growth Strategies From 7, 8 & 9 Figure DTC Brand Leaders',
+  title: 'Minds of Ecommerce Podcast: Growth Strategies From 7, 8 & 9 Figure DTC Brand Leaders',
   description:
     'Hosted by SplitBase founder Raphael Paulin-Daigle, the Minds of Ecommerce podcast features founders and execs from brands like Dr. Squatch, Athletic Greens, and ILIA Beauty sharing the one growth strategy that scaled their DTC brand past 7 figures.',
   heading: 'Minds of Ecommerce Podcast',

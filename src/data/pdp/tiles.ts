@@ -24,6 +24,9 @@ export function tilesOf(slug: string, shot: FullShot): ImageMetadata[] {
 const bars = import.meta.glob<ImageMetadata>('/src/assets/pdp/*/after-mobile-bar.jpg', { eager: true, import: 'default' });
 
 /** Our redesign's sticky buy bar on a phone (390px at 2x), captured from the built PDP. */
+const heads = import.meta.glob<ImageMetadata>('/src/assets/pdp/*/after-mobile-head.jpg', { eager: true, import: 'default' });
+/** The redesign's sticky store header (logo row) as it looks once the page has moved; recapture with the bar. */
+export const headOf = (slug: string): ImageMetadata | undefined => heads[`/src/assets/pdp/${slug}/after-mobile-head.jpg`];
 export const barOf = (slug: string): ImageMetadata | undefined => bars[`/src/assets/pdp/${slug}/after-mobile-bar.jpg`];
 
 export interface TileSource {

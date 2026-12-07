@@ -1,18 +1,25 @@
 ---
 /**
- * Store header for the after-PDP: announcement bar, text wordmark, nav, utility icons, breadcrumb.
- * Purely presentational (it's a mockup of the client's store), so nav items aren't links.
+ * Store header for the after-PDP: announcement bar (scrolls away), then one quiet sticky row that keeps the
+ * store's logo on screen the whole way down: menu | logo | bag on phones, nav | logo | icons on desktop.
+ * Its height never changes (no layout shift); once the page moves, a hairline and soft shadow fade in and the
+ * logo settles a touch smaller, driven by a CSS scroll timeline (no JS). Purely presentational (a mockup of the
+ * client's store), so nav items aren't links. `--sc-h` (pdp.css) is its height, which other sticky parts sit under.
  */
+import { Image } from 'astro:assets';
 import Icon from '@/components/ui/Icon.astro';
 import FactText from './FactText.astro';
 import type { Brand } from '@/data/pdp/types';
+import { logoHeight } from '@/data/pdp/logo';
 interface Props {
   brand: Brand;
   crumbs: string[];
+  logo?: ImageMetadata;
 }
-const { brand, crumbs } = Astro.props;
-// Luxury and editorial directions centre the wordmark over the nav (boutique masthead).
+const { brand, crumbs, logo } = Astro.props;
+// Luxury and editorial directions put the logo in the middle (boutique masthead); the rest lead with it.
 const centred = ['couture', 'vault', 'editorial', 'patisserie', 'studio'].includes(brand.art.direction);
+const h = logo ? logoHeight(logo) : 0;
 ---
 
 {
@@ -25,13 +32,21 @@ const centred = ['couture', 'vault', 'editorial', 'patisserie', 'studio'].includ
 <header class:list={['sc', { 'sc--centre': centred }]}>
   <div class="pdp-wrap sc__bar">
     <span class="sc__menu" aria-hidden="true"><Icon name="menu" size={22} /></span>
-    <span class:list={['sc__logo', `sc__logo--${brand.wordmarkStyle ?? 'sans'}`]}>{brand.wordmark}</span>
+    <span class="sc__brand" style={logo ? `--logo-h:${h}px` : undefined}>
+      {
+        logo ? (
+          <Image src={logo} alt={brand.wordmark} height={Math.ceil(h * 1.2)} densities={[2]} priority class="sc__logo-img" />
+        ) : (
+          <span class:list={['sc__logo', `sc__logo--${brand.wordmarkStyle ?? 'sans'}`]}>{brand.wordmark}</span>
+        )
+      }
+    </span>
     <ul class="sc__nav" role="list" aria-label="Store navigation (mockup)">
       {brand.nav.map((n) => <li>{n}</li>)}
     </ul>
     <span class="sc__icons" aria-hidden="true">
-      <Icon name="search" size={20} />
-      <Icon name="user" size={20} />
+      <span class="sc__icon--wide"><Icon name="search" size={20} /></span>
+      <span class="sc__icon--wide"><Icon name="user" size={20} /></span>
       <Icon name="bag" size={20} />
     </span>
   </div>
@@ -61,19 +76,65 @@ const centred = ['couture', 'vault', 'editorial', 'patisserie', 'studio'].includ
     color: #fbbf24;
   }
   .sc {
+    position: sticky;
+    top: 0;
+    z-index: 35;
     background: var(--pdp-bg);
-    border-bottom: var(--rule);
+    border-bottom: 1px solid transparent;
   }
-  /* phones: menu | wordmark | icons; the wordmark shrinks so long names never hit the icons */
+  /* once the page moves: hairline + soft shadow, and the logo settles a little (transform only, no reflow) */
+  @supports (animation-timeline: scroll()) {
+    .sc {
+      animation: sc-settle linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 8rem;
+    }
+    .sc__brand {
+      animation: sc-logo linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 8rem;
+    }
+  }
+  @supports not (animation-timeline: scroll()) {
+    .sc {
+      border-bottom: var(--rule);
+    }
+  }
+  @keyframes sc-settle {
+    to {
+      border-bottom-color: color-mix(in oklab, var(--pdp-ink) 12%, transparent);
+      box-shadow: 0 10px 30px -22px rgb(0 0 0 / 0.35);
+    }
+  }
+  @keyframes sc-logo {
+    to {
+      scale: 0.88;
+    }
+  }
+  /* phones: menu | logo | bag, the logo dead centre */
   .sc__bar {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 0.75rem;
-    min-height: 3.5rem;
+    height: var(--sc-h);
   }
   .sc__menu {
     display: inline-flex;
+  }
+  .sc__brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    max-width: 62vw;
+  }
+  .sc__logo-img {
+    display: block;
+    width: auto;
+    height: var(--logo-h);
+    max-width: 100%;
+    object-fit: contain;
   }
   .sc__logo {
     min-width: 0;
@@ -105,7 +166,11 @@ const centred = ['couture', 'vault', 'editorial', 'patisserie', 'studio'].includ
   }
   .sc__icons {
     display: flex;
-    gap: 0.85rem;
+    justify-content: flex-end;
+    gap: 1rem;
+  }
+  .sc__icon--wide {
+    display: none;
   }
   .sc__crumbs {
     display: none;
@@ -114,10 +179,19 @@ const centred = ['couture', 'vault', 'editorial', 'patisserie', 'studio'].includ
     .sc-ann {
       min-height: 0;
     }
+    /* desktop: logo | nav | icons in one row; masthead directions: nav | logo | icons */
     .sc__bar {
-      display: flex;
-      gap: 2.25rem;
-      min-height: 4.5rem;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: 'logo nav icons';
+      gap: 2.5rem;
+    }
+    .sc__brand {
+      grid-area: logo;
+      justify-content: flex-start;
+      max-width: 18rem;
+    }
+    .sc__logo-img {
+      height: calc(var(--logo-h) * 1.2);
     }
     .sc__menu {
       display: none;
@@ -131,41 +205,36 @@ const centred = ['couture', 'vault', 'editorial', 'patisserie', 'studio'].includ
       font-size: 1.2rem;
     }
     .sc__nav {
+      grid-area: nav;
       display: flex;
-      gap: 1.75rem;
-      font-size: 0.88rem;
+      gap: 2rem;
+      font-size: 0.85rem;
       font-weight: 500;
     }
     .sc__icons {
-      gap: 1.15rem;
-      margin-left: auto;
+      grid-area: icons;
+      gap: 1.25rem;
     }
-    /* masthead: wordmark centred, nav centred beneath */
+    .sc__icon--wide {
+      display: inline-flex;
+    }
     .sc--centre .sc__bar {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      grid-template-areas: '. logo icons' 'nav nav nav';
-      row-gap: 0;
-      padding-top: 1rem;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-areas: 'nav logo icons';
+    }
+    .sc--centre .sc__brand {
+      justify-content: center;
     }
     .sc--centre .sc__logo {
-      grid-area: logo;
-      font-size: 2rem;
+      font-size: 1.7rem;
     }
     .sc--centre .sc__logo--caps {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       letter-spacing: 0.28em;
     }
-    .sc--centre .sc__icons {
-      grid-area: icons;
-      justify-self: end;
-    }
     .sc--centre .sc__nav {
-      grid-area: nav;
-      justify-content: center;
-      padding-block: 0.9rem 0.8rem;
-      font-size: 0.78rem;
-      letter-spacing: 0.14em;
+      font-size: 0.74rem;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
     }
     .sc__crumbs {

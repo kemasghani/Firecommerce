@@ -8,6 +8,7 @@ import Gallery from './Gallery.astro';
 import BuyBox from './BuyBox.astro';
 import Modules from './Modules.astro';
 import StickyBar from './StickyBar.astro';
+import { logoOf } from '@/data/pdp/logo';
 import type { Module, PdpRevamp } from '@/data/pdp/types';
 
 interface Props {
@@ -19,14 +20,14 @@ const crumbs = ['Home', product.collection, product.title];
 const sizeGuide = revamp.modules.find((m) => m.kind === 'sizeGuide') as Extract<Module, { kind: 'sizeGuide' }> | undefined;
 ---
 
-<StoreChrome {brand} {crumbs} />
+<StoreChrome {brand} {crumbs} logo={logoOf(store.slug)} />
 <main id="main">
   <div class="pdp-wrap pdp-top">
     <div class="pdp-top__gallery">
       <Gallery slug={store.slug} images={product.images} badges={product.badges} />
     </div>
     <div class="pdp-top__buy">
-      <BuyBox product={product} buy={buyBox} {sizeGuide} />
+      <BuyBox slug={store.slug} product={product} buy={buyBox} {sizeGuide} />
     </div>
   </div>
   <Modules {revamp} />
@@ -64,11 +65,11 @@ const sizeGuide = revamp.modules.find((m) => m.kind === 'sizeGuide') as Extract<
     }
     .pdp-top__buy {
       position: sticky;
-      top: 1.25rem;
+      top: calc(var(--sc-h) + 1.25rem);
     }
     .pdp-top__gallery {
       position: sticky;
-      top: 1.25rem;
+      top: calc(var(--sc-h) + 1.25rem);
     }
   }
 </style>
