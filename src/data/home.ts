@@ -33,19 +33,17 @@ export const hero = {
 /** The hero's product window: an audit thread per store on the left, our redesigns on the right. */
 export const studio = {
   label: 'Product page audit',
-  threads: pick('lume', 'glass-slipper', 'collectors-watches', 'hella-heels').map((w) => ({
+  stores: pick('lume', 'glass-slipper', 'collectors-watches', 'hella-heels').map((w) => ({
     work: w,
-    prompt: `Audit the ${w.brand} product page`,
     findings: w.changes.slice(0, 3),
   })),
-  grid: pick('lume', 'glass-slipper', 'collectors-watches', 'hella-heels', 'body-basics', 'kachel', 'vsr-imports', 'dovetail-social'),
 };
 
 /** Every redesign as a before/after pair of full-length mobile pages. Biggest speed gap first. */
 export const wall = {
   eyebrow: `${portfolio.stores} before & afters`,
   title: 'Every product page, top to bottom',
-  body: 'The whole product page on a phone, live and redesigned. Scroll down inside the phone and drag the divider to compare.',
+  body: 'The whole product page on a phone, live next to our redesign. Scroll either one to the bottom; they move together.',
   stores: [...work].sort((a, b) => (a.vitals?.before.perf ?? 100) - (b.vitals?.before.perf ?? 100)),
 };
 

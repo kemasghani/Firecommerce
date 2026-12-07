@@ -1,8 +1,9 @@
 ---
 /**
  * The 50-second explainer film (made with HyperFrames from our real LÜME audit). Served from public/video:
- * nothing downloads until the film is near the viewport (preload="none"), then it plays muted and loops while
- * visible. With reduced motion it never autoplays; the native controls are always there.
+ * nothing downloads until the film is near the viewport (preload="none"), then it plays muted and loops every
+ * time the section is on screen, and pauses when it leaves. Only a pause the visitor makes sticks (until they
+ * press play again); the native controls are always there to stop it (WCAG 2.2.2).
  * The frame reserves its 16:9 box, so loading it can't shift the layout.
  */
 import { film } from '@/data/home';
@@ -36,22 +37,31 @@ import { film } from '@/data/home';
 
 <script>
   const video = document.querySelector<HTMLVideoElement>('[data-film]');
-  if (video && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let paused = false; // the visitor paused it: don't fight them
+  if (video) {
+    let userPaused = false; // the visitor pressed pause: don't fight them
+    let auto = false; // the next pause/play event is ours, not the visitor's
+    const play = () => {
+      auto = true;
+      video.play().catch(() => (auto = false));
+    };
     video.addEventListener('pause', () => {
-      if (!document.hidden && video.getBoundingClientRect().top < innerHeight) paused = true;
+      if (!auto) userPaused = true;
+      auto = false;
     });
-    video.addEventListener('play', () => (paused = false));
+    video.addEventListener('play', () => {
+      if (!auto) userPaused = false;
+      auto = false;
+    });
     new IntersectionObserver(
       ([e]) => {
         if (e?.isIntersecting) {
-          if (!paused) video.play().catch(() => {});
+          if (!userPaused && video.paused) play();
         } else if (!video.paused) {
+          auto = true;
           video.pause();
-          paused = false;
         }
       },
-      { threshold: 0.4 },
+      { threshold: 0.35 },
     ).observe(video);
   }
 </script>

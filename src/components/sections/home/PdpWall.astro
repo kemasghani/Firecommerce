@@ -1,13 +1,13 @@
 ---
 /**
- * Before/after for every redesign, one store at a time: the full-length mobile pages in a CompareSlider
- * (scroll inside it, drag the divider), with the store's numbers and first changes beside it. Brand chips and
+ * Before/after for every redesign, one store at a time: the full-length mobile pages as two separate tall
+ * phones (PagePair: scroll inside, together or apart), with the store's numbers and first changes beside it. Brand chips and
  * the arrows switch stores; the other stores stay `hidden`, so their lazy screenshots never load until picked.
  */
-import CompareSlider from '@/components/ui/CompareSlider.astro';
+import PagePair from '@/components/ui/PagePair.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { wall } from '@/data/home';
-import { tilesOf } from '@/data/pdp/tiles';
+import { tilesOf, barOf } from '@/data/pdp/tiles';
 
 const total = wall.stores.length;
 ---
@@ -76,11 +76,12 @@ const total = wall.stores.length;
             </div>
           </div>
 
-          <CompareSlider
+          <PagePair
             before={tilesOf(w.slug, 'before-mobile-full')}
             after={tilesOf(w.slug, 'after-mobile-full')}
+            bar={barOf(w.slug)}
             subject={`${w.brand} product page on a phone`}
-            class="item__cmp"
+            class="item__pair"
           />
         </article>
       ))
@@ -177,7 +178,8 @@ const total = wall.stores.length;
   .item[hidden] {
     display: none;
   }
-  .item :global(.item__cmp) {
+  .item :global(.item__pair) {
+    width: min(100%, 44rem);
     justify-self: center;
   }
   .item__info {
@@ -288,13 +290,14 @@ const total = wall.stores.length;
       overflow: visible;
     }
     .item {
-      grid-template-columns: minmax(0, 1fr) 26rem;
+      grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
       gap: clamp(3rem, 2rem + 4vw, 6rem);
-      align-items: center;
+      align-items: start;
     }
     .item__info {
       order: 0;
-      max-width: 32rem;
+      position: sticky;
+      top: 7rem;
     }
   }
   /* section heads: centred on wide screens, left on phones (same as SectionHeading) */

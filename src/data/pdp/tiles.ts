@@ -19,3 +19,8 @@ export function tilesOf(slug: string, shot: FullShot): ImageMetadata[] {
   if (!tiles.length) throw new Error(`No tiles for ${slug}/${shot}: run \`npm run tiles\`.`);
   return tiles;
 }
+
+const bars = import.meta.glob<ImageMetadata>('/src/assets/pdp/*/after-mobile-bar.jpg', { eager: true, import: 'default' });
+
+/** Our redesign's sticky buy bar on a phone (390px at 2x), captured from the built PDP. */
+export const barOf = (slug: string): ImageMetadata | undefined => bars[`/src/assets/pdp/${slug}/after-mobile-bar.jpg`];

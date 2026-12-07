@@ -1,7 +1,7 @@
 ---
 /**
- * Sticky buy bar (Rhode-style): slides up once the main CTA has scrolled out of view, so the
- * primary action is always one tap away on long PDPs. Its button submits the same #buy form.
+ * Sticky buy bar (Rhode-style): slides up whenever the main CTA is out of view (still below the fold on a
+ * phone, or scrolled past), so the primary action is always one tap away on long PDPs. Its button submits the same #buy form.
  * Hidden (and inert) until pdp.ts reveals it; without JS it never appears.
  */
 import Media from '@/components/ui/Media.astro';
@@ -33,6 +33,10 @@ const price = v.price * (1 - (buy.purchaseModes?.[0]?.discount ?? 0));
 </div>
 
 <style>
+  /* room below the footer, so the bar never covers the last lines of the page */
+  :global(body) {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
   /* bottom bar in the thumb zone; phones show thumb + title/price + one big button */
   .sb {
     position: fixed;

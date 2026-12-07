@@ -1,371 +1,555 @@
 ---
 /**
- * Hero product window: an audit thread on the left (a store's real change log), our redesigns on the
- * right. A tiny script cycles the store every few seconds while the window is on screen; without JS, or
- * with reduced motion, the first store simply stays. Hover, focus or the pause button stops it (WCAG 2.2.2).
+ * Hero "audit stage": one store at a time, picked from the tabs (nothing cycles by itself).
+ *  - left: how many leaks we logged and the first three, numbered
+ *  - centre: the live page (dimmed, tilted back) behind our redesign, both first screens on a phone
+ *  - right: the lab numbers, a speed-score gauge (live arc vs ours) and main-image time bars
+ * Every number is counted from the change log or measured (src/data/pdp/vitals.ts). Panels of other stores are
+ * `hidden`, so their lazy screenshots load only when picked. Without JS the first store shows.
  */
 import Media from '@/components/ui/Media.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { studio } from '@/data/home';
 
+const R = 52;
+const C = 2 * Math.PI * R;
 const secs = (n: number) => `${n.toFixed(1)} s`;
 ---
 
-<div class="studio" data-studio>
-  <div class="studio__bar">
-    <span class="studio__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="studio__title">{studio.label}</span>
-    <button type="button" class="studio__pause" data-studio-pause aria-pressed="false">
-      <span class="studio__pause-on">Pause</span><span class="studio__pause-off">Play</span>
-    </button>
-  </div>
-  <div class="studio__body">
-    <div class="studio__rail">
+<div class="stage" data-studio>
+  <div class="stage__bar">
+    <span class="stage__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="stage__label">{studio.label}</span>
+    <div class="stage__tabs" role="tablist" aria-label="Pick a store">
       {
-        studio.threads.map((t, i) => (
-          <article class="thread" data-thread={t.work.slug} hidden={i > 0} aria-label={`Audit of ${t.work.brand}`}>
-            <p class="thread__ask">{t.prompt}</p>
-            <div class="thread__reply">
-              <p class="thread__lead">
-                {t.work.changes.length} leaks on the {t.work.product} page. The first {t.findings.length}:
-              </p>
-              <ol role="list" class="thread__list">
-                {t.findings.map((c, k) => (
-                  <li style={`--i:${k}`}>
-                    <strong>{c.area}</strong>
-                    <span>{c.before}</span>
-                  </li>
-                ))}
-              </ol>
-              {t.work.vitals && (
-                <p class="thread__chips" style={`--i:${t.findings.length}`}>
-                  <span>
-                    Lighthouse {t.work.vitals.before.perf} → <b>{t.work.vitals.after.perf}</b>
-                  </span>
-                  <span>
-                    LCP {secs(t.work.vitals.before.lcp)} → <b>{secs(t.work.vitals.after.lcp)}</b>
-                  </span>
-                </p>
-              )}
-              <a class="thread__link" href={t.work.href}>
-                See every change <Icon name="arrow-right" size={14} />
-              </a>
-            </div>
-          </article>
+        studio.stores.map((s, i) => (
+          <button
+            type="button"
+            role="tab"
+            class="tab"
+            id={`audit-tab-${s.work.slug}`}
+            aria-controls={`audit-${s.work.slug}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            data-studio-tab={i}>
+            {s.work.brand}
+          </button>
         ))
       }
     </div>
-    <ul role="list" class="studio__grid">
-      {
-        studio.grid.map((w, i) => (
-          <li class="tile" data-card={w.slug} data-active={i === 0 ? '' : undefined}>
-            <a href={w.href} class="tile__link">
+  </div>
+
+  {
+    studio.stores.map(({ work: w, findings }, i) => {
+      const v = w.vitals;
+      const maxLcp = v ? Math.max(v.before.lcp, v.after.lcp) : 1;
+      return (
+        <section class="pane" id={`audit-${w.slug}`} role="tabpanel" aria-labelledby={`audit-tab-${w.slug}`} hidden={i > 0} data-studio-panel>
+          <div class="pane__notes">
+            <p class="pane__count">
+              <b>{w.changes.length}</b>
+              <span>
+                leaks logged on the
+                <br />
+                {w.product} page
+              </span>
+            </p>
+            <ol role="list" class="leaks">
+              {findings.map((c, k) => (
+                <li class="leak" style={`--i:${k}`}>
+                  <span class="leak__n">{k + 1}</span>
+                  <span class="leak__text">
+                    <strong>{c.area}</strong>
+                    <span>{c.before}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <a class="pane__link" href={w.href}>
+              See every change <Icon name="arrow-right" size={14} />
+            </a>
+          </div>
+
+          <div class="duo" aria-label={`${w.brand}: live page and our redesign`} role="group">
+            <figure class="duo__phone duo__phone--before">
+              <Media src={w.shots['before-mobile-fold']} alt={`${w.brand} product page as it is live today`} ratio="390 / 760" position="top" width={300} sizes="(min-width: 64em) 11rem, 34vw" />
+              <figcaption>Live page</figcaption>
+            </figure>
+            <figure class="duo__phone duo__phone--after">
               <Media
                 src={w.shots['after-mobile-fold']}
                 alt={`${w.brand} product page, our redesign`}
-                ratio="3 / 4"
+                ratio="390 / 760"
                 position="top"
-                width={320}
-                sizes="(min-width: 64em) 10.5rem, 42vw"
-                priority={i < 2}
-                class="tile__shot"
+                width={360}
+                sizes="(min-width: 64em) 14rem, 44vw"
+                priority={i === 0}
               />
-              <span class="tile__meta">
-                <b>{w.brand}</b>
-                <span>{w.changes.length} changes</span>
-              </span>
-              {w.vitals && (
-                <span class="tile__chip">
-                  {w.vitals.before.perf} → {w.vitals.after.perf}
+              <figcaption>Our redesign</figcaption>
+            </figure>
+          </div>
+
+          {v && (
+            <div class="pane__lab">
+              <figure class="gauge">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="gauge__track" cx="60" cy="60" r={R} />
+                  <circle class="gauge__before" cx="60" cy="60" r={R} style={`stroke-dasharray:${(v.before.perf / 100) * C} ${C}`} />
+                  <circle class="gauge__after" cx="60" cy="60" r={R - 10} style={`stroke-dasharray:${(v.after.perf / 100) * 2 * Math.PI * (R - 10)} ${C}`} />
+                </svg>
+                <span class="gauge__value">
+                  <b>{v.after.perf}</b>
+                  <span>was {v.before.perf}</span>
                 </span>
-              )}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </div>
+                <figcaption>Mobile speed score</figcaption>
+              </figure>
+              <div class="lcp">
+                <p class="lcp__title">Main image on screen</p>
+                <p class="lcp__row">
+                  <span class="lcp__name">Live</span>
+                  <span class="lcp__track">
+                    <span class="lcp__bar lcp__bar--before" style={`--w:${(v.before.lcp / maxLcp) * 100}%`} />
+                  </span>
+                  <span class="lcp__val">{secs(v.before.lcp)}</span>
+                </p>
+                <p class="lcp__row">
+                  <span class="lcp__name">Ours</span>
+                  <span class="lcp__track">
+                    <span class="lcp__bar lcp__bar--after" style={`--w:${(v.after.lcp / maxLcp) * 100}%`} />
+                  </span>
+                  <span class="lcp__val lcp__val--after">{secs(v.after.lcp)}</span>
+                </p>
+              </div>
+              <p class="pane__note">Lighthouse mobile, same lab run for both pages.</p>
+            </div>
+          )}
+        </section>
+      );
+    })
+  }
 </div>
 
 <script>
   const root = document.querySelector<HTMLElement>('[data-studio]');
-  if (root && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const threads = [...root.querySelectorAll<HTMLElement>('[data-thread]')];
-    const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')];
-    const pause = root.querySelector<HTMLButtonElement>('[data-studio-pause]');
-    let index = 0;
-    let timer: number | undefined;
-    let visible = false;
-    let held = false;
-    const show = (n: number) => {
-      threads.forEach((t, k) => (t.hidden = k !== n));
-      const slug = threads[n]?.dataset.thread;
-      cards.forEach((c) => c.toggleAttribute('data-active', c.dataset.card === slug));
+  if (root) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-studio-tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-studio-panel]')];
+    const show = (n: number, focus = false) => {
+      tabs.forEach((t, k) => {
+        t.setAttribute('aria-selected', String(k === n));
+        t.tabIndex = k === n ? 0 : -1;
+      });
+      panels.forEach((p, k) => (p.hidden = k !== n));
+      if (focus) tabs[n]?.focus();
     };
-    const sync = () => {
-      const run = visible && !held && pause?.getAttribute('aria-pressed') !== 'true';
-      if (run && timer === undefined) {
-        timer = window.setInterval(() => show((index = (index + 1) % threads.length)), 5000);
-      } else if (!run && timer !== undefined) {
-        clearInterval(timer);
-        timer = undefined;
-      }
-    };
-    new IntersectionObserver(([e]) => {
-      visible = !!e?.isIntersecting;
-      sync();
-    }).observe(root);
-    for (const [on, off] of [
-      ['pointerenter', 'pointerleave'],
-      ['focusin', 'focusout'],
-    ] as const) {
-      root.addEventListener(on, () => ((held = true), sync()));
-      root.addEventListener(off, () => ((held = false), sync()));
-    }
-    pause?.addEventListener('click', () => {
-      pause.setAttribute('aria-pressed', String(pause.getAttribute('aria-pressed') !== 'true'));
-      sync();
+    tabs.forEach((t, k) => {
+      t.addEventListener('click', () => show(k));
+      t.addEventListener('keydown', (e) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (step) {
+          e.preventDefault();
+          show((k + step + tabs.length) % tabs.length, true);
+        }
+      });
     });
   }
 </script>
 
 <style>
-  .studio {
-    --studio-pad: clamp(0.75rem, 0.5rem + 1vw, 1.25rem);
-    border-radius: var(--radius-lg);
-    background: var(--c-night);
-    color: var(--c-night-ink);
+  .stage {
+    --pad: clamp(1rem, 0.6rem + 1.6vw, 2rem);
+    position: relative;
     border: 1px solid var(--c-night-line);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(38rem 22rem at 50% 100%, rgb(217 115 63 / 0.22), transparent 70%),
+      radial-gradient(30rem 18rem at 50% 0%, rgb(255 255 255 / 0.05), transparent 70%),
+      var(--c-night);
+    color: var(--c-night-ink);
     box-shadow:
-      0 40px 80px -30px rgb(21 22 27 / 0.55),
-      0 0 0 6px rgb(255 255 255 / 0.5);
+      0 60px 120px -50px rgb(21 22 27 / 0.7),
+      0 0 0 6px rgb(255 255 255 / 0.55);
     overflow: hidden;
     text-align: left;
   }
-  .studio__bar {
+
+  /* window bar + store tabs */
+  .stage__bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.9rem;
-    padding: 0.6rem var(--studio-pad);
+    gap: 0.75rem 1rem;
+    padding: 0.75rem var(--pad);
     border-bottom: 1px solid var(--c-night-line);
-    font-size: 0.8rem;
-    color: var(--c-night-muted);
   }
-  .studio__dots {
+  .stage__dots {
     display: flex;
     gap: 0.4rem;
   }
-  .studio__dots i {
+  .stage__dots i {
     width: 0.65rem;
     height: 0.65rem;
     border-radius: 50%;
     background: var(--c-night-line);
   }
-  .studio__title {
-    flex: 1;
+  .stage__label {
+    color: var(--c-night-muted);
+    font-size: 0.8rem;
     font-weight: 600;
   }
-  .studio__pause {
-    min-height: 2.75rem;
-    padding-inline: 0.9rem;
-    border: 1px solid var(--c-night-line);
+  .stage__tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin-left: auto;
+    padding: 0.25rem;
     border-radius: var(--radius-pill);
-    background: transparent;
-    color: var(--c-night-ink);
-    font: inherit;
+    background: var(--c-night-2);
+    border: 1px solid var(--c-night-line);
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 100%;
+  }
+  .tab {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    border-radius: var(--radius-pill);
+    color: var(--c-night-muted);
+    font-size: 0.85rem;
     font-weight: 600;
-    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background 0.2s,
+      color 0.2s;
   }
-  .studio__pause:hover {
-    border-color: var(--c-night-muted);
+  .tab:hover {
+    color: var(--c-night-ink);
   }
-  .studio__pause[aria-pressed='true'] .studio__pause-on,
-  .studio__pause:not([aria-pressed='true']) .studio__pause-off {
-    display: none;
+  .tab[aria-selected='true'] {
+    background: var(--c-night-ink);
+    color: var(--c-night);
   }
-  .studio__body {
-    display: grid;
-    gap: var(--studio-pad);
-    padding: var(--studio-pad);
+  .tab:focus-visible {
+    outline: 2px solid var(--c-ember);
+    outline-offset: 2px;
   }
 
-  /* audit thread */
-  .studio__rail {
-    min-height: 21rem;
-    padding: 1rem;
-    border-radius: var(--radius-sm);
-    background: var(--c-night-2);
+  /* one store */
+  .pane {
+    display: grid;
+    gap: 2rem;
+    padding: var(--pad);
   }
-  .thread {
+  .pane[hidden] {
+    display: none;
+  }
+
+  /* left: findings */
+  .pane__notes {
+    display: grid;
+    align-content: center;
+    gap: 1.25rem;
+    order: 2;
+  }
+  .pane__count {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    color: var(--c-night-muted);
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  .pane__count b {
+    color: var(--c-ember);
+    font-size: 3.25rem;
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+  .leaks {
     display: grid;
     gap: 0.9rem;
   }
-  .thread[hidden] {
-    display: none;
-  }
-  .thread__ask {
-    justify-self: end;
-    max-width: 85%;
-    padding: 0.55rem 0.9rem;
-    border-radius: 1rem 1rem 0.25rem 1rem;
-    background: var(--c-night-line);
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
-  .thread__reply {
+  .leak {
     display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
     gap: 0.75rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--c-night-line);
     font-size: 0.875rem;
+    line-height: 1.45;
   }
-  .thread__lead {
-    color: var(--c-night-muted);
-  }
-  .thread__list {
+  .leak__n {
     display: grid;
-    gap: 0.6rem;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid rgb(217 115 63 / 0.6);
+    border-radius: 50%;
+    color: var(--c-ember);
+    font-size: 0.75rem;
+    font-weight: 700;
   }
-  .thread__list li,
-  .thread__chips {
-    animation: thread-in 0.5s var(--ease-out) both;
-    animation-delay: calc(var(--i) * 110ms + 80ms);
-  }
-  .thread__list li {
+  .leak__text {
     display: grid;
     gap: 0.15rem;
-    padding-left: 0.9rem;
-    border-left: 2px solid var(--c-ember);
   }
-  .thread__list strong {
-    color: var(--c-night-ink);
-  }
-  .thread__list span {
+  .leak__text span {
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
     color: var(--c-night-muted);
   }
-  .thread__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-  .thread__chips span {
-    padding: 0.3rem 0.65rem;
-    border-radius: var(--radius-pill);
-    background: rgb(217 115 63 / 0.14);
-    color: var(--c-night-ink);
-    font-variant-numeric: tabular-nums;
-  }
-  .thread__chips b {
-    color: #f4a77a; /* light ember: ≥7:1 on the night panel */
-  }
-  .thread__link {
+  .pane__link {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
     min-height: 2.75rem;
     color: var(--c-night-ink);
+    font-size: 0.9rem;
     font-weight: 600;
     text-decoration: underline;
     text-decoration-color: var(--c-ember);
     text-underline-offset: 0.25em;
   }
-  @keyframes thread-in {
+
+  /* centre: the two phones */
+  .duo {
+    position: relative;
+    display: grid;
+    grid-template-columns: 0.78fr 1fr;
+    align-items: end;
+    justify-items: center;
+    max-width: 30rem;
+    margin-inline: auto;
+    width: 100%;
+  }
+  .duo__phone {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: center;
+    width: 100%;
+  }
+  .duo__phone :global(.media) {
+    width: 100%;
+    border: 6px solid #0b0b0e;
+    border-radius: 1.6rem;
+    box-shadow: 0 0 0 1px var(--c-night-line);
+  }
+  .duo__phone--before {
+    z-index: 1;
+    margin-right: -22%;
+    rotate: -5deg;
+    translate: 0 -0.5rem;
+  }
+  .duo__phone--before :global(.media) {
+    filter: grayscale(0.65) brightness(0.72);
+  }
+  .duo__phone--after {
+    z-index: 2;
+    rotate: 2deg;
+  }
+  .duo__phone--after :global(.media) {
+    box-shadow:
+      0 0 0 1px rgb(217 115 63 / 0.5),
+      0 40px 70px -25px rgb(0 0 0 / 0.8),
+      0 0 60px -10px rgb(217 115 63 / 0.35);
+  }
+  .duo figcaption {
+    padding: 0.25rem 0.7rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-night-2);
+    border: 1px solid var(--c-night-line);
+    color: var(--c-night-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .duo__phone--after figcaption {
+    background: var(--c-ember);
+    border-color: var(--c-ember);
+    color: var(--c-night);
+  }
+
+  /* right: lab numbers */
+  .pane__lab {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1.25rem 1.5rem;
+    order: 3;
+  }
+  .gauge {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    width: 8.5rem;
+  }
+  .gauge svg {
+    width: 100%;
+    rotate: -90deg;
+  }
+  .gauge circle {
+    fill: none;
+    stroke-linecap: round;
+  }
+  .gauge__track {
+    stroke: var(--c-night-2);
+    stroke-width: 8;
+  }
+  .gauge__before {
+    stroke: var(--c-series-before-night);
+    stroke-width: 8;
+  }
+  .gauge__after {
+    stroke: var(--c-ember);
+    stroke-width: 8;
+  }
+  .gauge__value {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    line-height: 1;
+  }
+  .gauge__value b {
+    font-size: 2.4rem;
+    font-weight: 500;
+    letter-spacing: -0.05em;
+  }
+  .gauge__value span {
+    margin-top: 0.3rem;
+    color: var(--c-night-muted);
+    font-size: 0.75rem;
+  }
+  .gauge figcaption {
+    color: var(--c-night-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .lcp {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .lcp__title {
+    color: var(--c-night-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .lcp__row {
+    display: grid;
+    grid-template-columns: 2.4rem minmax(0, 1fr) 3rem;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .lcp__name {
+    color: var(--c-night-muted);
+  }
+  .lcp__track {
+    height: 0.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-night-2);
+  }
+  .lcp__bar {
+    display: block;
+    width: var(--w);
+    height: 100%;
+    border-radius: inherit;
+  }
+  .lcp__bar--before {
+    background: var(--c-series-before-night);
+  }
+  .lcp__bar--after {
+    background: var(--c-ember);
+  }
+  .lcp__val {
+    text-align: right;
+    color: var(--c-night-muted);
+  }
+  .lcp__val--after {
+    color: var(--c-night-ink);
+    font-weight: 700;
+  }
+  .pane__note {
+    grid-column: 1 / -1;
+    color: var(--c-night-muted);
+    font-size: 0.75rem;
+  }
+
+  /* switching stores: the new pane settles in once (no looping motion) */
+  @media (prefers-reduced-motion: no-preference) {
+    .pane:not([hidden]) .duo__phone--after {
+      animation: duo-in 0.55s var(--ease-out) both;
+    }
+    .pane:not([hidden]) .duo__phone--before {
+      animation: duo-in-back 0.55s var(--ease-out) both;
+    }
+    .pane:not([hidden]) .leak {
+      animation: leak-in 0.45s var(--ease-out) both;
+      animation-delay: calc(var(--i) * 80ms + 120ms);
+    }
+    .pane:not([hidden]) .gauge__after {
+      animation: gauge-in 0.9s var(--ease-out) both 0.15s;
+    }
+  }
+  @keyframes duo-in {
+    from {
+      opacity: 0;
+      translate: 0 1.5rem;
+    }
+  }
+  @keyframes duo-in-back {
+    from {
+      opacity: 0;
+      translate: 1.5rem 0;
+    }
+  }
+  @keyframes leak-in {
     from {
       opacity: 0;
       translate: 0 0.5rem;
     }
   }
-
-  /* redesign grid */
-  .studio__grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    align-content: start;
-    gap: 0.6rem;
-  }
-  .tile:nth-child(n + 5) {
-    display: none;
-  }
-  .tile__link {
-    position: relative;
-    display: grid;
-    gap: 0.45rem;
-    padding: 0.4rem;
-    border-radius: var(--radius-sm);
-    background: var(--c-night-2);
-    outline: 2px solid transparent;
-    transition:
-      outline-color 0.3s,
-      translate 0.3s var(--ease-out);
-  }
-  .tile :global(.tile__shot) {
-    border-radius: 0.5rem;
-  }
-  .tile__meta {
-    display: grid;
-    padding: 0 0.2rem 0.15rem;
-    font-size: 0.75rem;
-    line-height: 1.3;
-    color: var(--c-night-muted);
-  }
-  .tile__meta b {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    color: var(--c-night-ink);
-    font-size: 0.8rem;
-  }
-  .tile__chip {
-    position: absolute;
-    left: 50%;
-    top: 48%;
-    translate: -50% 0;
-    padding: 0.25rem 0.6rem;
-    border-radius: var(--radius-pill);
-    background: var(--c-ember);
-    color: var(--c-night);
-    font-size: 0.75rem;
-    font-weight: 700;
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-    box-shadow: 0 6px 16px rgb(0 0 0 / 0.35);
-  }
-  .tile[data-active] .tile__link {
-    outline-color: var(--c-ember);
-    translate: 0 -3px;
-  }
-  .tile :global(.tile__shot) {
-    transition: opacity 0.3s;
-  }
-  .tile:not([data-active]) :global(.tile__shot) {
-    opacity: 0.55;
-  }
-  .tile__link:hover :global(.tile__shot),
-  .tile__link:focus-visible :global(.tile__shot) {
-    opacity: 1;
-  }
-  .tile__link:hover,
-  .tile__link:focus-visible {
-    outline-color: var(--c-night-muted);
+  @keyframes gauge-in {
+    from {
+      stroke-dasharray: 0 400;
+    }
   }
 
-  @media (min-width: 52em) {
-    .studio__body {
-      grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  @media (min-width: 64em) {
+    .pane {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 0.95fr);
+      align-items: center;
+      gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+      min-height: 34rem;
     }
-    .studio__grid {
-      grid-template-columns: repeat(4, 1fr);
+    .pane__notes {
+      order: 0;
     }
-    .tile:nth-child(n + 5) {
-      display: block;
+    .pane__lab {
+      order: 0;
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+    }
+    .gauge {
+      width: 10rem;
+    }
+    .lcp {
+      width: 100%;
+      text-align: left;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .thread__list li,
-    .thread__chips {
-      animation: none;
+  @media (max-width: 40em) {
+    .stage__tabs {
+      margin-left: 0;
+      width: 100%;
     }
   }
 </style>

@@ -129,6 +129,18 @@ const hellaHeels: PdpRevamp = {
       ],
     },
     {
+      kind: 'crossSell',
+      title: 'Complete the look',
+      mode: 'addons',
+      note: 'Protect the platforms, keep your grip, or get the Black Beatle finish in another height.',
+      items: [
+        { title: 'Classique Shoe Protector, Clear & Black', price: 21, detail: 'Clear platform cover, black elastic', image: 101, url: 'https://au.hellaheels.com/products/exotique-shoe-protector-clear' },
+        { title: 'Make Me Dusty Antiperspirant Pole Grip', price: 18.89, detail: '80 ml · normal to sweaty skin', image: 102, url: 'https://au.hellaheels.com/products/make-me-dusty-antiperspirant-pole-grip-for-normal-sweaty-skin-80ml' },
+        { title: 'Thigh High Front Lace, Black Beatle, 8 inch', price: 301.5, detail: 'Same finish, thigh height', image: 103, url: 'https://au.hellaheels.com/products/thigh-high-front-lace-black-beatle-8-inch-new-zip' },
+        { title: 'Black Beatle Ankle Boot, 8 inch, Wide Fit', price: 143.5, detail: 'Same finish, ankle height', image: 104, url: 'https://au.hellaheels.com/products/black-beatle-ankle-boot-wide-fit-8-inch' },
+      ],
+    },
+    {
       kind: 'specs',
       title: 'Heel, platform & build',
       groups: [
@@ -180,18 +192,6 @@ const hellaHeels: PdpRevamp = {
       body: 'The Black Beatle is the little black boot of the pole world: high-shine patent, front lacing and an 8-inch heel that lengthens every line.\n\nThis version adds built-in knee protection and a low-cut back, so it works as hard in floorwork and climbs as it does in photos.',
       image: 5,
       imageAlt: 'Back view of the Black Beatle boots worn by a dancer',
-    },
-    {
-      kind: 'crossSell',
-      title: 'Complete your kit',
-      mode: 'addons',
-      note: 'Protect the platforms, keep your grip, or get the Black Beatle finish in another height.',
-      items: [
-        { title: 'Classique Shoe Protector, Clear & Black', price: 21, detail: 'Clear platform cover, black elastic', image: 101, url: 'https://au.hellaheels.com/products/exotique-shoe-protector-clear' },
-        { title: 'Make Me Dusty Antiperspirant Pole Grip', price: 18.89, detail: '80 ml · normal to sweaty skin', image: 102, url: 'https://au.hellaheels.com/products/make-me-dusty-antiperspirant-pole-grip-for-normal-sweaty-skin-80ml' },
-        { title: 'Thigh High Front Lace, Black Beatle, 8 inch', price: 301.5, detail: 'Same finish, thigh height', image: 103, url: 'https://au.hellaheels.com/products/thigh-high-front-lace-black-beatle-8-inch-new-zip' },
-        { title: 'Black Beatle Ankle Boot, 8 inch, Wide Fit', price: 143.5, detail: 'Same finish, ankle height', image: 104, url: 'https://au.hellaheels.com/products/black-beatle-ankle-boot-wide-fit-8-inch' },
-      ],
     },
     {
       kind: 'reviews',
@@ -271,7 +271,7 @@ const hellaHeels: PdpRevamp = {
     {
       area: 'Cross-sell',
       before: '“Complete the look” beside the description shows swimwear at 30% off, unrelated to fit or performance.',
-      after: 'Real Hella Heels add-ons that make sense with this boot: the Classique shoe protector ($21), Make Me Dusty grip ($18.89), and the Black Beatle finish as a thigh-high and a wide-fit ankle boot.',
+      after: '“Complete the look” stays, near the top of the page, but with real Hella Heels add-ons that make sense with this boot: the Classique shoe protector ($21), Make Me Dusty grip ($18.89), and the Black Beatle finish as a thigh-high and a wide-fit ankle boot.',
       why: 'Relevant add-ons raise order value; unrelated ones distract right where the shopper is deciding.',
     },
     {

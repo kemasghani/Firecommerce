@@ -1,0 +1,182 @@
+---
+/**
+ * The live page and our redesign as two separate phones, side by side, each showing its whole page (tiles from
+ * `tilesOf`). Each phone scrolls on its own; "Scroll together" (on by default) keeps both at the same point of
+ * their pages, proportionally, since the pages differ in length. Nothing scrolls by itself.
+ * `bar` pins our sticky buy bar to the bottom of the redesign's screen, the way a shopper sees it on a phone.
+ */
+import { getImage } from 'astro:assets';
+
+interface Props {
+  before: ImageMetadata[];
+  after: ImageMetadata[];
+  bar?: ImageMetadata;
+  /** Names the page in the alt text, e.g. "LÜME product page". */
+  subject: string;
+  class?: string;
+}
+
+const { before, after, bar, subject, class: className } = Astro.props;
+const render = (tiles: ImageMetadata[]) =>
+  Promise.all(
+    tiles.map(async (t) => {
+      const img = await getImage({ src: t, width: Math.min(640, t.width), format: 'webp', quality: 78 });
+      return { src: img.src, width: img.attributes.width ?? t.width, height: img.attributes.height ?? t.height };
+    }),
+  );
+const [b, a] = await Promise.all([render(before), render(after)]);
+const barImg = bar ? await getImage({ src: bar, width: Math.min(780, bar.width), format: 'webp', quality: 82 }) : undefined;
+const sides = [
+  { key: 'before', label: 'Before', note: 'Live page', tiles: b, alt: `${subject} as it is live today, full length` },
+  { key: 'after', label: 'After', note: 'Our redesign', tiles: a, alt: `${subject}, our redesign, full length` },
+] as const;
+---
+
+<div class:list={['pp', className]} data-pair>
+  {
+    sides.map((s) => (
+      <figure class:list={['pp__side', `pp__side--${s.key}`]}>
+        <figcaption class="pp__cap">
+          <b>{s.label}</b> {s.note}
+        </figcaption>
+        <div class="pp__phone">
+          <div class="pp__screen" tabindex="0" role="group" aria-label={`${s.alt}. Scroll to read it.`} data-pair-screen>
+            {s.tiles.map((t, i) => (
+              <img src={t.src} width={t.width} height={t.height} alt={i === 0 ? s.alt : ''} loading="lazy" decoding="async" />
+            ))}
+            <p class="pp__end">End of the page</p>
+          </div>
+          {s.key === 'after' && barImg && (
+            <img class="pp__bar" src={barImg.src} width={barImg.attributes.width} height={barImg.attributes.height} alt="" loading="lazy" decoding="async" />
+          )}
+        </div>
+      </figure>
+    ))
+  }
+  <label class="pp__sync">
+    <input type="checkbox" checked data-pair-sync /> Scroll together
+  </label>
+</div>
+
+<script>
+  for (const pair of document.querySelectorAll<HTMLElement>('[data-pair]')) {
+    const screens = [...pair.querySelectorAll<HTMLElement>('[data-pair-screen]')];
+    const sync = pair.querySelector<HTMLInputElement>('[data-pair-sync]');
+    let lead: HTMLElement | null = null; // the screen the visitor is scrolling; the other follows
+    let frame = 0;
+    for (const el of screens) {
+      el.addEventListener('pointerenter', () => (lead = el));
+      el.addEventListener('focus', () => (lead = el));
+      el.addEventListener('touchstart', () => (lead = el), { passive: true });
+      el.addEventListener(
+        'scroll',
+        () => {
+          if (!sync?.checked || (lead && lead !== el)) return;
+          lead = el;
+          cancelAnimationFrame(frame);
+          frame = requestAnimationFrame(() => {
+            const ratio = el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight);
+            for (const other of screens) if (other !== el) other.scrollTop = ratio * (other.scrollHeight - other.clientHeight);
+          });
+        },
+        { passive: true },
+      );
+    }
+  }
+</script>
+
+<style>
+  .pp {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.75rem, 0.4rem + 1.5vw, 1.75rem);
+  }
+  .pp__side {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  .pp__cap {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    color: var(--c-muted);
+    font-size: 0.85rem;
+  }
+  .pp__cap b {
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-white);
+    border: 1px solid var(--c-line-soft);
+    color: var(--c-ink-strong);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .pp__side--after .pp__cap b {
+    border-color: var(--c-ember-text);
+    background: var(--c-ember-text);
+    color: #fff;
+  }
+  .pp__phone {
+    position: relative;
+    height: clamp(30rem, 82vh, 54rem);
+    border: clamp(5px, 0.3rem, 8px) solid var(--c-device);
+    border-radius: clamp(1.4rem, 1rem + 1.5vw, 2.4rem);
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 50px 90px -45px rgb(21 22 27 / 0.55);
+    isolation: isolate;
+  }
+  .pp__side--after .pp__phone {
+    box-shadow:
+      0 0 0 1px rgb(217 115 63 / 0.35),
+      0 50px 90px -40px rgb(217 115 63 / 0.45);
+  }
+  .pp__screen {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .pp__screen:focus-visible {
+    outline: 3px solid var(--c-ember);
+    outline-offset: -3px;
+  }
+  .pp__screen img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .pp__end {
+    padding: 1.25rem 0.75rem 5rem;
+    border-top: 1px dashed var(--c-line);
+    color: var(--c-subtle);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+  /* the redesign's sticky buy bar, pinned like it is on a real phone */
+  .pp__bar {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+  }
+  .pp__sync {
+    grid-column: 1 / -1;
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    color: var(--c-muted);
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .pp__sync input {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--c-ember-text);
+  }
+</style>

@@ -285,10 +285,11 @@ if (form) {
 
   update();
 
-  /* sticky bar: visible once the main CTA is above the viewport */
+  /* sticky bar: visible whenever the main CTA is off screen, below the fold on a phone's first screen
+     as much as after it has scrolled past, so a buy button is always one tap away */
   if (sticky) {
     new IntersectionObserver(([en]) => {
-      const show = !en!.isIntersecting && en!.boundingClientRect.top < 0;
+      const show = !en!.isIntersecting;
       sticky.classList.toggle('is-on', show);
       sticky.inert = !show;
       sticky.setAttribute('aria-hidden', String(!show));
