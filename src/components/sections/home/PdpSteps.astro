@@ -1,11 +1,11 @@
 ---
 /**
  * "From a leaking product page to one that sells": three steps on a night band, followed through on one
- * real store. Desktop: the text scrolls past a sticky frame whose screenshot follows the step in view
- * (a small IntersectionObserver script). Mobile, or without JS: each step shows its own screenshot inline.
+ * real store. Beside them, the store's whole product page before and after in a CompareSlider: the visitor
+ * scrolls inside it and drags the divider. Desktop: the full desktop pages in a sticky browser frame while the
+ * steps scroll past (the step in view is highlighted). Phones: the mobile pages in a phone, under the title.
  */
-import Media from '@/components/ui/Media.astro';
-import ScrollScreen from '@/components/ui/ScrollScreen.astro';
+import CompareSlider from '@/components/ui/CompareSlider.astro';
 import Button from '@/components/ui/Button.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { workBySlug } from '@/data/work';
@@ -13,8 +13,7 @@ import { steps } from '@/data/home';
 import { ctas } from '@/data/site';
 
 const w = workBySlug(steps.store);
-const alt = (shot: string) => `${w.brand} product page, ${shot.startsWith('before') ? 'live page before our audit' : 'our redesign'}`;
-const isPhone = (shot: string) => shot.includes('mobile');
+const host = new URL(w.storeUrl).hostname;
 ---
 
 <section class="steps" aria-labelledby="steps-title" data-steps>
@@ -23,8 +22,16 @@ const isPhone = (shot: string) => shot.includes('mobile');
       <p class="steps__eyebrow">{steps.eyebrow}</p>
       <h2 id="steps-title" class="h2 steps__title">{steps.title}</h2>
       <p class="steps__store">
-        Followed through on <a href={w.href}>{w.brand}</a>, {w.product}.
+        Followed through on <a href={w.href}>{w.brand}</a>, {w.product}. Scroll the page and drag the divider to compare.
       </p>
+
+      <CompareSlider
+        before={w.shots['before-mobile-full']}
+        after={w.shots['after-mobile-full']}
+        subject={`${w.brand} product page on a phone`}
+        sizes="26rem"
+        class="steps__phone"
+      />
 
       <ol role="list" class="steps__list">
         {
@@ -40,15 +47,6 @@ const isPhone = (shot: string) => shot.includes('mobile');
                   </li>
                 ))}
               </ul>
-              {isPhone(s.shot) ? (
-                <div class="step__inline step__inline--phone">
-                  <ScrollScreen src={w.shots[s.shot]} alt={alt(s.shot)} width={360} sizes="(min-width: 64em) 1px, 16rem" />
-                </div>
-              ) : (
-                <div class="step__inline">
-                  <Media src={w.shots[s.shot]} alt={alt(s.shot)} ratio="16 / 10" position="top" width={800} sizes="(min-width: 64em) 1px, 92vw" />
-                </div>
-              )}
             </li>
           ))
         }
@@ -62,30 +60,16 @@ const isPhone = (shot: string) => shot.includes('mobile');
       </div>
     </div>
 
-    <div class="steps__stage" aria-hidden="true">
-      <div class="frame">
-        <div class="frame__bar">
-          <i></i><i></i><i></i>
-          <span class="frame__url">{new URL(w.storeUrl).hostname}</span>
-        </div>
-        <div class="frame__view">
-          {
-            steps.items.map((s, i) => (
-              <div class:list={['frame__shot', { 'frame__shot--phone': isPhone(s.shot) }]} data-shot={i} data-on={i === 0 ? '' : undefined}>
-                {isPhone(s.shot) ? (
-                  <ScrollScreen src={w.shots[s.shot]} alt={alt(s.shot)} width={360} sizes="12rem" />
-                ) : (
-                  <Media src={w.shots[s.shot]} alt="" ratio="16 / 10" position="top" width={1100} sizes="40rem" />
-                )}
-              </div>
-            ))
-          }
-          <span class="frame__tag" data-frame-tag>Before</span>
-        </div>
-      </div>
-      <ol role="list" class="steps__dots">
-        {steps.items.map((s, i) => <li data-dot={i} data-on={i === 0 ? '' : undefined}>{s.title}</li>)}
-      </ol>
+    <div class="steps__stage">
+      <CompareSlider
+        before={w.shots['before-desktop-full']}
+        after={w.shots['after-desktop-full']}
+        subject={`${w.brand} product page on desktop`}
+        device="browser"
+        url={host}
+        width={1280}
+        sizes="40rem"
+      />
     </div>
   </div>
 </section>
@@ -93,17 +77,9 @@ const isPhone = (shot: string) => shot.includes('mobile');
 <script>
   const root = document.querySelector<HTMLElement>('[data-steps]');
   if (root && 'IntersectionObserver' in window) {
-    const shots = root.querySelectorAll<HTMLElement>('[data-shot]');
-    const dots = root.querySelectorAll<HTMLElement>('[data-dot]');
-    const tag = root.querySelector<HTMLElement>('[data-frame-tag]');
     const items = root.querySelectorAll<HTMLElement>('[data-step]');
     root.toggleAttribute('data-live', true);
-    const set = (n: number) => {
-      items.forEach((el, k) => el.toggleAttribute('data-on', k === n));
-      shots.forEach((el, k) => el.toggleAttribute('data-on', k === n));
-      dots.forEach((el, k) => el.toggleAttribute('data-on', k === n));
-      if (tag) tag.textContent = n === 0 ? 'Before' : 'After';
-    };
+    const set = (n: number) => items.forEach((el, k) => el.toggleAttribute('data-on', k === n));
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) if (e.isIntersecting) set(Number((e.target as HTMLElement).dataset.step));
@@ -205,17 +181,6 @@ const isPhone = (shot: string) => shot.includes('mobile');
     margin-top: 0.15rem;
     color: var(--c-ember);
   }
-  .step__inline {
-    margin-top: 0.5rem;
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-    border: 1px solid var(--c-night-line);
-  }
-  .step__inline--phone {
-    width: min(15rem, 66%);
-    border: 0;
-    overflow: visible;
-  }
   .steps__cta {
     display: flex;
     flex-wrap: wrap;
@@ -234,6 +199,9 @@ const isPhone = (shot: string) => shot.includes('mobile');
   .steps__link:hover {
     color: var(--c-ember);
   }
+  .steps__text :global(.steps__phone) {
+    margin: 2.5rem auto 0;
+  }
   .steps__stage {
     display: none;
   }
@@ -247,112 +215,23 @@ const isPhone = (shot: string) => shot.includes('mobile');
     .step {
       min-height: 62vh;
       align-content: center;
-    }
-    .step__inline {
-      display: none;
-    }
-    .step {
       transition: opacity 0.4s var(--ease-out);
     }
     .steps[data-live] .step:not([data-on]) {
       opacity: 0.38;
     }
+    .steps__text :global(.steps__phone) {
+      display: none;
+    }
     .steps__stage {
       position: sticky;
-      top: calc(50vh - 19rem);
+      top: 7rem;
       display: grid;
-      gap: 1.25rem;
+    }
+    /* tall, but always fully on screen below the floating header */
+    .steps__stage :global(.cmp) {
+      height: min(52rem, calc(100vh - 9rem));
     }
   }
 
-  /* sticky browser frame */
-  .frame {
-    border-radius: 0.9rem;
-    overflow: hidden;
-    border: 1px solid var(--c-night-line);
-    background: var(--c-night-2);
-    box-shadow: 0 50px 90px -40px rgb(0 0 0 / 0.8);
-  }
-  .frame__bar {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.65rem 0.9rem;
-    border-bottom: 1px solid var(--c-night-line);
-  }
-  .frame__bar i {
-    width: 0.6rem;
-    height: 0.6rem;
-    border-radius: 50%;
-    background: var(--c-night-line);
-  }
-  .frame__url {
-    margin-left: 0.75rem;
-    padding: 0.2rem 0.75rem;
-    border-radius: 999px;
-    background: var(--c-night);
-    color: var(--c-night-muted);
-    font-size: 0.75rem;
-  }
-  .frame__view {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    background: var(--c-night);
-  }
-  .frame__shot {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    scale: 1.02;
-    transition:
-      opacity 0.45s var(--ease-out),
-      scale 0.6s var(--ease-out);
-  }
-  .frame__shot[data-on] {
-    opacity: 1;
-    scale: 1;
-  }
-  .frame__shot--phone {
-    display: grid;
-    place-items: center;
-    padding-block: 1.25rem;
-    background: radial-gradient(circle at 50% 120%, rgb(217 115 63 / 0.35), transparent 60%);
-  }
-  .frame__shot--phone :global(.ss) {
-    width: 27%;
-  }
-  .frame__tag {
-    position: absolute;
-    left: 1rem;
-    top: 1rem;
-    padding: 0.3rem 0.7rem;
-    border-radius: 999px;
-    background: var(--c-ember);
-    color: var(--c-night);
-    font-size: 0.75rem;
-    font-weight: 700;
-  }
-  .steps__dots {
-    display: flex;
-    gap: 0.5rem;
-  }
-  .steps__dots li {
-    flex: 1;
-    padding-top: 0.6rem;
-    border-top: 2px solid var(--c-night-line);
-    color: var(--c-night-muted);
-    font-size: 0.8rem;
-    transition:
-      border-color 0.3s,
-      color 0.3s;
-  }
-  .steps__dots li[data-on] {
-    border-color: var(--c-ember);
-    color: var(--c-night-ink);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .frame__shot {
-      transition: none;
-    }
-  }
 </style>

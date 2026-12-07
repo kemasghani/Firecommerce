@@ -1,5 +1,5 @@
 ---
-import ScrollScreen from '@/components/ui/ScrollScreen.astro';
+import Media from '@/components/ui/Media.astro';
 import Button from '@/components/ui/Button.astro';
 import { results, resultScreens } from '@/data/home';
 ---
@@ -10,7 +10,9 @@ import { results, resultScreens } from '@/data/home';
       <div class="results__screens">
         {
           resultScreens.map((w) => (
-            <ScrollScreen src={w.shots['after-mobile-full']} alt={`${w.brand} product page, our redesign`} label={w.brand} tone="after" width={300} sizes="(min-width: 900px) 11rem, 30vw" />
+            <a href={w.href} class="results__link" aria-label={`${w.brand} redesign`}>
+              <Media src={w.shots['after-mobile-fold']} alt="" ratio="9 / 16" position="top" width={260} sizes="(min-width: 900px) 11rem, 30vw" class="results__screen" />
+            </a>
           ))
         }
       </div>

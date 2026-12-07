@@ -45,7 +45,7 @@ export const studio = {
 export const wall = {
   eyebrow: `${portfolio.stores} before & afters`,
   title: 'Every product page, top to bottom',
-  body: 'The live page next to our redesign, on a phone, scrolling all the way down. Open any pair to compare it side by side.',
+  body: 'The whole product page on a phone, live and redesigned. Scroll down inside the phone and drag the divider to compare.',
   stores: [...work].sort((a, b) => (a.vitals?.before.perf ?? 100) - (b.vitals?.before.perf ?? 100)),
 };
 
@@ -66,19 +66,16 @@ export const steps = {
       title: 'Find where the page leaks',
       body: 'We read the live page the way a first-time buyer does, on a phone, and log every place a question goes unanswered or a promise contradicts the policy.',
       points: ['Mixed promises next to the buy button', 'Sizing, delivery and returns hidden in policies', 'A first image that loads in seconds, not instantly'],
-      shot: 'before-desktop-fold',
     },
     {
       title: 'Rebuild it around the buy',
       body: 'The answers move into the buy box: a full size grid with stock per size, a size finder, delivery dates and the real return window, in the brand’s own style.',
       points: ['Every option visible, sold-out sizes marked', 'One clear call to action, repeated on scroll', 'Proof and policies beside the button, not below the fold'],
-      shot: 'after-desktop-fold',
     },
     {
       title: 'Explain and measure every change',
       body: 'Each change ships with what was there, what we did and why. Then both pages go through the same Lighthouse lab test.',
       points: ['A written reason and source for each change', 'Before and after, side by side, mobile and desktop', 'Speed measured on both pages, never estimated'],
-      shot: 'after-mobile-full',
     },
   ] as const,
 };

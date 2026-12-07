@@ -1,73 +1,115 @@
 ---
 /**
- * Every redesign as a before/after pair of phones, each showing the whole product page top to bottom
- * (ScrollScreen). A horizontal, snap-scrolling rail: the browser lazy-loads pairs as they come near, and
- * the arrow buttons only scroll the rail (no state to keep in sync).
+ * Before/after for every redesign, one store at a time: the full-length mobile pages in a CompareSlider
+ * (scroll inside it, drag the divider), with the store's numbers and first changes beside it. Brand chips and
+ * the arrows switch stores; the other stores stay `hidden`, so their lazy screenshots never load until picked.
  */
-import ScrollScreen from '@/components/ui/ScrollScreen.astro';
+import CompareSlider from '@/components/ui/CompareSlider.astro';
 import Icon from '@/components/ui/Icon.astro';
-import { scrollSeconds } from '@/components/ui/scroll-seconds';
 import { wall } from '@/data/home';
 
-const perf = (n?: number) => (n === undefined ? '' : String(n));
-const pairSeconds = (w: (typeof wall.stores)[number]) => Math.max(scrollSeconds(w.shots['before-mobile-full']), scrollSeconds(w.shots['after-mobile-full']));
+const total = wall.stores.length;
 ---
 
-<section class="wall" aria-labelledby="wall-title">
-  <div class="container wall__head">
-    <div>
+<section class="wall" aria-labelledby="wall-title" data-wall>
+  <div class="container">
+    <div class="wall__head">
       <p class="wall__eyebrow">{wall.eyebrow}</p>
       <h2 id="wall-title" class="h2 wall__title">{wall.title}</h2>
       <p class="wall__body">{wall.body}</p>
     </div>
-    <div class="wall__nav">
-      <button type="button" class="wall__btn" data-wall-step="-1" aria-label="Previous redesigns">
-        <Icon name="chevron-left" size={20} />
-      </button>
-      <button type="button" class="wall__btn" data-wall-step="1" aria-label="Next redesigns">
-        <Icon name="chevron-right" size={20} />
-      </button>
-    </div>
-  </div>
 
-  <ul role="list" class="wall__rail" data-wall>
+    <div class="wall__picker">
+      <ul role="list" class="chips">
+        {
+          wall.stores.map((w, i) => (
+            <li>
+              <button type="button" class="chip" data-wall-pick={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+                {w.brand}
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
     {
-      wall.stores.map((w) => (
-        <li class="pair">
-          <header class="pair__head">
-            <h3 class="pair__brand">{w.brand}</h3>
-            <p class="pair__meta">
-              {w.industry} · {w.changes.length} changes
-              {w.vitals && (
-                <span class="pair__score">
-                  Lighthouse {perf(w.vitals.before.perf)} → <b>{perf(w.vitals.after.perf)}</b>
-                </span>
-              )}
+      wall.stores.map((w, i) => (
+        <article class="item" data-wall-item hidden={i > 0} aria-label={`${w.brand}: before and after`}>
+          <div class="item__info">
+            <p class="item__count">
+              {i + 1} / {total}
             </p>
-          </header>
-          <div class="pair__phones">
-            <ScrollScreen src={w.shots['before-mobile-full']} alt={`${w.brand} product page as it is live today`} label="Before" tone="before" duration={pairSeconds(w)} />
-            <ScrollScreen src={w.shots['after-mobile-full']} alt={`${w.brand} product page, our redesign`} label="After" tone="after" duration={pairSeconds(w)} />
+            <h3 class="item__brand">{w.brand}</h3>
+            <p class="item__meta">
+              {w.product} · {w.industry}
+            </p>
+            {w.vitals && (
+              <p class="item__score">
+                Speed score <b>{w.vitals.before.perf}</b> <span aria-hidden="true">→</span> <b class="item__after">{w.vitals.after.perf}</b>
+              </p>
+            )}
+            <ol role="list" class="item__changes">
+              {w.changes.slice(0, 3).map((c) => (
+                <li>
+                  <Icon name="check" size={16} />
+                  <span>
+                    <strong>{c.area}.</strong> {c.after}
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p class="item__more">+ {w.changes.length - 3} more changes, each with the reason behind it.</p>
+            <div class="item__nav">
+              <a class="item__link" href={w.compareHref}>
+                Full comparison <Icon name="arrow-right" size={16} />
+              </a>
+              <span class="item__arrows">
+                <button type="button" class="arrow" data-wall-step="-1" aria-label="Previous store">
+                  <Icon name="arrow-right" size={18} class="arrow__back" />
+                </button>
+                <button type="button" class="arrow" data-wall-step="1" aria-label="Next store">
+                  <Icon name="arrow-right" size={18} />
+                </button>
+              </span>
+            </div>
           </div>
-          <a class="pair__link" href={w.compareHref}>
-            Compare side by side <Icon name="arrow-right" size={16} />
-          </a>
-        </li>
+
+          <CompareSlider
+            before={w.shots['before-mobile-full']}
+            after={w.shots['after-mobile-full']}
+            subject={`${w.brand} product page on a phone`}
+            sizes="26rem"
+            class="item__cmp"
+          />
+        </article>
       ))
     }
-  </ul>
+  </div>
 </section>
 
 <script>
-  const rail = document.querySelector<HTMLElement>('[data-wall]');
-  document.querySelectorAll<HTMLButtonElement>('[data-wall-step]').forEach((b) =>
-    b.addEventListener('click', () => {
-      if (!rail) return;
-      const pair = rail.querySelector<HTMLElement>('.pair');
-      const step = (pair?.offsetWidth ?? 300) + 16;
-      rail.scrollBy({ left: Number(b.dataset.wallStep) * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    }),
-  );
+  const root = document.querySelector<HTMLElement>('[data-wall]');
+  if (root) {
+    const items = [...root.querySelectorAll<HTMLElement>('[data-wall-item]')];
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-wall-pick]')];
+    let current = 0;
+    const show = (n: number) => {
+      current = (n + items.length) % items.length;
+      items.forEach((el, k) => (el.hidden = k !== current));
+      chips.forEach((c, k) => c.setAttribute('aria-pressed', String(k === current)));
+      chips[current]?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    };
+    chips.forEach((c, k) => c.addEventListener('click', () => show(k)));
+    root.querySelectorAll<HTMLButtonElement>('[data-wall-step]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const dir = b.dataset.wallStep!;
+        show(current + Number(dir));
+        // keep keyboard focus on the same arrow in the store that just appeared
+        items[current]?.querySelector<HTMLButtonElement>(`[data-wall-step="${dir}"]`)?.focus();
+      }),
+    );
+  }
 </script>
 
 <style>
@@ -77,12 +119,10 @@ const pairSeconds = (w: (typeof wall.stores)[number]) => Math.max(scrollSeconds(
     border-block: 1px solid var(--c-line-soft);
   }
   .wall__head {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.5rem;
-    align-items: end;
-    justify-content: space-between;
-    margin-bottom: 2.25rem;
+    display: grid;
+    justify-items: center;
+    gap: 0.9rem;
+    text-align: center;
   }
   .wall__eyebrow {
     color: var(--c-ember-text);
@@ -93,21 +133,142 @@ const pairSeconds = (w: (typeof wall.stores)[number]) => Math.max(scrollSeconds(
   }
   .wall__title {
     max-width: 20ch;
-    margin-top: 0.9rem;
     color: var(--c-ink-strong);
     letter-spacing: -0.035em;
   }
   .wall__body {
-    max-width: 40rem;
-    margin-top: 0.9rem;
+    max-width: 38rem;
     color: var(--c-muted);
     line-height: 1.6;
   }
-  .wall__nav {
+
+  /* store chips: a swipeable row on phones, wrapped and centred on wide screens */
+  .wall__picker {
+    margin: 2rem calc(var(--gutter) * -1) 2.5rem;
+  }
+  .chips {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.25rem var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .chip {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--c-line-soft);
+    border-radius: var(--radius-pill);
+    background: #fff;
+    color: var(--c-ink-strong);
+    font: inherit;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .chip:hover {
+    border-color: var(--c-line);
+  }
+  .chip[aria-pressed='true'] {
+    border-color: var(--c-ink-strong);
+    background: var(--c-ink-strong);
+    color: #fff;
+  }
+
+  /* one store */
+  .item {
+    display: grid;
+    gap: 2rem;
+  }
+  .item[hidden] {
+    display: none;
+  }
+  .item :global(.item__cmp) {
+    justify-self: center;
+  }
+  .item__info {
+    display: grid;
+    align-content: start;
+    gap: 0.9rem;
+    order: 2;
+  }
+  .item__count {
+    color: var(--c-muted);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .item__brand {
+    color: var(--c-ink-strong);
+    font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+  .item__meta {
+    color: var(--c-muted);
+  }
+  .item__score {
+    color: var(--c-ink-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .item__score b {
+    font-size: 1.25rem;
+  }
+  .item__after {
+    color: var(--c-ember-text);
+  }
+  .item__changes {
+    display: grid;
+    gap: 0.8rem;
+    margin-top: 0.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--c-line-soft);
+  }
+  .item__changes li {
+    display: flex;
+    gap: 0.6rem;
+    color: var(--c-muted);
+    line-height: 1.5;
+  }
+  .item__changes :global(svg) {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--c-ember-text);
+  }
+  .item__changes strong {
+    color: var(--c-ink-strong);
+  }
+  .item__more {
+    color: var(--c-muted);
+    font-size: 0.875rem;
+  }
+  .item__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+  }
+  .item__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    color: var(--c-ink-strong);
+    font-weight: 600;
+  }
+  .item__link:hover {
+    color: var(--c-ember-text);
+  }
+  .item__arrows {
     display: flex;
     gap: 0.5rem;
   }
-  .wall__btn {
+  .arrow {
     display: grid;
     place-items: center;
     width: 2.9rem;
@@ -121,69 +282,28 @@ const pairSeconds = (w: (typeof wall.stores)[number]) => Math.max(scrollSeconds(
       background 0.2s,
       color 0.2s;
   }
-  .wall__btn:hover {
+  .arrow:hover {
     background: var(--c-ink-strong);
     color: #fff;
   }
+  .arrow :global(.arrow__back) {
+    rotate: 180deg;
+  }
 
-  .wall__rail {
-    --edge: max(var(--gutter), calc((100vw - var(--container)) / 2));
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: min(86vw, 25rem);
-    gap: 1rem;
-    padding: 0.5rem var(--edge) 1.5rem;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--edge);
-    scrollbar-width: thin;
-    scrollbar-color: var(--c-line) transparent;
-  }
-  .pair {
-    display: grid;
-    gap: 1rem;
-    align-content: start;
-    padding: 1.1rem;
-    border: 1px solid var(--c-line-soft);
-    border-radius: var(--radius);
-    background: #fff;
-    scroll-snap-align: start;
-  }
-  .pair__brand {
-    color: var(--c-ink-strong);
-    font-size: 1.15rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-  .pair__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.75rem;
-    margin-top: 0.2rem;
-    color: var(--c-muted);
-    font-size: 0.85rem;
-  }
-  .pair__score {
-    font-variant-numeric: tabular-nums;
-  }
-  .pair__score b {
-    color: var(--c-ember-text);
-  }
-  .pair__phones {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-  }
-  .pair__link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    min-height: 2.75rem;
-    color: var(--c-ink-strong);
-    font-weight: 600;
-  }
-  .pair__link:hover {
-    color: var(--c-ember-text);
+  @media (min-width: 64em) {
+    .chips {
+      flex-wrap: wrap;
+      justify-content: center;
+      overflow: visible;
+    }
+    .item {
+      grid-template-columns: minmax(0, 1fr) 26rem;
+      gap: clamp(3rem, 2rem + 4vw, 6rem);
+      align-items: center;
+    }
+    .item__info {
+      order: 0;
+      max-width: 32rem;
+    }
   }
 </style>

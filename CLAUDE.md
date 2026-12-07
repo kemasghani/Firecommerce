@@ -35,7 +35,7 @@ For local and learning use only: it copies a real company's brand and copy, so d
   - Numbers are counted (changes) or lab-measured: `src/data/pdp/vitals.ts` is generated from Lighthouse runs (live PDP vs our build); never hand-edit it or add revenue/conversion claims. Stores without a measurement show no speed numbers.
   - Testimonials and people photos are still the clone's originals.
 - `src/data/research.ts`: third-party CRO research shown on the homepage. Each figure keeps its source and URL; only add numbers you read on the primary source.
-- Homepage showcase (`src/components/sections/home/Pdp*.astro`): product window, before/after rail, data board, steps and the explainer film (`public/video/`, made with HyperFrames). `ScrollScreen` (`src/components/ui/`) shows a full-length mobile screenshot scrolling top to bottom in a phone.
+- Homepage showcase (`src/components/sections/home/Pdp*.astro`): product window, before/after rail, data board, steps and the explainer film (`public/video/`, made with HyperFrames). `CompareSlider` (`src/components/ui/`) stacks two full-length screenshots in a tall phone or browser frame: scroll inside, drag the divider. Nothing on the page auto-scrolls.
 - `src/components/ui/`: primitives (`Button`, `Media`, `Icon`, `Marquee`, `SectionHeading`).
 - `src/components/layout/`: `Header`, `Footer`, `TopBar`.
 - `src/components/sections/`: page sections that take data as props and can be reused across pages.
