@@ -36,6 +36,7 @@ const affordableSwiss: PdpRevamp = {
     radius: 'sharp',
     wordmark: 'ASW · Affordable Swiss Watches',
     wordmarkStyle: 'caps',
+    art: { direction: 'vault', deep: '#0b1430', deepInk: '#f6f5f2', tint: '#ece9e1' },
     announcement: { text: 'Speak to a specialist: call or text (917) 565-8053', verified: true, source: 'PDP announcement bar' },
     nav: ['Rolex', 'Brands', 'New arrivals', 'Pre-owned certified'],
   },
@@ -50,17 +51,16 @@ const affordableSwiss: PdpRevamp = {
       { n: 3, alt: 'Dial macro: blue aventurine with month, day and date subdials, moon phase and pink gold hands', role: 'detail' },
       { n: 2, alt: 'Three-quarter view of the 41 mm 18-carat pink gold case, crown and lacquered blue inner bezel', role: 'detail' },
       { n: 4, alt: 'Blue rubber-coated textured strap and pink gold lug of the Code 11.59', role: 'detail' },
-      { recommend: 'Scale: the watch on a wrist (41 mm on a ~7 in wrist), daylight', role: 'scale' },
-      { recommend: 'Caseback: calibre 5134 seen through the sapphire caseback', role: 'back' },
-      { recommend: 'Contents: box, papers and warranty card exactly as supplied with this piece', role: 'contents' },
+      { n: 201, alt: 'Graphic: the Code 11.59 packshot with its key figures: 41 mm case, calibre 5134, 40 h power reserve, 20 m water resistance', role: 'scale', designed: true },
+      { n: 202, alt: 'Graphic: zoomed crop of the blue aventurine dial showing the astronomical moon phase and calendar subdials', role: 'detail', designed: true },
     ],
     options: [],
     variants: [{ options: [], price: 850000, available: true }],
     highlights: [
       'Unworn, listed as new',
-      'Balance of the 2-year Audemars Piguet international warranty',
-      'Selfwinding calibre 5134 perpetual calendar, 40 h power reserve',
-      'Fully insured FedEx delivery, signature required',
+      'Balance of 2-year AP international warranty',
+      'Calibre 5134 perpetual calendar, 40 h reserve',
+      'Fully insured FedEx, signature required',
     ],
     summary:
       'An unworn Code 11.59 Perpetual Calendar in 18-carat pink gold: a blue aventurine dial with astronomical moon, week, day, date, month and leap-year indications, on a blue rubber-coated strap with a pink gold pin buckle.',
@@ -155,7 +155,7 @@ const affordableSwiss: PdpRevamp = {
     {
       kind: 'steps',
       proposed: true,
-      title: 'How buying with ASW works',
+      title: 'From request to your wrist',
       intro: 'A watch at this level is a conversation, not a cart. Here is exactly what happens after you press Request.',
       items: [
         { title: 'Request', body: 'Send a request or call/text (917) 565-8053. A specialist confirms availability, condition and the full set.' },
@@ -166,7 +166,7 @@ const affordableSwiss: PdpRevamp = {
     },
     {
       kind: 'benefits',
-      title: 'Why collectors buy from ASW',
+      title: 'The ASW standard',
       items: [
         { icon: 'shield', title: 'Authenticity Pledge', body: 'Every watch is covered by our Authenticity Pledge; see how we authenticate before you buy.' },
         { icon: 'badge-check', title: 'Manufacturer warranty', body: 'This piece carries the balance of its 2-year Audemars Piguet international warranty, extendable online.' },
@@ -188,11 +188,28 @@ const affordableSwiss: PdpRevamp = {
     },
     {
       kind: 'cta',
-      title: 'Reserve a conversation about this Code 11.59',
+      title: 'Your Code 11.59, one call away',
       body: 'A specialist will confirm availability, the full set and delivery to your door, usually by phone or text.',
       label: 'Request to purchase',
     },
   ],
+  signature: {
+    kind: 'dossier',
+    eyebrow: 'The file on this piece',
+    title: 'What we can put in writing',
+    body: 'Every fact below is from this listing. Anything still to confirm is marked, and a specialist will settle it before you pay.',
+    ref: 'Ref. 26394OR.OO.D027KB.01 · 41 mm 18k pink gold',
+    seal: 'Authenticity Pledge',
+    image: 1,
+    fields: [
+      { label: 'Condition', value: 'Unworn, listed as new', verified: true },
+      { label: 'Warranty', value: 'Balance of the 2-year Audemars Piguet international warranty', verified: true },
+      { label: 'Movement', value: 'Selfwinding calibre 5134, 38 jewels, 40 h', verified: true },
+      { label: 'Reference', value: 'Discontinued', verified: true },
+      { label: 'Box & papers', value: 'To confirm with a specialist', verified: false },
+      { label: 'Delivery', value: 'Fully insured FedEx, signature required', verified: true },
+    ],
+  },
   changes: [
     {
       area: 'Title & typography',
@@ -223,8 +240,8 @@ const affordableSwiss: PdpRevamp = {
     {
       area: 'Gallery',
       before: '4 images, all brand-style renders (front, side, dial, strap) on white; no wrist shot, no caseback, no box and papers.',
-      after: 'Front packshot first (eager-loaded), dial macro, case and strap, plus 3 briefed shots: on-wrist scale, calibre 5134 through the caseback, and the set as supplied.',
-      why: 'Renders can be found anywhere; a dealer’s own photos of this exact piece prove it exists and is in hand.',
+      after: 'Front packshot first (eager-loaded), dial macro, case and strap, then two on-brand graphics built from the store’s own photos and spec table: a size card (41 mm, calibre 5134, 40 h, 20 m) and a zoomed moon-phase dial detail.',
+      why: 'Renders can be found anywhere; size and complications have to be readable without opening the spec table. A shoot of this exact piece (on wrist, caseback, box and papers) would prove it is in hand and is the next step.',
       evidence: 'Baymard via grip.tools: 37% lack in-scale images and 31% lack an “included accessories” image. Nightjar 2026: typical Shopify store shows 4 photos per product.',
     },
     {

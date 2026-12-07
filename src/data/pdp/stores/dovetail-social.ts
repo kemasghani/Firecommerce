@@ -35,6 +35,7 @@ const dovetailSocial: PdpRevamp = {
     radius: 'round',
     wordmark: 'Dovetail Social',
     wordmarkStyle: 'serif',
+    art: { direction: 'patisserie', deep: '#4b2d63', deepInk: '#fbf7f4', tint: '#f3eaf3' },
     announcement: { text: 'Order 1 day ahead · Pickup at Highgate Hill · Closed Mondays', verified: true, source: 'PDP + /policies/shipping-policy' },
     nav: ['Pre-book High Tea', 'Cakes', 'Dovetail Donuts', 'Gift Cards'],
   },
@@ -47,14 +48,14 @@ const dovetailSocial: PdpRevamp = {
     images: [
       { n: 1, alt: 'Dovetail Social macarons in white window boxes sealed with the bird logo sticker, on a timber table', role: 'packshot' },
       { n: 2, alt: 'Rows of pink-and-purple ube macarons with purple yam filling', role: 'detail' },
-      { recommend: 'The actual 6-pack opened: one box, six macarons, each flavour labelled (ube, strawberry, pandan, calamansi)', role: 'contents' },
-      { recommend: 'Scale: the box in a hand next to a flat white at the café counter', role: 'scale' },
-      { recommend: 'Gifting: the box with a ribbon and card on the Highgate Hill high-tea table', role: 'lifestyle' },
+      { n: 201, alt: 'Graphic: what’s in the box: ube, strawberry, pandan and calamansi, 6 macarons in total', role: 'contents', designed: true },
+      { n: 202, alt: 'Graphic: 6 macarons per box, 4 flavours, about $4.08 per macaron, made in a dedicated gluten-free area', role: 'infographic', designed: true },
+      { n: 203, alt: 'Graphic: pickup steps: order 1 day ahead, collect at 49 Laura St Highgate Hill preferably 8am to 1pm, closed Mondays', role: 'infographic', designed: true },
     ],
     options: [],
     variants: [{ options: [], price: 24.5, available: true }],
     highlights: [
-      'Four flavours: ube, strawberry, pandan and calamansi',
+      'Ube, strawberry, pandan & calamansi',
       'Gluten free and dairy free',
       'Made in a dedicated gluten-free area',
       'Pickup at Highgate Hill, order 1 day ahead',
@@ -125,7 +126,7 @@ const dovetailSocial: PdpRevamp = {
     {
       kind: 'story',
       eyebrow: 'From our Highgate Hill kitchen',
-      title: 'Filipino flavours, gluten free from the start',
+      title: 'Filipino flavours, gluten free',
       body: 'Ube is the purple yam behind half the desserts in the Philippines; pandan and calamansi bring the green, grassy and citrus notes. We fold them into gluten-free, dairy-free macarons made in a dedicated GF area.\n\nPick up a box on your way to a birthday, or add one to your high tea.',
       image: 2,
       imageAlt: 'Ube macarons with purple yam filling',
@@ -136,10 +137,10 @@ const dovetailSocial: PdpRevamp = {
       mode: 'bundle',
       note: 'Same pickup, one order: pair the macarons with a cake or donuts.',
       items: [
-        { title: '6" Ube Leche Flan Cake', price: 65, detail: 'Purple yam with creme caramel' },
-        { title: 'Yamington Donuts', detail: 'From $18' },
-        { title: 'Gluten Free Ginger Bread People', detail: 'From $7.50' },
-        { title: 'Dovetail gift card', detail: 'For high tea or treats' },
+        { title: '6" Ube Leche Flan Cake', price: 65, detail: 'Purple yam with creme caramel', image: 101, url: 'https://dovetailsocial.com.au/products/bespoke-ube-leche-flan-purple-yam-with-creme-caramel-cake-copy' },
+        { title: 'Yamington Donuts', price: 18, detail: 'Gluten-free ube donuts', image: 102, url: 'https://dovetailsocial.com.au/products/yamington' },
+        { title: 'Gluten Free Ginger Bread People', price: 7.5, detail: 'Iced gingerbread, each', image: 103, url: 'https://dovetailsocial.com.au/products/gluten-free-ginger-bread-people' },
+        { title: '$25 Gift Card', price: 25, detail: 'For use in store', image: 104, url: 'https://dovetailsocial.com.au/products/25-prepaid-or-gift-card' },
       ],
     },
     {
@@ -165,6 +166,16 @@ const dovetailSocial: PdpRevamp = {
     },
     { kind: 'cta', title: 'Planning a celebration?', body: 'Pre-book high tea at Highgate Hill and add a box of macarons to take home.', label: 'Book high tea' },
   ],
+  signature: {
+    kind: 'giftNote',
+    eyebrow: 'Giving it away?',
+    title: 'Write the card first',
+    body: 'Draft a short note for whoever gets the box, then copy it onto the card when you collect.',
+    maxLength: 140,
+    placeholder: 'Happy birthday! I saved you the ube one. Enjoy every bite x',
+    signOff: 'Packed by hand at Dovetail Social',
+    image: 1,
+  },
   changes: [
     {
       area: 'Pickup vs shipping',
@@ -176,8 +187,8 @@ const dovetailSocial: PdpRevamp = {
     {
       area: 'Main image',
       before: 'The first photo shows two long window boxes that look like 10 or more macarons each, not a 6-pack; the second shows ube macarons only.',
-      after: 'The real photo stays first, followed by shot-list slots for the actual 6-pack opened with each flavour labelled, a scale shot and a gifting shot.',
-      why: 'If the photo doesn’t match what arrives, trust and repeat orders suffer. The box contents answer “what do I get?”.',
+      after: 'The real photos stay first, followed by designed graphics with the store’s own facts: a what’s-in-the-box list of the four flavours, a 6-per-box / about $4.08 each card, and the pickup steps.',
+      why: 'If the photo doesn’t match what arrives, trust and repeat orders suffer. The contents graphic answers “what do I get?”; a photo of the actual opened 6-pack would answer it best and should replace the first image.',
       evidence: 'Baymard: 31% of sites lack an “included items” image; grip.tools: the first image carries the most weight.',
     },
     {
@@ -208,7 +219,7 @@ const dovetailSocial: PdpRevamp = {
     {
       area: 'Cross-sell & booking',
       before: '“You may also like” at the bottom (cake, donuts, kids high tea, gingerbread); booking high tea is a text link elsewhere on the site.',
-      after: 'A “Make it a gift” bundle row for the same pickup, and a closing CTA to pre-book high tea.',
+      after: 'A “Make it a gift” row of real Dovetail items for the same pickup (6" Ube Leche Flan cake $65, Yamington donuts $18, gingerbread people $7.50, $25 gift card), and a closing CTA to pre-book high tea.',
       why: 'Pairing items in one pickup raises order value; linking the booking flow turns a treat buyer into a café guest.',
     },
     {

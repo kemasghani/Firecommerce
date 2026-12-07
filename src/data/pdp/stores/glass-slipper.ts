@@ -62,6 +62,7 @@ const glassSlipper: PdpRevamp = {
     radius: 'soft',
     wordmark: 'Glass Slipper Formals',
     wordmarkStyle: 'serif',
+    art: { direction: 'couture', deep: '#4a1733', deepInk: '#fdf7f8', tint: '#f6e9ee' },
     announcement: { text: 'Tell us your wear date: we confirm timing before your gown ships', verified: true, source: '/policies/shipping-policy' },
     nav: ['Prom', 'Pageant', 'Bridal & evening', 'Designers'],
   },
@@ -79,6 +80,7 @@ const glassSlipper: PdpRevamp = {
       { n: 5, alt: 'ASHLEYlauren 11236 in Candy Pink, front view in a garden', role: 'lifestyle' },
       { n: 3, alt: 'ASHLEYlauren 11236 in Multi/Ivory with pale blue sequin stripes, front view', role: 'lifestyle' },
       { n: 7, alt: 'Model reclining on a leather sofa in the Gold ASHLEYlauren 11236, showing the beaded bodice detail', role: 'detail' },
+      { n: 11, alt: 'Close-up of the ASHLEYlauren 11236 in Silver Nude: hand-placed sequin stripes on the plunging sweetheart bustier', role: 'detail' },
     ],
     options: [
       { name: 'Color', display: 'swatch', values: colours },
@@ -100,6 +102,8 @@ const glassSlipper: PdpRevamp = {
     ctaLabel: 'Add to bag',
     secondaryCta: { label: 'Ask a stylist about sizing', note: 'Call or text 352-339-0243 before you order' },
     quantity: false,
+    eta: { min: 2, max: 7, verified: true },
+    express: { label: 'Shop Pay', verified: true },
     instalments: { provider: 'Shop Pay', count: 4, verified: false },
     delivery: {
       text: 'Share your wear date and we check stock and timing first. Once shipped: 2–5 business days from our Lake City store, 3–7 from the designer’s warehouse. Free pickup in Lake City, usually ready in 24 hours.',
@@ -126,7 +130,7 @@ const glassSlipper: PdpRevamp = {
   modules: [
     {
       kind: 'benefits',
-      title: 'Why this gown turns heads',
+      title: 'Made to catch the light',
       items: [
         { icon: 'sparkle', title: 'Hand-beaded sequins', body: 'A floral sequin motif traces the bustier and runs the length of the skirt, catching light from every angle.' },
         { icon: 'scissors', title: 'Sculpted fit', body: 'A strapless sweetheart bustier with a plunging V and a fitted line that flares into a soft train.' },
@@ -158,7 +162,7 @@ const glassSlipper: PdpRevamp = {
     {
       kind: 'steps',
       proposed: true,
-      title: 'Ordering for your event',
+      title: 'Ordering for your big night',
       intro: 'Because every sale is final, we help you get it right before you buy.',
       items: [
         { title: 'Tell us your wear date', body: 'Add it at checkout or text 352-339-0243. We check stock and the latest timing for your colour and size.' },
@@ -187,17 +191,20 @@ const glassSlipper: PdpRevamp = {
     },
     {
       kind: 'ugc',
-      title: 'Your prom, your photos',
-      body: 'Tag us on Instagram in your 11236 and we may feature your look here, so the next shopper can see it on real bodies and in real light.',
+      title: 'How the 11236 is worn',
+      body: 'Styled by ASHLEYlauren in Emerald, Silver Nude, Chocolate and Electric Blue, next to the 12231. Tag us in yours and your prom photo could join them.',
+      images: [8, 11, 9, 10, 102],
     },
     {
       kind: 'crossSell',
       title: 'More ASHLEYlauren gowns',
       mode: 'addons',
+      note: 'More beaded ASHLEYlauren gowns from the store’s own “You may also like” row.',
       items: [
-        { title: 'ASHLEYlauren 12218 Prom Dress', price: 698 },
-        { title: 'ASHLEYlauren 12231 Prom Dress', price: 758 },
-        { title: 'ASHLEYlauren 11238 Corset Evening Gown', price: 998 },
+        { title: 'ASHLEYlauren 12218 Prom Dress', price: 698, detail: 'Swirl bead pattern, plunging neckline · Aqua/Ivory', image: 101, url: 'https://glassslipperformals.com/products/ashleylauren-12218-intricate-swirl-bead-pattern-gown' },
+        { title: 'ASHLEYlauren 12231 Prom Dress', price: 758, detail: 'Strapless sweetheart, beaded swirls · Fuchsia', image: 102, url: 'https://glassslipperformals.com/products/ashleylauren-12231-fitted-prom-dress-strapless-sweetheart-neckline-intricate-beaded-swirl-patterns-prom-dress-pageant-formal-evening-gown' },
+        { title: 'ASHLEYlauren 11238 Corset Evening Gown', price: 998, detail: 'Crystal-beaded corset, wrap skirt · Nude', image: 103, url: 'https://glassslipperformals.com/products/ashley-lauren-11238-corset-bustier-gown-with-wrap-skirt-evening-dress' },
+        { title: 'ASHLEYlauren 12230 Prom Dress', price: 698, detail: 'Corset bodice, open back · shown in Royal', image: 104, url: 'https://glassslipperformals.com/products/ashleylauren-12230-long-prom-dress' },
       ],
     },
     {
@@ -213,6 +220,21 @@ const glassSlipper: PdpRevamp = {
       ],
     },
   ],
+  signature: {
+    kind: 'eventPlanner',
+    eyebrow: 'Your prom countdown',
+    title: 'Order by the right day',
+    body: 'Enter your prom date. We count back the delivery window and two weeks for your seamstress, then confirm stock and timing for your colour and size before anything ships.',
+    dateLabel: 'Prom date',
+    leadDays: [2, 7],
+    bufferDays: 14,
+    bufferLabel: 'for hemming and alterations',
+    source: {
+      text: 'Once shipped: 2–5 business days from our Lake City store, 3–7 from a designer warehouse. Share your wear date and we confirm stock and timing first.',
+      verified: true,
+      source: '/policies/shipping-policy',
+    },
+  },
   changes: [
     {
       area: 'Colour picker',
@@ -244,7 +266,7 @@ const glassSlipper: PdpRevamp = {
     {
       area: 'Gallery',
       before: 'The gallery holds 227 images of every colour in one strip, opening on an AB Pink studio shot; choosing a colour does not narrow the photos.',
-      after: 'An on-model full-length front shot first (eager-loaded), then one hero per featured colour, each swatch jumping to its photo.',
+      after: 'An on-model full-length front shot first (eager-loaded), then one hero per featured colour (each swatch jumping to its photo) and a bodice close-up from the store’s own editorial set.',
       why: 'The first image carries the most weight; a curated per-colour set makes the selected colour obvious instead of buried among 227 thumbnails.',
       evidence: 'grip.tools: the first image carries the most weight and must not be lazy-loaded (LCP).',
     },
@@ -257,7 +279,7 @@ const glassSlipper: PdpRevamp = {
     {
       area: 'Reviews',
       before: 'A “Customer Reviews: No reviews yet” box with a Write review button sits under the description.',
-      after: 'A reviews section built for collection (prompt after the event) plus a UGC strip for tagged prom photos.',
+      after: 'A reviews section built for collection (prompt after the event) plus a “How the 11236 is worn” photo wall of the store’s own on-model shots, ready to swap for tagged prom photos.',
       why: 'Even a handful of reviews changes buying behaviour; real prom photos also show fit on different bodies.',
       evidence: 'Spiegel Research Center: a product with 5 reviews is 270% more likely to be bought than one with none. Baymard: 63% of sites don’t let shoppers browse customer images.',
     },

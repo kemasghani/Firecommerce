@@ -39,6 +39,7 @@ const reallyWellMade: PdpRevamp = {
     radius: 'soft',
     wordmark: 'really well made',
     wordmarkStyle: 'sans',
+    art: { direction: 'studio', deep: '#1d1a4a', deepInk: '#f7f5f1', tint: '#eeeae2' },
     announcement: { text: 'Independent London design retailer since 2012 · found it cheaper? We price match', verified: true, source: 'PDP “Reasons to shop with us”' },
     nav: ['Furniture', 'Lighting', 'Homewares', 'Textiles & rugs'],
   },
@@ -55,9 +56,8 @@ const reallyWellMade: PdpRevamp = {
       { n: 5, alt: 'Light grey Clam Portable Lamp lit on a wooden table with glassware', role: 'lifestyle' },
       { n: 4, alt: 'Clam Portable Lamp in Dusk Blue on a wooden deck against a timber wall', role: 'lifestyle' },
       { n: 3, alt: 'Dark blue-grey Clam Portable Lamp on a walnut dining table beside a red tray', role: 'lifestyle' },
-      { n: 7, alt: 'Clam Portable Lamp on a windowsill next to an open book and a cup of tea', role: 'lifestyle' },
-      { recommend: 'Infographic: 31 cm height and 17 cm shade marked, touch dimmer and battery life called out', role: 'infographic' },
-      { recommend: 'Contents: lamp and USB-C charging cable laid out as supplied', role: 'contents' },
+      { n: 201, alt: 'Graphic: Clam Portable Lamp with its size marked, 31 cm tall with a 17 cm shade, plus the 3-step touch dimmer and 12.5-hour battery', role: 'infographic', designed: true },
+      { n: 202, alt: 'Graphic: what you receive: the Clam Portable Lamp in your finish, its replaceable LED and a 100 cm USB-C charging cable', role: 'contents', designed: true },
     ],
     options: [
       {
@@ -89,6 +89,7 @@ const reallyWellMade: PdpRevamp = {
   buyBox: {
     ctaLabel: 'Add to basket',
     quantity: true,
+    express: { label: 'Shop Pay', verified: false },
     instalments: { provider: 'Clearpay', count: 4, verified: true },
     delivery: {
       text: 'Made to order for you: about 3–4 weeks to produce, plus transit. We email tracking as soon as it ships; delivery options and costs are shown at checkout.',
@@ -111,7 +112,7 @@ const reallyWellMade: PdpRevamp = {
   modules: [
     {
       kind: 'benefits',
-      title: 'A lamp that follows you around',
+      title: 'Light that moves with you',
       items: [
         { icon: 'zap', title: 'Cordless all evening', body: 'About 12.5 hours at full brightness, 24.5 hours at 50% and 54 hours at 20% on one charge.' },
         { icon: 'sparkle', title: 'Three moods, one touch', body: 'Tap the top of the shade to switch between three brightness levels.' },
@@ -129,7 +130,7 @@ const reallyWellMade: PdpRevamp = {
     },
     {
       kind: 'specs',
-      title: 'Technical information',
+      title: 'The details',
       groups: [
         {
           name: 'Size & light',
@@ -175,7 +176,7 @@ const reallyWellMade: PdpRevamp = {
     {
       kind: 'steps',
       proposed: true,
-      title: 'How made to order works',
+      title: 'Made to order, step by step',
       items: [
         { title: 'Order', body: 'Your lamp is ordered from Fritz Hansen in your chosen finish as soon as you check out.' },
         { title: 'Made for you', body: 'Production takes about 3–4 weeks. This estimate does not include transit from the supplier.' },
@@ -187,11 +188,11 @@ const reallyWellMade: PdpRevamp = {
       kind: 'crossSell',
       title: 'Complete the Clam collection',
       mode: 'addons',
-      note: 'Replaces the current outdoor-furniture suggestions with the lamp’s own family (prices to pull from the catalogue).',
+      note: 'The lamp’s own family, as Shopify recommends it for this product, instead of the current outdoor-furniture suggestions.',
       items: [
-        { title: 'Clam Pendant', detail: 'Ahm & Lund for Fritz Hansen' },
-        { title: 'Clam Table Lamp', detail: 'Ahm & Lund for Fritz Hansen' },
-        { title: 'Clam Floor Lamp', detail: 'Ahm & Lund for Fritz Hansen' },
+        { title: 'Clam Pendant Lamp', price: 879.2, detail: 'Ahm & Lund for Fritz Hansen', image: 101, url: 'https://reallywellmade.co.uk/products/clam-pendant-lamp' },
+        { title: 'Clam Table Lamp', price: 879.2, detail: 'Ahm & Lund for Fritz Hansen', image: 102, url: 'https://reallywellmade.co.uk/products/clam-table-lamp' },
+        { title: 'Clam Floor Lamp', price: 1279.2, detail: 'Ahm & Lund for Fritz Hansen', image: 103, url: 'https://reallywellmade.co.uk/products/clam-floor-lamp' },
       ],
     },
     {
@@ -216,6 +217,21 @@ const reallyWellMade: PdpRevamp = {
       ],
     },
   ],
+  signature: {
+    kind: 'eventPlanner',
+    eyebrow: 'Made for you',
+    title: 'When will my Clam arrive?',
+    body: 'Fritz Hansen makes each lamp to order. Tell us when you need it and we will show the last day to order, with time kept back for transit from the supplier.',
+    dateLabel: 'Need it by',
+    leadDays: [15, 20],
+    bufferDays: 5,
+    bufferLabel: 'for transit from Fritz Hansen',
+    source: {
+      text: 'Made to order: about 3–4 weeks to produce; this estimate does not include transit from the supplier or delivery to you.',
+      verified: true,
+      source: 'PDP “Made to Order” + /policies/shipping-policy',
+    },
+  },
   changes: [
     {
       area: 'Lead time & delivery',
@@ -253,7 +269,7 @@ const reallyWellMade: PdpRevamp = {
     {
       area: 'Cross-sell',
       before: '“May we also suggest” shows outdoor furniture: Pelagus Extendable Table (from £2,799.20), Virkelyst Low Table and Virkelyst Sofa.',
-      after: '“Complete the Clam collection” with the Clam pendant, table and floor lamps named in the description.',
+      after: '“Complete the Clam collection” with the store’s own Clam pendant (£879.20), table (£879.20) and floor (£1,279.20) lamps, each with its photo and link.',
       why: 'Relevant add-ons from the same family raise basket value; a £2,800 table under a £189 lamp is noise.',
     },
     {
@@ -272,7 +288,7 @@ const reallyWellMade: PdpRevamp = {
     {
       area: 'Gallery',
       before: '24 images in a slider with large dark arrow buttons over the photo; the order mixes all three finishes without a clear sequence.',
-      after: 'Packshot first (eager-loaded), then scale, in use, one lifestyle per finish, plus two briefed shots: a dimension infographic and the box contents.',
+      after: 'Packshot first (eager-loaded), then scale, in use and one lifestyle per finish, closing with two on-brand graphics built from the store’s packshot and spec sheet: a size card (31 cm × Ø 17 cm, dimmer, battery) and a “what you receive” list.',
       why: 'The first image carries the most weight; a deliberate order answers “what, how big, how it looks lit” in three swipes.',
       evidence: 'grip.tools: first image carries the most weight. Baymard: 31% lack an “included accessories” image.',
     },

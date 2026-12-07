@@ -34,6 +34,7 @@ const kachel: PdpRevamp = {
     radius: 'soft',
     wordmark: 'KACHEL',
     wordmarkStyle: 'caps',
+    art: { direction: 'editorial', deep: '#5e1029', deepInk: '#fbf5f2', tint: '#f4e4e3' },
     announcement: { text: 'Free delivery for all orders over $300', verified: true, source: 'Announcement bar + /policies/shipping-policy' },
     nav: ['New arrivals', 'Dresses', 'Occasion wear', 'Sale'],
   },
@@ -106,11 +107,13 @@ const kachel: PdpRevamp = {
       { icon: 'sparkle', label: 'Australian label since 2007', verified: true },
     ],
     freeShippingOver: 300,
+    eta: { min: 4, max: 9, verified: true },
+    express: { label: 'Shop Pay', verified: true },
   },
   modules: [
     {
       kind: 'sizeGuide',
-      title: 'Find your size',
+      title: 'Find your Cecilia size',
       unit: 'cm',
       columns: ['AU size', 'Bust', 'Waist', 'Hip'],
       rows: [
@@ -131,7 +134,7 @@ const kachel: PdpRevamp = {
     },
     {
       kind: 'benefits',
-      title: 'Made to be worn, not saved for later',
+      title: 'Made to be worn, often',
       items: [
         { icon: 'sparkle', title: 'Art-led print', body: 'Cedar Mirage patchworks blooms in pink, plum and marigold, so one piece does the work of an outfit.' },
         { icon: 'ruler', title: 'Belt it or don’t', body: 'The removable, adjustable belt cinches the waist for occasions and comes off for an easy, relaxed shape.' },
@@ -142,35 +145,41 @@ const kachel: PdpRevamp = {
     {
       kind: 'story',
       eyebrow: 'Our story',
-      title: 'Born in 2007 from vintage markets and far-off travels',
+      title: 'Born of vintage markets, 2007',
       body: 'KACHEL is the creation of Jana Kachel: an Australian brand that fuses art and fashion. Every collection starts with trips to hidden vintage markets and distant corners of the world.\n\nThat’s why you’ll find billowing blouses, swishy skirts and flared dresses doused in paisley motifs, feminine blooms and colour-pop prints, like the Cecilia.',
       image: 2,
       imageAlt: 'The Cecilia Maxi Dress worn outdoors in the sun',
     },
     {
       kind: 'crossSell',
-      title: 'More from the Spotlight Edit',
+      title: 'Layer it for cooler evenings',
       mode: 'addons',
-      note: 'Pieces from the same season’s prints. Adding one takes most orders past the $300 free-delivery threshold.',
+      note: 'Knits and outerwear from the same occasion-wear range, picked to sit over a short-sleeve maxi. Adding one takes the order past the $300 free-delivery threshold.',
       items: [
-        { title: 'Lorelai Shirt', price: 141.95, detail: 'Was $219' },
-        { title: 'Lola Shirt', price: 148.95, detail: 'Was $229' },
-        { title: 'Sophie Mini Dress', price: 193.95, detail: 'Was $299' },
+        { title: 'Audrey Knitted Cardigan', price: 161.95, detail: 'Pink crochet-flower knit · was $249', image: 101, url: 'https://kachel.com.au/products/womens-audrey-knitted-cardigan-pink-605ka003' },
+        { title: 'Audrey Knitted Cardigan', price: 161.95, detail: 'Black crochet-flower knit · was $249', image: 102, url: 'https://kachel.com.au/products/womens-audrey-knitted-cardigan-black-605ka003' },
+        { title: 'Dee Coat', price: 278.95, detail: 'Animal-print faux fur · was $429', image: 103, url: 'https://kachel.com.au/products/womens-dee-coat-black-605ka001' },
+        { title: 'Marilyn Jacket', price: 329, detail: 'Pink teddy jacket · new season', image: 104, url: 'https://kachel.com.au/products/womens-marilyn-jacket-pink-625ka103' },
       ],
     },
     {
       kind: 'reviews',
-      title: 'How it fits, from people who bought it',
+      title: 'How the Cecilia fits',
       samples: [
         { title: 'The belt makes it', body: 'I wore it belted to a garden wedding and without the belt on holiday. The print gets compliments every time.', name: 'Sample reviewer', meta: 'Size 10', rating: 5 },
         { title: 'Long enough for a tall frame', body: 'I’m 176 cm and it still hits at the ankle. Pockets deep enough for a phone.', name: 'Sample reviewer', meta: 'Size 12', rating: 5 },
         { title: 'True to size', body: 'Went with my usual size. The collar sits nicely and the buttons don’t gape.', name: 'Sample reviewer', meta: 'Size 8', rating: 4 },
       ],
     },
-    { kind: 'ugc', title: 'Worn by the Kachel community', body: 'Tag @kachelclothing to be featured. Real photos help the next shopper picture the print on different bodies.' },
+    {
+      kind: 'ugc',
+      title: 'Styled by Kachel',
+      body: 'The Cecilia and its sister maxis, shot on location in Europe. Tag @kachelclothing so we can add how you wear yours.',
+      images: [2, 105, 106, 107, 5],
+    },
     {
       kind: 'faq',
-      title: 'Before you order',
+      title: 'Before you order the Cecilia',
       items: [
         { q: 'How long is the dress?', a: 'Size 10 measures 141.5 cm. Our model is 180 cm tall and wears size 10, so it falls to the ankle on her.' },
         { q: 'When will my order arrive?', a: 'Orders placed Monday to Thursday, or before 12pm Friday, are dispatched from Melbourne within 48 hours. Standard shipping takes 3–7 business days and is free over $300. We don’t ship internationally yet.' },
@@ -180,6 +189,18 @@ const kachel: PdpRevamp = {
       ],
     },
   ],
+  signature: {
+    kind: 'lookbook',
+    eyebrow: 'The Cecilia, styled',
+    title: 'One print does the whole outfit',
+    body: 'Collar, belt and Cedar Mirage print: the three details that take it from a garden wedding to a long lunch.',
+    image: 2,
+    spots: [
+      { x: 50, y: 34, title: 'Classic collar, button-down front' },
+      { x: 50, y: 45, title: 'Removable, adjustable belt' },
+      { x: 56, y: 63, title: 'Cecilia Maxi Dress, Cedar Mirage', price: 245.95, url: 'https://kachel.com.au/products/womens-ceclia-dress-multicolor-605ka005' },
+    ],
+  },
   changes: [
     {
       area: 'Product information',
@@ -230,7 +251,7 @@ const kachel: PdpRevamp = {
     {
       area: 'Social proof',
       before: 'No reviews, ratings or customer photos anywhere on the page.',
-      after: 'A reviews section focused on fit and length, plus a UGC strip fed from Instagram tags.',
+      after: 'A reviews section focused on fit and length, plus a photo wall of Kachel’s own on-location shots (Cecilia and sister maxis), built to swap in tagged customer photos.',
       why: 'Fit is the main hesitation for dresses bought online; reviews by size answer it.',
       evidence: 'Spiegel Research Center: a product with 5 reviews is 270% more likely to be bought than one with none.',
     },

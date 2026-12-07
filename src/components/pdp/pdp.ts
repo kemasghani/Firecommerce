@@ -5,6 +5,7 @@
  *  - buy box: variant + purchase mode + quantity → price, stock, CTA, instalments, free-shipping bar
  *  - sticky buy bar once the main CTA leaves the viewport
  *  - mock add-to-cart feedback (no cart is connected in the mockup)
+ *  - gallery lightbox, live delivery dates, wishlist/share, back-in-stock, chapter nav
  */
 import { money } from '@/data/pdp/format';
 import type { Currency, Variant } from '@/data/pdp/types';
@@ -18,6 +19,7 @@ interface State {
   instalments: number;
   freeShippingOver: number;
   ctaLabel: string;
+  eta: [number, number] | null;
 }
 
 const $ = <T extends Element>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
@@ -31,10 +33,12 @@ if (gallery) {
   const slides = $$<HTMLElement>('[data-slide]', gallery);
   const thumbs = $$<HTMLButtonElement>('[data-thumb]', gallery);
   const count = $<HTMLElement>('[data-count]', gallery);
+  const dots = $$<HTMLElement>('[data-dot]', gallery);
   let current = 0;
   const mark = (i: number) => {
     current = i;
     thumbs.forEach((t, k) => (k === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
+    dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
     if (count) count.textContent = String(i + 1);
   };
   goTo = (i: number) => {
@@ -54,6 +58,83 @@ if (gallery) {
     { root: track, threshold: 0.6 },
   );
   slides.forEach((s) => io.observe(s));
+
+  // lightbox: full-screen, high-res, swipe/arrow keys; its images are lazy so they load on open
+  const box = $<HTMLDialogElement>('[data-lightbox]', gallery);
+  const lbTrack = $<HTMLElement>('[data-lightbox-track]', gallery);
+  if (box && lbTrack) {
+    const lbSlides = $$<HTMLElement>('[data-lightbox-slide]', box);
+    $$<HTMLButtonElement>('[data-zoom]', gallery).forEach((b) =>
+      b.addEventListener('click', () => {
+        box.showModal();
+        lbTrack.scrollTo({ left: lbSlides[Number(b.dataset.zoom)]!.offsetLeft, behavior: 'instant' });
+      }),
+    );
+    $('[data-lightbox-close]', box)?.addEventListener('click', () => box.close());
+    box.addEventListener('click', (e) => e.target === box && box.close());
+    box.addEventListener('keydown', (e) => {
+      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (step) lbTrack.scrollBy({ left: step * lbTrack.clientWidth, behavior: 'smooth' });
+    });
+  }
+}
+
+/* ---------------- shared feedback ---------------- */
+const toast = (msg: string) => {
+  const t = $<HTMLElement>('[data-toast]');
+  if (!t) return;
+  t.hidden = false;
+  t.textContent = msg;
+};
+
+/* wishlist + share */
+const wish = $<HTMLButtonElement>('[data-wish]');
+if (wish) {
+  const key = `pdp-wish:${location.pathname}`;
+  const set = (on: boolean) => {
+    wish.setAttribute('aria-pressed', String(on));
+    wish.setAttribute('aria-label', on ? 'Saved to wishlist' : 'Save to wishlist');
+  };
+  try {
+    set(localStorage.getItem(key) === '1');
+  } catch {}
+  wish.addEventListener('click', () => {
+    const on = wish.getAttribute('aria-pressed') !== 'true';
+    set(on);
+    try {
+      on ? localStorage.setItem(key, '1') : localStorage.removeItem(key);
+    } catch {}
+  });
+}
+$('[data-share]')?.addEventListener('click', async () => {
+  const data = { title: document.title, url: location.href };
+  try {
+    if (navigator.share) await navigator.share(data);
+    else {
+      await navigator.clipboard.writeText(location.href);
+      toast('Link copied.');
+    }
+  } catch {}
+});
+
+/* chapter nav: mark the section in view; keep the active pill visible in the rail */
+const chapters = $<HTMLElement>('[data-chapters]');
+if (chapters) {
+  const rail = $<HTMLElement>('ol', chapters)!;
+  const links = new Map($$<HTMLAnchorElement>('a', chapters).map((a) => [a.hash.slice(1), a]));
+  const spy = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        const a = links.get(en.target.id);
+        if (!a) return;
+        links.forEach((l) => l.removeAttribute('aria-current'));
+        a.setAttribute('aria-current', 'true');
+        rail.scrollTo({ left: a.offsetLeft - rail.clientWidth / 2 + a.clientWidth / 2, behavior: 'smooth' });
+      }),
+    { rootMargin: '-45% 0px -50% 0px' },
+  );
+  $$<HTMLElement>('[data-chapter]').forEach((s) => spy.observe(s));
 }
 
 /* ---------------- buy box ---------------- */
@@ -68,7 +149,10 @@ if (form) {
   const instRow = $<HTMLElement>('[data-inst-row]', form);
   const atc = $<HTMLButtonElement>('[data-atc]', form)!;
   const atcLabel = $<HTMLElement>('[data-atc-label]', form)!;
-  const toast = $<HTMLElement>('[data-toast]', form)!;
+  const stock = $<HTMLElement>('[data-stock]', form);
+  const stockText = $<HTMLElement>('[data-stock-text]', form);
+  const express = $<HTMLElement>('[data-express]', form);
+  const notify = $<HTMLElement>('[data-notify]', form);
   const qtyInput = $<HTMLInputElement>('[data-qty-input]', form);
   const shipFill = $<HTMLElement>('[data-ship-fill]', form);
   const shipText = $<HTMLElement>('[data-ship-text]', form);
@@ -127,6 +211,10 @@ if (form) {
       }),
     );
     atc.disabled = !available;
+    if (stock) stock.dataset.on = String(available);
+    if (stockText) stockText.textContent = available ? 'In stock' : v ? 'Sold out in this option' : 'Unavailable in this combination';
+    if (express) express.hidden = !available;
+    if (notify) notify.hidden = available;
     atcLabel.textContent = available ? (total > 0 ? `${s.ctaLabel} · ${fmt(total)}` : s.ctaLabel) : v ? 'Sold out' : 'Unavailable';
     if (stickyPrice) stickyPrice.textContent = unit > 0 ? fmt(unit) : '';
     if (stickySel) stickySel.textContent = sel.join(' · ');
@@ -165,16 +253,35 @@ if (form) {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (atc.disabled) return;
-    toast.hidden = false;
-    toast.textContent = `Added ${qty()} × ${selected().join(' / ')} to bag. (Mockup: no cart is connected.)`;
+    const sel = selected().filter(Boolean).join(' / ');
+    toast(`Added ${qty()} ×${sel ? ` ${sel}` : ''} to bag. (Mockup: no cart is connected.)`);
     atcLabel.textContent = 'Added ✓';
     if (stickyBtn) stickyBtn.textContent = 'Added ✓';
     setTimeout(update, 1800);
   });
-  $('[data-secondary]', form)?.addEventListener('click', () => {
-    toast.hidden = false;
-    toast.textContent = 'Mockup: this opens the store’s booking / enquiry flow.';
+  $('[data-secondary]', form)?.addEventListener('click', () => toast('Mockup: this opens the store’s booking / enquiry flow.'));
+  $$('[data-wallet]', form).forEach((b) => b.addEventListener('click', () => toast('Mockup: this opens Shopify’s express checkout.')));
+  $('[data-notify-btn]', form)?.addEventListener('click', () => {
+    const email = $<HTMLInputElement>('[data-notify-email]', form)!;
+    if (!email.checkValidity() || !email.value) return toast('Enter a valid email address.'), email.focus();
+    toast(`We’ll email ${email.value} when it’s back. (Mockup: not sent.)`);
   });
+
+  /* live delivery estimate: business days from today */
+  const eta = $<HTMLElement>('[data-eta]', form);
+  if (eta && s.eta) {
+    const add = (n: number) => {
+      const d = new Date();
+      while (n > 0) {
+        d.setDate(d.getDate() + 1);
+        if (d.getDay() % 6) n--;
+      }
+      return d;
+    };
+    const f = (d: Date, month: boolean) => d.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', ...(month ? { month: 'short' } : {}) });
+    const [a, b] = s.eta.map(add) as [Date, Date];
+    eta.textContent = `${f(a, a.getMonth() !== b.getMonth())} – ${f(b, true)}`;
+  }
 
   update();
 

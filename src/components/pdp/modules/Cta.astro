@@ -1,36 +1,81 @@
 ---
-import type { Module } from '@/data/pdp/types';
-type Props = Extract<Module, { kind: 'cta' }>;
-const { title, body, label } = Astro.props;
+/** Closing band: product, price and a jump back to the buy box (the decision point after the proof). */
+import Media from '@/components/ui/Media.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { productImage } from '@/data/pdp/assets';
+import { money } from '@/data/pdp/format';
+import type { Currency, Module } from '@/data/pdp/types';
+type Props = Extract<Module, { kind: 'cta' }> & {
+  slug: string;
+  currency: Currency;
+  main: { title: string; price: number; image: number; available: boolean };
+};
+const { title, body, label, slug, currency, main } = Astro.props;
 ---
 
 <div class="cta">
-  <h2 class="pdp-h2">{title}</h2>
-  <p>{body}</p>
-  <a class="pdp-btn" href="#buy">{label}</a>
+  <div class="cta__img pdp-frame">
+    <Media src={productImage(slug, main.image)} alt="" ratio="1 / 1" width={420} sizes="(min-width: 52em) 22rem, 60vw" />
+  </div>
+  <div class="cta__copy">
+    <h2 class="pdp-h2">{title}</h2>
+    <p class="pdp-lead">{body}</p>
+    <p class="cta__product">
+      <span>{main.title}</span>
+      {main.price > 0 && <strong>{money(main.price, currency)}</strong>}
+    </p>
+    <a class="pdp-btn" href="#buy">
+      {label} <Icon name="arrow-up-right" size={18} />
+    </a>
+  </div>
 </div>
 
 <style>
   .cta {
     display: grid;
+    gap: 2rem;
     justify-items: center;
-    gap: 1rem;
-    padding: clamp(2.5rem, 5vw, 4.5rem) 1.5rem;
-    border-radius: var(--pdp-r);
-    background: var(--pdp-ink);
-    color: var(--pdp-bg);
     text-align: center;
   }
-  .cta h2 {
-    color: var(--pdp-bg);
+  .cta__img {
+    width: min(70%, 20rem);
   }
-  .cta p {
-    max-width: 36rem;
-    opacity: 0.85;
+  .cta__copy {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: center;
   }
-  .cta .pdp-btn {
-    background: var(--pdp-bg);
+  .cta__copy .pdp-lead {
+    max-width: 34rem;
+  }
+  .cta__product {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem 0.9rem;
+    font-size: 0.95rem;
+    color: var(--pdp-muted);
+  }
+  .cta__product strong {
     color: var(--pdp-ink);
-    border-color: var(--pdp-bg);
+  }
+  @media (min-width: 52em) {
+    .cta {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: clamp(2.5rem, 5vw, 5rem);
+      justify-items: start;
+      text-align: left;
+      max-width: 64rem;
+      margin-inline: auto;
+      align-items: center;
+    }
+    .cta__img {
+      width: 22rem;
+    }
+    .cta__copy,
+    .cta__product {
+      justify-items: start;
+      justify-content: start;
+    }
   }
 </style>

@@ -36,6 +36,7 @@ const hellaHeels: PdpRevamp = {
     radius: 'sharp',
     wordmark: 'Hella Heels',
     wordmarkStyle: 'condensed',
+    art: { direction: 'arena', deep: '#121510', deepInk: '#fafaf7', tint: '#eef1e2' },
     announcement: { text: 'Black Week: 10% off new drops · Afterpay available', verified: true, source: 'Announcement bar + PDP' },
     nav: ['New arrivals', 'Over-knee boots', 'Wide fit', 'Grips & accessories'],
   },
@@ -51,8 +52,8 @@ const hellaHeels: PdpRevamp = {
       { n: 2, alt: 'Black Beatle boots crossed diagonally, showing the front lacing, 8-inch stiletto and platform', role: 'detail' },
       { n: 5, alt: 'Back of the boots on a dancer: low-cut back for leg grip and black-through platforms', role: 'back' },
       { n: 3, alt: 'Close view of the patent upper, silver hardware and black laces on marble', role: 'detail' },
-      { recommend: 'Side profile against a ruler: 8-inch heel and platform height marked', role: 'scale' },
-      { recommend: 'Detail: the built-in knee pad and inner zip, boot opened flat', role: 'detail' },
+      { n: 201, alt: 'Graphic: 8-inch (approx. 20 cm) pole heel, over-knee front-lace shaft, platforms black all the way through', role: 'scale', designed: true },
+      { n: 202, alt: 'Graphic: built-in knee protection, low-cut back for leg grip, pointe-friendly reinforced toe boxes, vegan materials', role: 'infographic', designed: true },
     ],
     options: [
       {
@@ -85,9 +86,9 @@ const hellaHeels: PdpRevamp = {
       { options: ['UK11 / EU44 / US13 / AU13'], price: 310.5, compareAt: 345, available: false },
     ],
     highlights: [
-      'Built-in knee protection and a low-cut back for leg grip',
-      'Platforms black all the way through: no white scuff marks',
-      'Pointe-friendly platforms and reinforced toe boxes',
+      'Built-in knee protection, low-cut back',
+      'Black-through platforms: no white scuffs',
+      'Pointe-friendly, reinforced toe boxes',
       'Vegan materials, designed by dancers',
     ],
     summary:
@@ -97,6 +98,8 @@ const hellaHeels: PdpRevamp = {
   },
   buyBox: {
     ctaLabel: 'Add to bag',
+    eta: { min: 2, max: 6, verified: false },
+    express: { label: 'Shop Pay', verified: true },
     quantity: false,
     instalments: { provider: 'Afterpay', count: 4, verified: true },
     delivery: { text: 'Ships tracked from the Hella Heels AU store; most orders arrive in 2–6 business days.', verified: false },
@@ -117,7 +120,7 @@ const hellaHeels: PdpRevamp = {
   modules: [
     {
       kind: 'benefits',
-      title: 'Made for the pole, not just the photo',
+      title: 'Made for the pole',
       items: [
         { icon: 'shield', title: 'Built-in knee protection', body: 'Protection is built into the boot itself, for floorwork without bulky add-on pads.' },
         { icon: 'zap', title: 'Grip where you need it', body: 'Glossy patent is great for pole grip, and the low-cut back frees your leg for holds.' },
@@ -152,7 +155,7 @@ const hellaHeels: PdpRevamp = {
     },
     {
       kind: 'sizeGuide',
-      title: 'Size guide',
+      title: 'Size & fit',
       unit: 'Women’s sizes · foot length in cm',
       columns: ['UK', 'EU', 'US', 'AU', 'Foot length'],
       rows: [
@@ -182,19 +185,19 @@ const hellaHeels: PdpRevamp = {
       kind: 'crossSell',
       title: 'Complete your kit',
       mode: 'addons',
-      note: 'Replaces the current swimwear “Complete the look” row with add-ons that protect and grip.',
+      note: 'Protect the platforms, keep your grip, or get the Black Beatle finish in another height.',
       items: [
-        { title: 'Shoe protectors', detail: 'Keep the patent and platforms scuff-free' },
-        { title: 'Grip aid', detail: 'From Grips & Accessories' },
-        { title: 'BLACK BEATLE Ankle Boot, 8 inch, Wide Fit', detail: 'Same finish, ankle height' },
-        { title: 'Thigh High Front Lace, Black Beatle, 8 inch', detail: 'Same finish, thigh height' },
+        { title: 'Classique Shoe Protector, Clear & Black', price: 21, detail: 'Clear platform cover, black elastic', image: 101, url: 'https://au.hellaheels.com/products/exotique-shoe-protector-clear' },
+        { title: 'Make Me Dusty Antiperspirant Pole Grip', price: 18.89, detail: '80 ml · normal to sweaty skin', image: 102, url: 'https://au.hellaheels.com/products/make-me-dusty-antiperspirant-pole-grip-for-normal-sweaty-skin-80ml' },
+        { title: 'Thigh High Front Lace, Black Beatle, 8 inch', price: 301.5, detail: 'Same finish, thigh height', image: 103, url: 'https://au.hellaheels.com/products/thigh-high-front-lace-black-beatle-8-inch-new-zip' },
+        { title: 'Black Beatle Ankle Boot, 8 inch, Wide Fit', price: 143.5, detail: 'Same finish, ankle height', image: 104, url: 'https://au.hellaheels.com/products/black-beatle-ankle-boot-wide-fit-8-inch' },
       ],
     },
     {
       kind: 'reviews',
-      title: 'Be the first to review the Black Beatle',
+      title: 'Be the first to review',
       samples: [
-        { title: 'The knee padding is a game changer', body: 'No more bruised knees in floorwork, and the low back really helps with leg hangs.', name: 'Sample reviewer', meta: 'UK5 / AU7', rating: 5 },
+        { title: 'Floorwork without bruised knees', body: 'No more bruised knees in floorwork, and the low back really helps with leg hangs.', name: 'Sample reviewer', meta: 'UK5 / AU7', rating: 5 },
         { title: 'No white scuffs', body: 'The black platforms still look clean after a month of classes. Lacing stays put.', name: 'Sample reviewer', meta: 'UK4 / AU6', rating: 5 },
         { title: 'Stable for an 8 inch', body: 'Felt secure walking and spinning. Took a couple of classes to break in.', name: 'Sample reviewer', meta: 'UK6 / AU8', rating: 4 },
       ],
@@ -211,6 +214,19 @@ const hellaHeels: PdpRevamp = {
       ],
     },
   ],
+  signature: {
+    kind: 'lookbook',
+    eyebrow: 'On the dancer',
+    title: 'Built for the pole',
+    body: 'High-shine patent, front lacing and an 8-inch heel. Tap a point to see what each part does.',
+    image: 1,
+    spots: [
+      { x: 68, y: 45, title: 'Front lace-up with black laces' },
+      { x: 82, y: 38, title: 'Glossy black patent, vegan materials' },
+      { x: 70, y: 88, title: 'Platforms black all the way through' },
+      { x: 85, y: 82, title: '8-inch pole heel' },
+    ],
+  },
   changes: [
     {
       area: 'Promotions',
@@ -241,7 +257,7 @@ const hellaHeels: PdpRevamp = {
     {
       area: 'Heel & fit facts',
       before: 'No measurements beyond “8 INCH” in the title; no platform height, and the size guide is a link.',
-      after: 'A specs table (heel, platform, knee protection, back cut) and an on-page size chart, with a shot-list slot for a ruler side profile.',
+      after: 'A specs table (heel, platform, knee protection, back cut), an on-page size chart, and two designed gallery graphics built from the store’s photos: the 8-inch heel and over-knee height, and the pole features.',
       why: 'Heel and platform height decide whether a dancer can perform in a shoe; this answers it before checkout.',
       evidence: 'Baymard: 37% of sites lack in-scale images.',
     },
@@ -255,7 +271,7 @@ const hellaHeels: PdpRevamp = {
     {
       area: 'Cross-sell',
       before: '“Complete the look” beside the description shows swimwear at 30% off, unrelated to fit or performance.',
-      after: 'Add-ons that make sense with this boot: shoe protectors, grip aid and the same finish in other heights.',
+      after: 'Real Hella Heels add-ons that make sense with this boot: the Classique shoe protector ($21), Make Me Dusty grip ($18.89), and the Black Beatle finish as a thigh-high and a wide-fit ankle boot.',
       why: 'Relevant add-ons raise order value; unrelated ones distract right where the shopper is deciding.',
     },
     {

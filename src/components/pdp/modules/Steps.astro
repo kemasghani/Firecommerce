@@ -1,54 +1,89 @@
 ---
+/** Process timeline: vertical with a connecting rule on phones, horizontal from desktop. */
+import { eyebrows, pad2 } from '../layout';
 import type { Module } from '@/data/pdp/types';
 type Props = Extract<Module, { kind: 'steps' }>;
 const { title, intro, proposed, items } = Astro.props;
 ---
 
 <div class="pdp-head">
+  <p class="pdp-eyebrow">{eyebrows.steps}</p>
   <h2 class="pdp-h2">{title}</h2>
-  {intro && <p class="pdp-muted">{intro}</p>}
-  {proposed && <p><span class="pdp-note">Proposed process copy: to confirm with the store</span></p>}
+  {intro && <p class="pdp-lead">{intro}</p>}
+  {proposed && <span class="pdp-note">Proposed process copy: to confirm with the store</span>}
 </div>
-<ol class="steps" role="list">
+<ol class="stp" role="list" style={`--n:${items.length}`}>
   {
-    items.map((s, i) => (
-      <li>
-        <span class="steps__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-        <h3>{s.title}</h3>
-        <p class="pdp-muted">{s.body}</p>
+    items.map((it, i) => (
+      <li class="stp__item pdp-reveal">
+        <span class="stp__dot pdp-num" aria-hidden="true">
+          {pad2(i)}
+        </span>
+        <div>
+          <h3>{it.title}</h3>
+          <p>{it.body}</p>
+        </div>
       </li>
     ))
   }
 </ol>
 
 <style>
-  .steps {
+  .stp {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-    gap: 1rem;
-    counter-reset: s;
+    gap: 0;
   }
-  .steps li {
+  .stp__item {
+    position: relative;
     display: grid;
-    align-content: start;
-    gap: 0.5rem;
-    padding: 1.5rem;
-    border-top: 2px solid var(--pdp-ink);
-    background: var(--pdp-surface);
-    border-radius: 0 0 var(--pdp-r) var(--pdp-r);
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 1.1rem;
+    padding-bottom: 1.75rem;
   }
-  .steps__n {
-    font-family: var(--pdp-font-h);
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: var(--pdp-accent);
-    line-height: 1;
+  .stp__item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 1.5rem;
+    top: 3.25rem;
+    bottom: 0.25rem;
+    border-left: var(--rule);
   }
-  .steps h3 {
-    font-size: 1.1rem;
-    line-height: 1.3;
+  .stp__dot {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--dot-r, 999px);
+    border: 1.5px solid var(--pdp-ink);
+    color: var(--pdp-ink);
+    font-size: 0.95rem;
+    font-family: var(--pdp-font-l);
+    font-style: normal;
   }
-  .steps p {
-    font-size: 0.92rem;
+  .stp h3 {
+    font-size: 1.15rem;
+    margin: 0.55rem 0 0.3rem;
+  }
+  .stp p {
+    color: var(--pdp-muted);
+    font-size: 0.95rem;
+  }
+  @media (min-width: 52em) {
+    .stp {
+      grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+      gap: 2rem;
+    }
+    .stp__item {
+      grid-template-columns: 1fr;
+      padding: 0;
+    }
+    .stp__item:not(:last-child)::before {
+      left: 3.75rem;
+      right: -1.25rem;
+      top: 1.5rem;
+      bottom: auto;
+      border-left: 0;
+      border-top: var(--rule);
+    }
   }
 </style>

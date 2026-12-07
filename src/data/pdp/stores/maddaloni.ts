@@ -37,6 +37,7 @@ const maddaloni: PdpRevamp = {
     radius: 'sharp',
     wordmark: 'Maddaloni Jewelers',
     wordmarkStyle: 'serif',
+    art: { direction: 'vault', deep: '#1c1813', deepInk: '#faf9f7', tint: '#efeae1' },
     announcement: { text: 'Watch questions? Call our Huntington store: 631-499-8800', verified: true, source: 'PDP announcement bar + footer' },
     nav: ['Engagement', 'Jewelry', 'Watches', 'Watch winders'],
   },
@@ -50,17 +51,17 @@ const maddaloni: PdpRevamp = {
       { n: 1, alt: 'WOLF Module 4.1 single watch winder, front view: silver frame, black cuff and digital control panel', role: 'packshot' },
       { n: 3, alt: 'WOLF Module 4.1 at an angle with its clear front cover closed, showing the black side rails used for stacking', role: 'detail' },
       { n: 2, alt: 'Eight WOLF Module 4.1 winders stacked into a wall on a stand, each holding a watch', role: 'scale' },
-      { recommend: 'In use: a watch on the cuff turning, lid open, control panel lit', role: 'in-use' },
-      { recommend: 'Scale: one module on a dresser beside a watch box, with height × width × depth marked', role: 'infographic' },
-      { recommend: 'Contents: winder, power supply and cuff laid out as supplied', role: 'contents' },
+      { n: 201, alt: 'Graphic: the Module 4.1 with its key features: one watch per module, stackable without limit, front controls, clear cover', role: 'infographic', designed: true },
+      { n: 202, alt: 'Graphic: zoomed crop of the front control panel with its display, two dials and +/− buttons', role: 'detail', designed: true },
+      { n: 203, alt: 'Graphic: three steps to a winder wall: start with one module, add one per new automatic, stack them with the side rails', role: 'infographic', designed: true },
     ],
     options: [],
     variants: [{ options: [], price: 495, available: true }],
     highlights: [
-      'Keeps one automatic watch wound and ready to wear',
-      'Modular: stack as many units as your collection needs',
-      'Digital control panel with display (as pictured)',
-      'Pick up in Huntington, NY, usually ready in 24 hours',
+      'Keeps one automatic wound and ready',
+      'Stack as many modules as you need',
+      'Front panel with display and dials',
+      'Pickup in Huntington, NY, usually in 24 h',
     ],
     summary:
       'Have a growing collection? The Module 4.1 winds one automatic watch, and its modular design can be stacked with an unlimited number of units.',
@@ -71,6 +72,7 @@ const maddaloni: PdpRevamp = {
     ctaLabel: 'Add to bag',
     secondaryCta: { label: 'Ask our watch team', note: 'Call 631-499-8800, Huntington, NY' },
     quantity: true,
+    express: { label: 'Shop Pay', verified: true },
     instalments: { provider: 'Shop Pay', count: 4, verified: false },
     delivery: {
       text: 'Free pickup at our Huntington store (1870 East Jericho Turnpike), usually ready in 24 hours.',
@@ -93,7 +95,7 @@ const maddaloni: PdpRevamp = {
   modules: [
     {
       kind: 'benefits',
-      title: 'Why a winder for your automatic watch',
+      title: 'Why your automatic needs a winder',
       items: [
         { icon: 'clock', title: 'Ready when you are', body: 'An automatic watch stops when it isn’t worn. A winder keeps it running, so time (and date) are set when you reach for it.' },
         { icon: 'layers', title: 'Grows with your collection', body: 'Each Module 4.1 holds one watch. Stack more units side by side or on top as your collection grows, with no limit.' },
@@ -151,17 +153,17 @@ const maddaloni: PdpRevamp = {
       kind: 'crossSell',
       title: 'More WOLF winders',
       mode: 'addons',
-      note: 'Shown by the store as “You may also like”; reframed as a size ladder so shoppers can pick by number of watches.',
+      note: 'The WOLF Axis range in the store, as a size ladder so shoppers can pick by number of watches.',
       items: [
-        { title: 'WOLF Axis Single Watch Winder', price: 699, detail: '1 watch' },
-        { title: 'WOLF Axis Single Watch Winder with Storage', price: 745, detail: '1 watch + storage' },
-        { title: 'WOLF Axis 4 Piece Watch Winder', price: 2369, detail: '4 watches' },
-        { title: 'WOLF British Racing 4 Piece Watch Winder', price: 2539, detail: '4 watches' },
+        { title: 'WOLF Axis Single Watch Winder', price: 699, detail: '1 watch', image: 101, url: 'https://maddalonijewelers.com/products/wolf-axis-single-watch-winder' },
+        { title: 'WOLF Axis Double Watch Winder with Storage', price: 1379, detail: '2 watches + storage', image: 102, url: 'https://maddalonijewelers.com/products/wolf-axis-double-watch-winder-with-storage' },
+        { title: 'WOLF Axis 4 Piece Watch Winder', price: 2369, detail: '4 watches', image: 103, url: 'https://maddalonijewelers.com/products/wolf-axis-4-piece-watch-winder' },
+        { title: 'WOLF Axis 8 Piece Watch Winder', price: 4395, detail: '8 watches', image: 104, url: 'https://maddalonijewelers.com/products/wolf-axis-8-piece-watch-winder' },
       ],
     },
     {
       kind: 'faq',
-      title: 'Questions about the Module 4.1',
+      title: 'Module 4.1, answered',
       items: [
         { q: 'How many watches does it hold?', a: 'One. The Module 4.1 is a single winder; stack additional modules for more watches.' },
         { q: 'Can I connect more modules later?', a: 'Yes. The modular design can be stacked with an unlimited number of units, so you can add one at a time.' },
@@ -172,11 +174,29 @@ const maddaloni: PdpRevamp = {
     },
     {
       kind: 'cta',
-      title: 'Keep your favourite automatic ready to wear',
+      title: 'Always wound, always ready',
       body: 'Start with one Module 4.1 and stack more as your collection grows. Questions? Our watch team is a call away.',
       label: 'Add to bag',
     },
   ],
+  signature: {
+    kind: 'dossier',
+    eyebrow: 'Spec file',
+    title: 'The Module 4.1, on paper',
+    body: 'What the listing confirms, and what we still check with WOLF before it ships. Call 631-499-8800 for anything marked.',
+    ref: 'WOLF Module 4.1 · SKU 454011',
+    seal: 'Genuine WOLF',
+    image: 1,
+    fields: [
+      { label: 'Capacity', value: 'One watch per module', verified: true },
+      { label: 'Expansion', value: 'Stacks with an unlimited number of units', verified: true },
+      { label: 'Controls', value: 'Front panel with display, dials and +/− buttons', verified: true },
+      { label: 'Pickup', value: 'Huntington, NY, usually ready in 24 hours', verified: true },
+      { label: 'Dimensions', value: 'To confirm from the WOLF spec sheet', verified: false },
+      { label: 'Power', value: 'To confirm: adapter and/or batteries', verified: false },
+      { label: 'Warranty', value: 'To confirm: WOLF manufacturer term', verified: false },
+    ],
+  },
   changes: [
     {
       area: 'Product information',
@@ -195,8 +215,8 @@ const maddaloni: PdpRevamp = {
     {
       area: 'Gallery',
       before: '3 manufacturer images: front, angled with cover, and an 8-unit stacked wall. No watch being wound, no in-room scale, no box contents.',
-      after: 'Front packshot first (eager-loaded), angle, the stacked wall as a scale/story shot, plus 3 briefed shots: in use with a watch, dimensioned scale, and contents.',
-      why: 'Shoppers need to picture it on their dresser with their watch; size is the most common accessory question.',
+      after: 'Front packshot first (eager-loaded), angle, the stacked wall as a scale/story shot, then three on-brand graphics built from the store’s own photos: a features card, a zoomed control-panel detail and a “start with one, build a wall” stacking guide.',
+      why: 'Shoppers need to see what the winder does and how it grows with a collection. Size and box contents are not on the listing yet; a shoot with a watch on the cuff and a dimensioned shot would close the last gap.',
       evidence: 'Baymard via grip.tools: 37% lack in-scale images. Nightjar 2026: typical Shopify store shows 4 photos per product and 21% of products have only one.',
     },
     {
@@ -214,7 +234,7 @@ const maddaloni: PdpRevamp = {
     {
       area: 'Cross-sell',
       before: '“You may also like” shows four WOLF winders at $699–$2,539 as plain tiles under the fold, with no hint of how they differ.',
-      after: 'A “More WOLF winders” ladder labelled by number of watches, plus a “Start with one, build a wall” story for adding Module 4.1 units.',
+      after: 'A “More WOLF winders” ladder of real Axis winders from the store (1, 2, 4 and 8 watches, $699–$4,395), plus a “Start with one, build a wall” story for adding Module 4.1 units.',
       why: 'Framing alternatives by capacity helps shoppers trade up or add modules instead of leaving to compare.',
     },
     {

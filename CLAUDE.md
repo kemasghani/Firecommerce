@@ -41,7 +41,10 @@ For local and learning use only: it copies a real company's brand and copy, so d
   - `src/components/company/` + `src/data/company*.ts`: about, careers, privacy, AI info, FAQ directory and 404.
   - `src/components/pdp/` + `src/data/pdp/`: PDP before/after redesigns for 20 Shopify prospects.
     - One typed `PdpRevamp` per store in `src/data/pdp/stores/<slug>.ts`, rendered by `PdpPage.astro`. Brand theming comes only from `--pdp-*` vars that `PdpLayout` sets, and fonts come from `fontsFor()`.
-    - Images and screenshots live in `src/assets/pdp/<slug>/`: `img-N` for product images, `before-*`/`after-*.jpg` for screenshots.
+    - Art direction: `brand.art.direction` (couture, vault, editorial, blueprint, studio, arena, fieldkit, homestead, patisserie, pop) becomes `<html data-dir>`. All per-direction styling lives in `pdp-dir.css` as token overrides on the primitives in `pdp.css`. Markup never branches per store. Sections alternate `data-band` base/tint, and the signature, stats and cta sections use the deep band. Section order and bands come from `sections()` in `layout.ts`.
+    - Every store has one `signature` module (eventPlanner, fitCheck, dossier, lookbook, giftNote, nutrition) in `src/components/pdp/signature/`. It renders right after the first module.
+    - CSS is mobile first: base styles target 390px, then `min-width` queries at 40em, 52em and 64em. Touch targets are at least 44px.
+    - Images and screenshots live in `src/assets/pdp/<slug>/`. Product images are numbered `img-N`: 1–99 for this product's photos, 101+ for the store's other products (cross-sell, UGC), and 201+ for graphics we designed from the store's own photos and data (`designed: true`). Screenshots are `before-*`/`after-*.jpg`. No placeholders: the types require a real image everywhere.
     - Honesty rule: shopper-facing claims are `Fact`s with `verified`; reviews are always labelled samples; `rating` appears only when the live store shows one.
     - Routes: `/pdp-revamp/` (overview) and `/pdp-revamp/<slug>/compare/` use BaseLayout. `/pdp-revamp/<slug>/` is the branded live redesign: noindex, and excluded from the sitemap.
 - Forms are demos: there's no backend, and success messages say so. Each form script owns a unique `data-*` hook, so never reuse another form's hook.

@@ -47,20 +47,26 @@ export default defineConfig({
     // PDP revamp mockups (/pdp-revamp): one heading + body pair per store category. Downloaded from Google
     // at build time and self-hosted; each page emits <Font> only for its own pair (src/data/pdp/fonts.ts).
     ...[
-      ['Playfair Display', '--font-playfair', [400, 600, 700], 'serif'],
+      ['Playfair Display', '--font-playfair', [400, 600, 700], 'serif', true],
       ['DM Sans', '--font-dmsans', [400, 500, 600, 700]],
-      ['Cormorant Garamond', '--font-cormorant', [500, 600, 700], 'serif'],
+      ['Cormorant Garamond', '--font-cormorant', [500, 600, 700], 'serif', true],
       ['Montserrat', '--font-montserrat', [400, 500, 600, 700]],
       ['Barlow Condensed', '--font-barlow-condensed', [600, 700, 800]],
       ['Barlow', '--font-barlow', [400, 500, 600, 700]],
       ['Manrope', '--font-manrope', [400, 500, 600, 700, 800]],
-      ['Fraunces', '--font-fraunces', [500, 600, 700], 'serif'],
-    ].map(([name, cssVariable, weights, generic = 'sans-serif']) => ({
+      ['Fraunces', '--font-fraunces', [500, 600, 700], 'serif', true],
+      ['Bodoni Moda', '--font-bodoni', [400, 500, 600], 'serif', true],
+      ['Jost', '--font-jost', [400, 500, 600]],
+      ['Bricolage Grotesque', '--font-bricolage', [600, 700, 800]],
+      ['Saira Stencil One', '--font-stencil', [400]],
+      // label face for the technical art directions (blueprint, fieldkit)
+      ['IBM Plex Mono', '--font-plexmono', [400, 500, 600], 'monospace'],
+    ].map(([name, cssVariable, weights, generic = 'sans-serif', italic = false]) => ({
       provider: fontProviders.google(),
       name: /** @type {string} */ (name),
       cssVariable: /** @type {string} */ (cssVariable),
       weights: /** @type {[number, ...number[]]} */ (weights),
-      styles: /** @type {['normal']} */ (['normal']),
+      styles: /** @type {['normal']} */ (italic ? ['normal', 'italic'] : ['normal']),
       subsets: /** @type {['latin']} */ (['latin']),
       fallbacks: /** @type {[string]} */ ([generic]),
     })),

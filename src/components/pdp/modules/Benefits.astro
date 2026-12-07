@@ -1,49 +1,82 @@
 ---
+/** Benefit grid: icon, index and a short claim per tile. Phones get compact rows; tiles from tablet up. */
 import Icon from '@/components/ui/Icon.astro';
+import { eyebrows, gridVars, pad2 } from '../layout';
 import type { Module } from '@/data/pdp/types';
 type Props = Extract<Module, { kind: 'benefits' }>;
 const { title, items } = Astro.props;
 ---
 
-<div class="pdp-head"><h2 class="pdp-h2">{title}</h2></div>
-<ul class="ben" role="list">
+<div class="pdp-head">
+  <p class="pdp-eyebrow">{eyebrows.benefits}</p>
+  <h2 class="pdp-h2">{title}</h2>
+</div>
+<ol class="ben pdp-grid" style={gridVars(items.length)} role="list">
   {
-    items.map((it) => (
-      <li class="ben__item">
-        <span class="ben__icon"><Icon name={it.icon} size={24} /></span>
-        <h3 class="ben__t">{it.title}</h3>
-        <p class="pdp-muted">{it.body}</p>
+    items.map((it, i) => (
+      <li class="ben__item pdp-tile pdp-reveal">
+        <span class="ben__icon" aria-hidden="true">
+          <Icon name={it.icon} size={22} />
+        </span>
+        <span class="ben__num pdp-num" aria-hidden="true">
+          {pad2(i)}
+        </span>
+        <div class="ben__text">
+          <h3>{it.title}</h3>
+          <p>{it.body}</p>
+        </div>
       </li>
     ))
   }
-</ul>
+</ol>
 
 <style>
-  .ben {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-    gap: clamp(1rem, 2vw, 1.75rem);
-  }
   .ben__item {
     display: grid;
-    align-content: start;
-    gap: 0.6rem;
-    padding: 1.5rem;
-    background: var(--pdp-surface);
-    border: 1px solid var(--pdp-line);
-    border-radius: var(--pdp-r);
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'icon text';
+    gap: 0.25rem 1rem;
+    align-items: start;
   }
   .ben__icon {
+    grid-area: icon;
     display: grid;
     place-items: center;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 50%;
-    background: color-mix(in oklab, var(--pdp-accent) 14%, var(--pdp-surface));
-    color: var(--pdp-ink);
+    width: 2.9rem;
+    height: 2.9rem;
+    border-radius: var(--icon-r, 999px);
+    background: var(--icon-bg, color-mix(in oklab, var(--pdp-accent) 13%, var(--pdp-surface)));
+    color: var(--icon-ink, var(--pdp-accent));
   }
-  .ben__t {
+  .ben__num {
+    display: none;
+  }
+  .ben__text {
+    grid-area: text;
+  }
+  .ben h3 {
     font-size: 1.15rem;
     line-height: 1.25;
+    margin-bottom: 0.3rem;
+  }
+  .ben p {
+    color: var(--pdp-muted);
+    font-size: 0.95rem;
+    text-wrap: pretty;
+  }
+  @media (min-width: 40em) {
+    .ben__item {
+      grid-template-columns: 1fr auto;
+      grid-template-areas: 'icon num' 'text text';
+      gap: 1.5rem 1rem;
+    }
+    .ben__num {
+      display: block;
+      grid-area: num;
+      font-size: 1.6rem;
+    }
+    .ben h3 {
+      font-size: 1.25rem;
+    }
   }
 </style>

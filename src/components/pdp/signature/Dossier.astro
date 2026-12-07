@@ -1,0 +1,148 @@
+---
+/**
+ * Provenance / inspection file: the store's verified facts set as a certificate, with a seal.
+ * Unverified lines carry the confirmation marker.
+ */
+import Media from '@/components/ui/Media.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { productImage } from '@/data/pdp/assets';
+import type { Signature } from '@/data/pdp/types';
+type Props = Extract<Signature, { kind: 'dossier' }> & { slug: string };
+const { ref, seal, fields, image, slug, title } = Astro.props;
+const ring = `${seal} · ${seal} · ${seal} · `.toUpperCase();
+---
+
+<article class="ds" aria-label={title}>
+  <header class="ds__head">
+    <span class="pdp-label">File</span>
+    <span class="ds__ref">{ref}</span>
+  </header>
+  <div class="ds__main">
+    {
+      image && (
+        <div class="ds__img">
+          <Media src={productImage(slug, image)} alt="" ratio="1 / 1" fit="contain" width={360} sizes="(min-width: 64em) 14rem, 40vw" />
+        </div>
+      )
+    }
+    <dl class="ds__fields">
+      {
+        fields.map((f) => (
+          <div>
+            <dt class="pdp-label">{f.label}</dt>
+            <dd>
+              {f.value}
+              {!f.verified && (
+                <span class="pdp-unv" title="Proposed: confirm with the store">
+                  *
+                </span>
+              )}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+  <div class="ds__seal" aria-hidden="true">
+    <svg viewBox="0 0 120 120">
+      <defs><path id="ds-ring" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" /></defs>
+      <circle cx="60" cy="60" r="57" fill="none" stroke="currentColor" stroke-width="1.2" />
+      <circle cx="60" cy="60" r="36" fill="none" stroke="currentColor" stroke-width="0.8" />
+      <text font-size="9.2" letter-spacing="2.2" fill="currentColor"><textPath href="#ds-ring">{ring}</textPath></text>
+    </svg>
+    <Icon name="badge-check" size={34} />
+  </div>
+</article>
+
+<style>
+  .ds {
+    position: relative;
+    padding: 1.5rem 1.25rem 1.75rem;
+    border: 1px solid var(--pdp-line);
+    outline: 1px solid var(--pdp-line);
+    outline-offset: -0.45rem;
+    border-radius: calc(var(--tile-r) * 0.5);
+    background:
+      repeating-radial-gradient(circle at 100% 0, transparent 0 9px, color-mix(in oklab, currentColor 5%, transparent) 9px 10px),
+      var(--tile-bg);
+  }
+  .ds__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+    padding: 0 0.4rem 1rem;
+    margin-bottom: 1.1rem;
+    border-bottom: 1px solid var(--pdp-line);
+    padding-right: 5.5rem;
+  }
+  .ds__ref {
+    font-family: var(--pdp-font-h);
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+  .ds__main {
+    display: grid;
+    gap: 1.25rem;
+    padding-inline: 0.4rem;
+  }
+  .ds__img {
+    width: 9rem;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .ds__fields {
+    display: grid;
+    gap: 0;
+  }
+  .ds__fields > div {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 36%) minmax(0, 1fr);
+    gap: 0.9rem;
+    padding-block: 0.7rem;
+    border-bottom: 1px dashed var(--pdp-line);
+  }
+  .ds__fields dt {
+    padding-top: 0.2rem;
+  }
+  .ds__fields dd {
+    font-weight: 500;
+  }
+  .ds__seal {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    display: grid;
+    place-items: center;
+    width: 5.5rem;
+    height: 5.5rem;
+    color: var(--num-color);
+    rotate: -12deg;
+  }
+  .ds__seal svg {
+    position: absolute;
+    inset: 0;
+    animation: ds-spin 40s linear infinite;
+  }
+  @keyframes ds-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @media (min-width: 40em) {
+    .ds {
+      padding: 2.25rem 2rem 2.25rem;
+    }
+    .ds__main {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+    }
+    .ds__seal {
+      width: 7rem;
+      height: 7rem;
+      top: -1.75rem;
+      right: -1rem;
+    }
+  }
+</style>

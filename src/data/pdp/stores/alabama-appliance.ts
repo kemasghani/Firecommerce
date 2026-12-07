@@ -39,6 +39,7 @@ const alabamaAppliance: PdpRevamp = {
     wordmarkStyle: 'caps',
     announcement: { text: 'Scratch & dent and out-of-the-box display models · Showroom in Irondale, AL', verified: true, source: 'Header banner + footer address' },
     nav: ['Washers & Dryers', 'Refrigerators', 'Cooking', 'Packages'],
+    art: { direction: 'blueprint', deep: '#0d3a5e', deepInk: '#f4f7fa', tint: '#e6eef6' },
   },
   product: {
     collection: 'Wall ovens',
@@ -48,14 +49,15 @@ const alabamaAppliance: PdpRevamp = {
     currency: 'USD',
     images: [
       { n: 1, alt: 'JennAir RISE JJW2430LL 30 inch single wall oven, front view: stainless steel, knurled handle, black glass door and LCD panel', role: 'packshot' },
-      { recommend: 'Detail: 4.3" LCD touchscreen and knurled RISE handle, close up', role: 'detail' },
-      { recommend: 'Scale/in use: oven fitted in a wall cabinet, door open on the glide rack with halogen lighting on', role: 'in-use' },
-      { recommend: 'Infographic: cut-out drawing, 28 1/2" W × 29 7/16" H × 24" D', role: 'infographic' },
+      { n: 201, alt: 'Graphic: close-up of the knurled RISE handle and the black glass control panel with the 4.3 inch colour LCD', role: 'detail', designed: true },
+      { n: 202, alt: 'Graphic: oven dimensions, 30 inches wide, 29 7/8 inches high, 23 1/4 inches deep, needing a 28 1/2 x 29 7/16 x 24 inch cut-out', role: 'scale', designed: true },
+      { n: 203, alt: 'Graphic: fit-check table comparing the cut-out (28 1/2 x 29 7/16 x 24 inches) with the oven (30 x 29 7/8 x 23 1/4 inches)', role: 'infographic', designed: true },
+      { n: 204, alt: 'Graphic: cooking features: MultiMode convection with a 3,200 W element, temperature probe, 4,000 W closed-door broil, proofing and Sabbath modes', role: 'infographic', designed: true },
     ],
     options: [],
     variants: [{ options: [], price: 2099, compareAt: 5499, available: true }],
     highlights: [
-      'Brand new in the box, full manufacturer’s warranty',
+      'New in box, full manufacturer’s warranty',
       'True European MultiMode convection, 5 cu. ft.',
       'Temperature probe, proofing and Sabbath modes',
       'Fits a 28 1/2" × 29 7/16" × 24" cut-out',
@@ -67,6 +69,7 @@ const alabamaAppliance: PdpRevamp = {
   },
   buyBox: {
     ctaLabel: 'Add to cart',
+    express: { label: 'Shop Pay', verified: true },
     secondaryCta: { label: 'Call the showroom: 205-777-5154', note: '7956 Crestwood Blvd, Irondale AL · Mon–Sat 9 am–6 pm' },
     quantity: true,
     instalments: { provider: 'Shop Pay', count: 4, verified: true },
@@ -109,7 +112,7 @@ const alabamaAppliance: PdpRevamp = {
     },
     {
       kind: 'benefits',
-      title: 'Built for people who cook a lot',
+      title: 'Cook with the door closed',
       items: [
         { icon: 'flame', title: 'MultiMode convection', body: 'True European convection with auto and manual modes; it converts any recipe’s time and temperature for you.' },
         { icon: 'clock', title: 'Done without peeking', body: 'The temperature probe shows the internal reading on the LCD, so the door stays shut.' },
@@ -119,7 +122,7 @@ const alabamaAppliance: PdpRevamp = {
     },
     {
       kind: 'specs',
-      title: 'Will it fit? Specifications',
+      title: 'Cut-out, oven and power specs',
       groups: [
         {
           name: 'Cut-out & dimensions (inches)',
@@ -169,17 +172,17 @@ const alabamaAppliance: PdpRevamp = {
       kind: 'crossSell',
       title: 'Compare other 30" wall ovens',
       mode: 'addons',
-      note: 'Also in stock at the showroom.',
+      note: 'Other 30" single wall ovens available on alabamaappliancesd.com.',
       items: [
-        { title: 'JennAir Noir 30" MultiMode convection oven', price: 1799, detail: 'New in box' },
-        { title: 'Bosch 500 Series HBL5455LUC 30" single convection', price: 2299 },
-        { title: 'Bosch 500 Series HBL5455LEU 30" single electric', price: 2399 },
-        { title: 'Thermador Professional 30" 4.5 cu. ft.', price: 5299 },
+        { title: 'JennAir NOIR JJW2430LM 30" single wall oven', price: 1799, detail: 'New in box · MultiMode convection', image: 101, url: 'https://alabamaappliancesd.com/products/nib-jennair-noir-30-multimode-convection-system-single-wall-oven-jjw2430lm' },
+        { title: 'JennAir NOIR JJW3430LM 30" smart single wall oven', price: 1999, detail: 'New in box · Convection, smart', image: 102, url: 'https://alabamaappliancesd.com/products/nib-jennair-noir%E2%84%A2-jjw3430lm-30-single-convection-smart-electric-wall-oven' },
+        { title: 'Bosch 500 Series HBL5455LUC 30" single wall oven', price: 2299, detail: 'Convection · left hinge', image: 103, url: 'https://alabamaappliancesd.com/products/bosch-500-series-hbl5455luc-30-single-convection-left-hinge-electric-wall-oven' },
+        { title: 'Bosch 500 Series HBL5455LEU 30" single wall oven', price: 2399, detail: 'Stainless steel', image: 104, url: 'https://alabamaappliancesd.com/products/bosch-500-series-hbl5455leu-30-single-electric-wall-oven-stainless-steel-pics-1' },
       ],
     },
     {
       kind: 'faq',
-      title: 'Questions before you buy',
+      title: 'Before you order this oven',
       items: [
         { q: 'Is it really new?', a: 'Yes. This unit is brand new in the box and comes with the full JennAir manufacturer’s warranty. Scratch & dent and display models are listed separately.' },
         { q: 'Will it replace my current 30" oven?', a: 'If your opening is at least 28 1/2" wide, 29 7/16" high and 24" deep, yes. It is also approved for flush and undercounter installation.' },
@@ -188,8 +191,22 @@ const alabamaAppliance: PdpRevamp = {
         { q: 'Can I see it first?', a: 'Visit the showroom at 7956 Crestwood Blvd, Irondale, AL, Monday to Saturday, 9 am–6 pm.' },
       ],
     },
-    { kind: 'cta', title: 'A JennAir RISE for $2,099, still sealed', body: 'New in box, full warranty, delivered by freight to your door.', label: 'Add to cart' },
+    { kind: 'cta', title: 'A sealed RISE oven, $2,099', body: 'New in box, full warranty, delivered by freight to your door.', label: 'Add to cart' },
   ],
+  signature: {
+    kind: 'fitCheck',
+    eyebrow: 'Fit check',
+    title: 'Will it fit your opening?',
+    body: 'Measure the wall or cabinet opening, not your old oven. If each number is at least the cut-out size, the RISE slides in.',
+    unit: 'in',
+    dims: [
+      { label: 'Cut-out width', min: 28.5, hint: '28 1/2"' },
+      { label: 'Cut-out height', min: 29.4375, hint: '29 7/16"' },
+      { label: 'Cut-out depth', min: 24, hint: '24"' },
+    ],
+    source: { text: 'Cut-out 28 1/2" W × 29 7/16" H × 24" D from the PDP Quick Specs.', verified: true, source: 'PDP description' },
+    image: 202,
+  },
   changes: [
     {
       area: 'Broken product link',
@@ -207,7 +224,7 @@ const alabamaAppliance: PdpRevamp = {
     {
       area: 'Fit check',
       before: 'Cut-out sizes sit in a centred “Quick Specs” list between “Drawer: None” and “Capacity”, one line each, below the fold.',
-      after: 'A cut-out line in the highlights, a “Will it fit?” spec group first, a measure-first step and an FAQ answer, plus a recommended cut-out drawing.',
+      after: 'A cut-out line in the highlights, a “Will it fit?” spec group first, a measure-first step and an FAQ answer, plus a dimensions card and a cut-out vs oven fit-check table in the gallery.',
       why: 'Most wall-oven buyers are replacing a unit, so whether it fits the opening decides the sale and prevents returns.',
       evidence: 'Baymard: 37% of sites lack in-scale images (via grip.tools).',
     },
@@ -234,8 +251,8 @@ const alabamaAppliance: PdpRevamp = {
     {
       area: 'Gallery',
       before: 'A single front photo for a $2,099 oven.',
-      after: 'The front packshot plus three recommended shots: LCD and handle detail, installed with the door open, and a cut-out drawing.',
-      why: 'Premium buyers want to see the interior, controls and finish before paying four figures.',
+      after: 'The front packshot plus four graphics built from the store’s own photo and spec sheet: handle and LCD close-up, a dimensions card, a cut-out fit-check table and a cooking-features card.',
+      why: 'Premium buyers want to see the controls, finish and fit before paying four figures. A shoot of the oven installed with the door open and the interior lit would go further still.',
       evidence: 'Nightjar 2026: 21% of Shopify products have only one photo; Amazon recommends ≥6 images + video.',
     },
     {

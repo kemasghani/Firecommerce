@@ -38,6 +38,7 @@ const alsurplus: PdpRevamp = {
     wordmarkStyle: 'caps',
     announcement: { text: 'Scratch & dent and out-of-the-box display models · Showroom in Birmingham, AL', verified: true, source: 'Header banner + store address' },
     nav: ['Cooking', 'Refrigeration', 'Dishwashers', 'Laundry'],
+    art: { direction: 'blueprint', deep: '#7a1510', deepInk: '#fbf4f2', tint: '#f6eeed' },
   },
   product: {
     collection: 'Cooktops',
@@ -47,16 +48,17 @@ const alsurplus: PdpRevamp = {
     currency: 'USD',
     images: [
       { n: 1, alt: 'JennAir JIC4715GS 15 inch induction cooktop from above: black ceramic glass, stainless trim, glass-touch controls', role: 'packshot' },
-      { recommend: 'Detail: glass-touch control strip macro (On/Off, Keep Warm, Boost, Timer, Lock)', role: 'detail' },
-      { recommend: 'In use: cooktop installed in a counter with a griddle spanning the bridged element', role: 'in-use' },
-      { recommend: 'Contents: the sealed JennAir carton opened, unit, manuals and warranty card (proves “new in box”)', role: 'contents' },
+      { n: 201, alt: 'Graphic: close-up of the glass-touch control strip with On/Off, Keep Warm and Boost for each element, plus timer, lock and pause', role: 'detail', designed: true },
+      { n: 202, alt: 'Graphic: cooktop dimensions, 15 inches wide by 21 inches deep, sitting 1/8 inch above the counter', role: 'scale', designed: true },
+      { n: 203, alt: 'Graphic: induction features: bridge element, 3,700 W per element with Power Boost, pan detection and hot-surface light', role: 'infographic', designed: true },
+      { n: 204, alt: 'Graphic: install check table: 15 x 21 inch size, 240 V 20 A 60 Hz, installs over a built-in oven, 19.2 lb, carton size', role: 'infographic', designed: true },
     ],
     options: [],
     variants: [{ options: [], price: 799, compareAt: 1799, available: true }],
     highlights: [
-      'Brand new in the box, full manufacturer’s warranty',
-      'Bridge element joins both zones for griddles and Dutch ovens',
-      'Pan detection, Power Boost and hot-surface indicator',
+      'New in box, full manufacturer’s warranty',
+      'Bridge joins both zones for griddles',
+      'Pan detection, Power Boost, hot-surface light',
       'Installs over a built-in oven (240 V / 20 A)',
     ],
     summary:
@@ -66,6 +68,7 @@ const alsurplus: PdpRevamp = {
   },
   buyBox: {
     ctaLabel: 'Add to cart',
+    express: { label: 'Shop Pay', verified: true },
     secondaryCta: { label: 'Call for a delivery quote: 205-407-6621', note: 'Stairs, install or out-of-zone questions · Mon–Sat 9 am–6 pm CST' },
     quantity: true,
     instalments: { provider: 'Shop Pay', count: 4, verified: true },
@@ -108,7 +111,7 @@ const alsurplus: PdpRevamp = {
     },
     {
       kind: 'benefits',
-      title: 'Why induction, and why this one',
+      title: 'Fast heat, two zones, one bridge',
       items: [
         { icon: 'zap', title: 'Fast, efficient heat', body: 'The pan becomes the heat source, so water boils quickly and the glass around it stays cooler. Power Boost adds a burst when you need it.' },
         { icon: 'layers', title: 'Bridge element', body: 'Join both elements into one oval zone for a griddle, fish pan or Dutch oven.' },
@@ -118,7 +121,7 @@ const alsurplus: PdpRevamp = {
     },
     {
       kind: 'specs',
-      title: 'Specifications',
+      title: 'The JIC4715GS spec sheet',
       groups: [
         {
           name: 'Dimensions & weight',
@@ -154,7 +157,7 @@ const alsurplus: PdpRevamp = {
     {
       kind: 'steps',
       proposed: true,
-      title: 'From order to cooking',
+      title: 'From carton to first boil',
       intro: 'Large appliances ship by freight. Here is what happens after you check out.',
       items: [
         { title: 'Order online or by phone', body: 'Check out here, or call David (205-588-6154) or Adam (205-407-6621) for help or a quote in excluded states.' },
@@ -167,17 +170,17 @@ const alsurplus: PdpRevamp = {
       kind: 'crossSell',
       title: 'Need a wider cooktop?',
       mode: 'addons',
-      note: 'Other new and clearance cooktops from the same showroom.',
+      note: 'The same JennAir induction cooking in 24", 30" and 36" widths, from the ALSurplus catalog.',
       items: [
-        { title: 'JennAir Oblivion Glass JED4430KB 30"', price: 1999, detail: 'New in box' },
-        { title: 'JennAir Oblivion Glass JED4536KB 36"', price: 1999, detail: 'New in box' },
-        { title: 'Bosch Benchmark 36" gray tempered glass', price: 1899 },
-        { title: 'Thermador Masterpiece 36" stainless, 5 burners', price: 2499 },
+        { title: 'JennAir Lustre JIC4724HS 24" induction cooktop', price: 999, detail: 'New in box · 4 elements', image: 101, url: 'https://alsurplus.com/products/nib-jennair-lustre-series-jic4724hs-24-4-element-burners-induction-cooktop' },
+        { title: 'JennAir Oblivion Glass JIC4724HB 24" induction cooktop', price: 999, detail: 'New in box · Oblivion Glass', image: 102, url: 'https://alsurplus.com/products/nib-jennair-oblivion-glass-series-jic4724hb-24-induction-cooktop' },
+        { title: 'JennAir Lustre JIC4730HS 30" induction cooktop', price: 1799, detail: 'New in box · 4 elements', image: 103, url: 'https://alsurplus.com/products/nib-jennair-lustre-series-jic4730hs-30-4-element-induction-cooktop' },
+        { title: 'JennAir Lustre JIC4736HS 36" induction cooktop', price: 3199, detail: '2-year warranty', image: 104, url: 'https://alsurplus.com/products/jennair-lustre-series-jic4736hs-36-inch-induction-cooktop-with-2-year-warranty' },
       ],
     },
     {
       kind: 'faq',
-      title: 'Questions before you buy',
+      title: 'Before you order a cooktop',
       items: [
         { q: 'Is it really new?', a: 'Yes. This unit is brand new in the box and comes with the full JennAir manufacturer’s warranty. Our scratch & dent and display models are listed separately and labelled as such.' },
         { q: 'What does delivery cost?', a: 'Shipping is free to most states. This item ships freight and needs a lift gate ($89). NJ, NY, WA, ID, CO, UT, DC, OR, MT, NV, AZ, WY and CA are excluded from free shipping: call 205-407-6621 for a quote.' },
@@ -186,8 +189,21 @@ const alsurplus: PdpRevamp = {
         { q: 'Can I return it?', a: 'Returns, exchanges and cancellations are handled case by case: call 205-777-5154 or email alsurplus@gmail.com before ordering.' },
       ],
     },
-    { kind: 'cta', title: 'A JennAir at clearance pricing, still sealed', body: 'New in box, full warranty, lift-gate freight to your door.', label: 'Add to cart' },
+    { kind: 'cta', title: 'Clearance JennAir, still sealed', body: 'New in box, full warranty, lift-gate freight to your door.', label: 'Add to cart' },
   ],
+  signature: {
+    kind: 'fitCheck',
+    eyebrow: 'Fit check',
+    title: 'Will 15 inches fit your counter?',
+    body: 'Measure the counter space where the cooktop will sit. The unit is 15" wide and 21" deep. The store doesn’t list the cut-out, so call 205-407-6621 to confirm it before you cut.',
+    unit: 'in',
+    dims: [
+      { label: 'Counter width', min: 15, hint: 'Cooktop is 15" wide' },
+      { label: 'Counter depth', min: 21, hint: 'Cooktop is 21" deep' },
+    ],
+    source: { text: 'Overall size 15" W × 21" D from the PDP spec sheet; the cut-out size is not published.', verified: true, source: 'PDP description' },
+    image: 202,
+  },
   changes: [
     {
       area: 'Mobile first screen',
@@ -225,8 +241,8 @@ const alsurplus: PdpRevamp = {
     {
       area: 'Gallery',
       before: 'A single top-down product photo. The description tab ends with a theme placeholder illustration of shoes and handbags.',
-      after: 'The packshot plus three recommended shots: control macro, installed with a griddle on the bridge element, and the opened carton that proves “new in box”.',
-      why: 'One photo can’t show size, installation or condition, and the placeholder art looks unfinished.',
+      after: 'The packshot plus four graphics built from the store’s own photo and spec sheet: a control-strip close-up, a 15" × 21" dimensions card, an induction features card and an install-check table.',
+      why: 'One photo can’t show size, controls or install needs, and the placeholder art looks unfinished. A shoot of the unit installed with a griddle on the bridge, and of the opened carton, would go further still.',
       evidence: 'Nightjar 2026: 21% of Shopify products have only one photo; Amazon recommends ≥6 images + video. Baymard: 37% lack in-scale images.',
     },
     {

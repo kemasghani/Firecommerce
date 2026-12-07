@@ -21,6 +21,7 @@ export const reportBrand: Brand = {
   colors: { bg: '#f6f5f2', surface: '#ffffff', ink: '#16181d', muted: '#565a63', line: '#e2e0da', accent: '#3b4cca', cta: '#16181d', ctaInk: '#ffffff' },
   radius: 'soft',
   wordmark: 'PDP Revamp',
+  art: { direction: 'studio', deep: '#16181d', deepInk: '#f6f5f2', tint: '#eeece6' },
   nav: [],
 };
 

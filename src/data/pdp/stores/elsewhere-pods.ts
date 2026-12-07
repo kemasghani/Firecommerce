@@ -38,6 +38,7 @@ const elsewherePods: PdpRevamp = {
     wordmarkStyle: 'sans',
     announcement: { text: '2026 Good Design Australia award winner for Engineering Design · Now on display at Bunnings', verified: true, source: 'Announcement bars' },
     nav: ['Products', 'Inspiration', 'Eco-Resorts', 'Flexible Payment'],
+    art: { direction: 'studio', deep: '#2b2621', deepInk: '#f6f3ef', tint: '#ece4d9' },
   },
   product: {
     collection: 'Studio pods',
@@ -47,20 +48,19 @@ const elsewherePods: PdpRevamp = {
     currency: 'AUD',
     images: [
       { n: 1, alt: 'Elsewhere 2.7m studio pod in a bush garden: black aluminium frame, full-height glazing, timber-look side, desk inside (similar model without mirror glass)', role: 'lifestyle' },
-      { recommend: 'Packshot: this exact pod with black mirror glass, front three-quarter view (current photos show a similar clear-glass model)', role: 'packshot' },
       { n: 3, alt: 'Front three-quarter view of the 2.7m studio among trees and potted plants', role: 'lifestyle' },
       { n: 2, alt: 'Side and rear of the pod: timber-look cladding with two round porthole windows', role: 'back' },
       { n: 4, alt: 'Floor plan: 2700 mm wide, black mirror glass panels front and rear, casement door', role: 'infographic' },
-      { recommend: 'In use: interior set up as a home office, CEP panel walls, split-system A/C and lighting on', role: 'in-use' },
-      { recommend: 'Scale: pod in a typical suburban backyard with a person beside it', role: 'scale' },
+      { n: 201, alt: 'Graphic: the 2.7m Studio floor plan with its footprint, 2.7 m wide by 2.4 m deep, 6.5 square metres outside floor area, mirror glass on two sides', role: 'scale', designed: true },
+      { n: 202, alt: 'Graphic: what is included: split-system air conditioner, electrical package, full insulation, CEP panel interior, black mirror glass and casement door', role: 'contents', designed: true },
     ],
     options: [],
     variants: [{ options: [], price: 26100, available: false }],
     highlights: [
-      'Black mirror glass: full privacy outside, clear view inside',
-      'Split-system A/C, full insulation and electrics included',
-      '2.7 × 2.4 m: no council permit needed in most cases',
-      'Never used display pod, ready for delivery in Victoria',
+      'Black mirror glass: private, clear view out',
+      'A/C, insulation and electrics included',
+      '2.7 × 2.4 m: no permit needed in most cases',
+      'Never-used display pod, ready in Victoria',
     ],
     summary:
       'A brand-new 2.7m display studio with black mirror glass on the front and rear. Warm CEP panel walls, ceiling and floor make a bright, insulated room for a home office, studio, treatment room or quiet retreat, all year round.',
@@ -93,7 +93,7 @@ const elsewherePods: PdpRevamp = {
     },
     {
       kind: 'included',
-      title: 'What comes with the pod',
+      title: 'What’s built into the pod',
       items: [
         { label: 'Black mirror glass panels', detail: 'Front and rear elevations' },
         { label: 'Structural aluminium frame', detail: 'Matte black' },
@@ -107,14 +107,14 @@ const elsewherePods: PdpRevamp = {
     {
       kind: 'story',
       eyebrow: 'Ideal for',
-      title: 'A room of your own, at the bottom of the garden',
+      title: 'A room at the garden’s end',
       body: 'Home office, creative or podcast studio, treatment room, yoga and meditation space, or a quiet backyard retreat.\n\nThe mirror glass gives the person inside a clear view of the garden while passers-by see only reflections.',
       image: 1,
       imageAlt: 'Elsewhere studio pod set up as an office in a garden',
     },
     {
       kind: 'specs',
-      title: 'Dimensions & materials',
+      title: 'Footprint, frame and finish',
       groups: [
         {
           name: 'Dimensions',
@@ -155,15 +155,15 @@ const elsewherePods: PdpRevamp = {
       mode: 'addons',
       note: 'Current prices from the Elsewhere range, in AUD.',
       items: [
-        { title: '2.7m Studio', price: 32990, detail: 'Made to order' },
-        { title: 'Bunnings DIY 2.7m Studio Pod', price: 26100, detail: 'Order via Bunnings' },
-        { title: 'Bunnings DIY 4m Studio Pod', price: 42900, detail: 'Order via Bunnings' },
-        { title: '6m Studio Pod', price: 65990 },
+        { title: '2.7m Studio', price: 32990, detail: 'Made to order', image: 101, url: 'https://elsewherepods.com/products/2-7m-studio-office' },
+        { title: 'Bunnings DIY 2.7m Studio Pod', price: 26100, detail: 'DIY, order via Bunnings', image: 102, url: 'https://elsewherepods.com/products/bunnings-2-7m-studio-pod' },
+        { title: 'Bunnings DIY 4m Studio Pod', price: 42900, detail: 'DIY, order via Bunnings', image: 103, url: 'https://elsewherepods.com/products/bunnings-4m-studio-pod' },
+        { title: '6m Studio Pod', price: 65990, detail: 'Larger studio', image: 104, url: 'https://elsewherepods.com/products/6m-studio-office' },
       ],
     },
     {
       kind: 'faq',
-      title: 'Questions we hear most',
+      title: 'Before you plan your pod',
       items: [
         { q: 'Do I need council approval?', a: 'The 2.7 × 2.4 m footprint fits most backyards without council permits in most cases. Check your local rules for heritage or bushfire overlays.' },
         { q: 'Is the price inclusive of GST?', a: 'No. $26,100 excludes GST; with 10% GST the total is $28,710.' },
@@ -175,6 +175,19 @@ const elsewherePods: PdpRevamp = {
     },
     { kind: 'cta', title: 'Unlimited customisation', body: 'Elsewhere designs modular spaces to order. Tell us what you need and we’ll configure your pod.', label: 'Design your dream pod' },
   ],
+  signature: {
+    kind: 'fitCheck',
+    eyebrow: 'Site check',
+    title: 'Does your garden have room?',
+    body: 'Measure the level area where the pod will stand. Leave space around it for the casement door, and ask about delivery access when you book a consult.',
+    unit: 'cm',
+    dims: [
+      { label: 'Site width', min: 270, hint: 'Pod is 2.7 m wide (external)' },
+      { label: 'Site depth', min: 240, hint: 'Pod is 2.4 m deep (external)' },
+    ],
+    source: { text: '2.7 m × 2.4 m external dimensions, from the PDP description and floor plan.', verified: true, source: 'PDP description' },
+    image: 201,
+  },
   changes: [
     {
       area: 'Sold-out dead end',
@@ -185,8 +198,8 @@ const elsewherePods: PdpRevamp = {
     {
       area: 'Photos vs product',
       before: 'All photos show a similar clear-glass pod. The only disclaimer is the last line of the description: “the pod images are for a similar product (without mirror glass)”.',
-      after: 'A recommended packshot of this exact mirror-glass pod, alt text that states “similar model”, and an FAQ answer.',
-      why: 'A buyer who discovers the product differs from the photos after paying feels misled. Being upfront protects trust and avoids disputes.',
+      after: 'Alt text that states “similar model”, an FAQ answer, and two graphics that are true of this pod: its floor plan with footprint, and what is included. We still recommend photographing this exact mirror-glass pod.',
+      why: 'A buyer who discovers the product differs from the photos after paying feels misled. Being upfront protects trust and avoids disputes; a real photo of this pod would remove the doubt entirely.',
       evidence: 'grip.tools: the first image carries the most weight and must show the actual product.',
     },
     {

@@ -1,0 +1,94 @@
+---
+/** Gift card preview: the shopper writes their note and sees it on the card that goes in the box. */
+import Media from '@/components/ui/Media.astro';
+import { productImage } from '@/data/pdp/assets';
+import type { Signature } from '@/data/pdp/types';
+type Props = Extract<Signature, { kind: 'giftNote' }> & { slug: string };
+const { maxLength, placeholder, signOff, image, slug } = Astro.props;
+---
+
+<div class="gn" data-giftnote>
+  <div class="gn__card" aria-hidden="true">
+    {
+      image && (
+        <span class="gn__img">
+          <Media src={productImage(slug, image)} alt="" ratio="1 / 1" width={200} sizes="6rem" />
+        </span>
+      )
+    }
+    <p class="gn__msg" data-gn-preview>{placeholder}</p>
+    <p class="gn__sign">{signOff}</p>
+  </div>
+  <label class="pdp-field">
+    <span>Your note</span>
+    <textarea class="pdp-input gn__input" rows="3" maxlength={maxLength} placeholder={placeholder} data-gn-input></textarea>
+  </label>
+  <p class="gn__count pdp-label"><span data-gn-left>{maxLength}</span> characters left</p>
+  <span class="pdp-note">Mockup: wire the note to a cart attribute (line-item property)</span>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-giftnote]').forEach((box) => {
+    const input = box.querySelector<HTMLTextAreaElement>('[data-gn-input]')!;
+    const preview = box.querySelector<HTMLElement>('[data-gn-preview]')!;
+    const left = box.querySelector<HTMLElement>('[data-gn-left]')!;
+    const fallback = preview.textContent ?? '';
+    input.addEventListener('input', () => {
+      preview.textContent = input.value || fallback;
+      left.textContent = String(input.maxLength - input.value.length);
+    });
+  });
+</script>
+
+<style>
+  .gn {
+    display: grid;
+    gap: 1rem;
+  }
+  .gn__card {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    min-height: 15rem;
+    padding: 2.25rem 1.75rem 1.75rem;
+    background: #fffdf9;
+    color: #3a2a2a;
+    border-radius: 6px;
+    rotate: -1.5deg;
+    box-shadow:
+      0 1px 0 rgb(0 0 0 / 0.04),
+      0 24px 48px -20px rgb(0 0 0 / 0.45);
+    /* scalloped top edge */
+    -webkit-mask:
+      radial-gradient(circle at 50% 0, transparent 0.55rem, #000 0.6rem) 0 0 / 1.6rem 100% repeat-x;
+    mask: radial-gradient(circle at 50% 0, transparent 0.55rem, #000 0.6rem) 0 0 / 1.6rem 100% repeat-x;
+  }
+  .gn__img {
+    position: absolute;
+    right: 1.25rem;
+    top: 1.5rem;
+    width: 4.5rem;
+    border-radius: 999px;
+    overflow: hidden;
+    rotate: 6deg;
+  }
+  .gn__msg {
+    font-family: var(--pdp-font-h);
+    font-style: italic;
+    font-size: 1.45rem;
+    line-height: 1.35;
+    padding-right: 4.5rem;
+    overflow-wrap: anywhere;
+  }
+  .gn__sign {
+    align-self: end;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8a6f6f;
+  }
+  .gn__input {
+    resize: vertical;
+    min-height: 6rem;
+  }
+</style>

@@ -21,7 +21,7 @@ const lume: PdpRevamp = {
   strategy:
     'Already a strong PDP, so the work is CRO: fix the conflicting free-shipping and guarantee claims, lead with a clean packshot, make subscribe-and-save the default, and surface nutrition and the 418 reviews above the fold.',
   brand: {
-    font: 'warm',
+    font: 'grotesk',
     colors: {
       bg: '#fff8f5',
       surface: '#ffffff',
@@ -35,6 +35,7 @@ const lume: PdpRevamp = {
     radius: 'round',
     wordmark: 'LÜME',
     wordmarkStyle: 'caps',
+    art: { direction: 'pop', deep: '#6e1c44', deepInk: '#fff8f5', tint: '#fbe6ea' },
     announcement: { text: 'Free U.S. shipping on orders over $75 · Subscribe & save 15%', verified: true, source: '/policies/shipping-policy + PDP' },
     nav: ['Shop granola', 'Bundles', 'Learn', 'Join & save 15%'],
   },
@@ -77,6 +78,8 @@ const lume: PdpRevamp = {
   },
   buyBox: {
     ctaLabel: 'Add to bag',
+    eta: { min: 4, max: 8, verified: true },
+    express: { label: 'Shop Pay', verified: false },
     purchaseModes: [
       { id: 'sub', label: 'Subscribe & save 15%', discount: 0.15, badge: 'Best price', detail: 'Delivered every 2 months. Swap flavours, skip or cancel anytime.' },
       { id: 'once', label: 'One-time purchase' },
@@ -116,7 +119,7 @@ const lume: PdpRevamp = {
     {
       kind: 'story',
       eyebrow: 'Ways to eat',
-      title: 'Over yogurt, with milk, or straight from the bag',
+      title: 'Bowl, milk or straight from the bag',
       body: 'Top a yogurt bowl with berries, pour it over cold milk, or keep a bag in your desk drawer. One bag holds 9 servings of 1 oz (about ¼ cup).\n\nSubscribers get a fresh bag every two months at 15% off, and can swap flavours whenever they like.',
       image: 1,
       imageAlt: 'Granola served over yogurt with fresh berries',
@@ -154,10 +157,10 @@ const lume: PdpRevamp = {
       mode: 'bundle',
       note: 'Bundles lift order value and help more orders reach the $75 free-shipping threshold.',
       items: [
-        { title: 'Pumpkin Spice Granola', price: 12.99, detail: '9 oz bag' },
-        { title: 'Cacao Almond Granola', price: 12.99, detail: '9 oz bag' },
-        { title: 'Lavender Vanilla Granola', price: 12.99, detail: '9 oz bag' },
-        { title: 'Variety 3-pack', detail: 'One of each bestseller' },
+        { title: 'Pumpkin Spice Granola', price: 12.99, detail: 'Limited release', image: 101, url: 'https://eatlume.co/products/pumpkin-spice-granola-limited-release' },
+        { title: 'Cacao Almond Granola', price: 12.99, detail: 'FIT · energy + focus', image: 102, url: 'https://eatlume.co/products/cacao-almond-granola-new' },
+        { title: 'Lavender Vanilla Granola', price: 12.99, detail: 'GLOW · hair + skin', image: 103, url: 'https://eatlume.co/products/lavender-vanilla-granola-new' },
+        { title: 'Variety 3 Pack', price: 38.99, detail: 'Lavender vanilla, cacao almond, cinnamon almond', image: 104, url: 'https://eatlume.co/products/variety-3-pack-new' },
       ],
     },
     {
@@ -182,6 +185,25 @@ const lume: PdpRevamp = {
     },
     { kind: 'cta', title: 'Start your glow ritual', body: 'Subscribe and save 15% on every bag. Skip, swap or cancel anytime.', label: 'Choose your pack' },
   ],
+  signature: {
+    kind: 'nutrition',
+    eyebrow: 'Nutrition facts',
+    title: 'What’s in every ounce',
+    body: 'Set straight from the panel on the back of the bag.',
+    serving: '1 oz (28 g) · 9 servings per bag',
+    rows: [
+      { label: 'Calories', value: '140', bold: true },
+      { label: 'Total fat', value: '7 g', dv: '9%', bold: true },
+      { label: 'Total carbohydrate', value: '16 g', dv: '6%', bold: true },
+      { label: 'Dietary fibre', value: '3 g', dv: '11%', indent: true },
+      { label: 'Total sugars', value: '4 g', indent: true },
+      { label: 'Includes added sugars', value: '4 g', indent: true },
+      { label: 'Protein', value: '3 g', bold: true },
+      { label: 'Biotin', value: '129 mcg', dv: '430%' },
+    ],
+    footnote: 'From the LÜME nutrition panel on the bag. % Daily Value is based on a 2,000 calorie diet.',
+    image: 6,
+  },
   changes: [
     {
       area: 'Free-shipping message',
@@ -232,7 +254,7 @@ const lume: PdpRevamp = {
     {
       area: 'Cross-sell',
       before: 'Other flavours appear as large image tiles that navigate away from the page.',
-      after: 'A “build your ritual” bundle row below the fold that helps more orders reach the free-shipping threshold.',
+      after: 'A “build your ritual” row below the fold with the real flavours (Pumpkin Spice, Cacao Almond, Lavender Vanilla at $12.99) and the $38.99 Variety 3 Pack, which helps more orders reach the free-shipping threshold.',
       why: 'Keeps shoppers on the page while raising AOV toward the $75 threshold.',
     },
   ],

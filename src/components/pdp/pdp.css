@@ -1,13 +1,44 @@
 /* ==========================================================================
-   PDP revamp base. Every value comes from the --pdp-* tokens that PdpLayout sets
-   from the store's Brand, so one component set renders 20 different brands.
+   PDP revamp base, written mobile first (390 px is the design width; desktop layers on with min-width).
+   Every value comes from tokens: --pdp-* (brand colours/fonts, set by PdpLayout) and the art-direction
+   tokens below (--tile-*, --frame, --num-*, --h2-*), which pdp-dir.css overrides per `data-dir`.
+   Components only use these primitives, so one markup renders ten visual languages.
    ========================================================================== */
+:root {
+  /* art-direction tokens (defaults = a calm, neutral direction) */
+  --sec-pad: 3.5rem;
+  --tile-bg: var(--pdp-surface);
+  --tile-bd: 1px solid var(--pdp-line);
+  --tile-r: var(--pdp-r);
+  --tile-shadow: none;
+  --tile-pad: 1.25rem;
+  --frame: var(--pdp-r);
+  --num-font: var(--pdp-font-h);
+  --num-style: normal;
+  --num-color: var(--pdp-accent);
+  --h-case: none;
+  --h-track: -0.015em;
+  --h-style: normal;
+  --h-weight: 600;
+  --h2-size: clamp(1.85rem, 1.3rem + 2.4vw, 3.1rem);
+  --eyebrow-color: color-mix(in oklab, var(--pdp-accent) 78%, var(--pdp-ink));
+  --head-align: start;
+  --rule: 1px solid var(--pdp-line);
+  --btn-r: var(--pdp-r);
+  --btn-case: none;
+  --btn-track: 0.01em;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .pdp-body {
   background: var(--pdp-bg);
   color: var(--pdp-ink);
   font-family: var(--pdp-font-b);
   font-size: 1rem;
-  line-height: 1.55;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  counter-reset: sec;
 }
 .pdp-body [hidden] {
   display: none !important;
@@ -20,29 +51,101 @@
 .pdp-body h2,
 .pdp-body h3 {
   font-family: var(--pdp-font-h);
-  color: var(--pdp-ink);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  color: inherit;
+  font-weight: var(--h-weight);
+  font-style: var(--h-style);
+  letter-spacing: var(--h-track);
+  text-transform: var(--h-case);
+}
+:where(.pdp-body a) {
+  color: inherit;
 }
 .pdp-wrap {
   width: 100%;
-  max-width: 82rem;
+  max-width: 80rem;
   margin-inline: auto;
-  padding-inline: clamp(1rem, 3vw, 2.5rem);
+  padding-inline: 1.25rem;
 }
+
+/* ---------- sections & bands ---------- */
 .pdp-section {
-  padding-block: clamp(3rem, 2rem + 4vw, 5.5rem);
+  position: relative;
+  padding-block: var(--sec-pad);
+  scroll-margin-top: 4rem;
 }
-.pdp-section + .pdp-section {
-  border-top: 1px solid var(--pdp-line);
+.pdp-section[data-band='tint'] {
+  background: var(--pdp-tint);
+}
+.pdp-section[data-band='deep'] {
+  --pdp-ink: var(--pdp-deep-ink);
+  --pdp-muted: color-mix(in oklab, var(--pdp-deep-ink) 78%, var(--pdp-deep));
+  --pdp-line: color-mix(in oklab, var(--pdp-deep-ink) 20%, var(--pdp-deep));
+  --pdp-surface: color-mix(in oklab, var(--pdp-deep-ink) 7%, var(--pdp-deep));
+  --tile-bg: color-mix(in oklab, var(--pdp-deep-ink) 6%, var(--pdp-deep));
+  --eyebrow-color: color-mix(in oklab, var(--pdp-accent) 55%, var(--pdp-deep-ink));
+  --num-color: color-mix(in oklab, var(--pdp-accent) 45%, var(--pdp-deep-ink));
+  background: var(--pdp-deep);
+  color: var(--pdp-deep-ink);
+}
+.pdp-section[data-band='deep'] .pdp-btn {
+  --pdp-cta: var(--pdp-deep-ink);
+  --pdp-cta-ink: var(--pdp-deep);
+}
+.pdp-section[data-band='base'] + .pdp-section[data-band='base']::before {
+  content: '';
+  position: absolute;
+  inset: 0 1.25rem auto;
+  max-width: 77.5rem;
+  margin-inline: auto;
+  border-top: var(--rule);
+}
+
+/* section head: eyebrow carries an automatic section index (format per direction) */
+.pdp-head {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: var(--head-align);
+  margin-bottom: 2rem;
+  max-width: 46rem;
+  text-align: var(--head-align);
+}
+.pdp-head--center {
+  --head-align: center;
+  margin-inline: auto;
+}
+:root[data-dir] .pdp-head {
+  margin-inline: var(--head-mi, 0);
+}
+.pdp-section > .pdp-wrap > .pdp-head .pdp-eyebrow::before {
+  counter-increment: sec;
+  content: var(--idx-pre, '') counter(sec, decimal-leading-zero) var(--idx-post, '\2002—\2002');
 }
 .pdp-h2 {
-  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem);
-  line-height: 1.15;
+  font-size: var(--h2-size);
+  line-height: 1.04;
   text-wrap: balance;
 }
+.pdp-h2 em {
+  font-style: italic;
+  color: var(--pdp-accent);
+}
+.pdp-lead {
+  font-size: 1.05rem;
+  color: var(--pdp-muted);
+  max-width: 38rem;
+  text-wrap: pretty;
+}
 .pdp-eyebrow {
-  font-size: 0.78rem;
+  font-family: var(--pdp-font-l);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--eyebrow-color);
+}
+.pdp-label {
+  font-family: var(--pdp-font-l);
+  font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -51,54 +154,142 @@
 .pdp-muted {
   color: var(--pdp-muted);
 }
-.pdp-head {
+
+/* ---------- primitives ---------- */
+.pdp-tile {
+  position: relative;
+  padding: var(--tile-pad);
+  background: var(--tile-bg);
+  border: var(--tile-bd);
+  border-radius: var(--tile-r);
+  box-shadow: var(--tile-shadow);
+}
+.pdp-num {
+  font-family: var(--num-font);
+  font-style: var(--num-style);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--num-color);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.pdp-frame {
+  position: relative;
+  border-radius: var(--frame);
+  overflow: hidden;
+  isolation: isolate;
+}
+/* balanced grids: --n is the item count, the component picks a column count that leaves no orphan */
+.pdp-grid {
   display: grid;
-  gap: 0.6rem;
-  margin-bottom: clamp(1.75rem, 1rem + 2vw, 2.75rem);
-  max-width: 44rem;
+  gap: 0.75rem;
+  grid-template-columns: repeat(var(--c-sm, 1), minmax(0, 1fr));
+}
+@media (min-width: 40em) {
+  .pdp-grid {
+    grid-template-columns: repeat(var(--c-md, 2), minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+@media (min-width: 64em) {
+  .pdp-grid {
+    grid-template-columns: repeat(var(--c-lg, 3), minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+/* horizontal snap rail on mobile, grid from tablet up */
+.pdp-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(78%, 18rem);
+  gap: 0.75rem;
+  margin-inline: -1.25rem;
+  padding-inline: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1.25rem;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.pdp-rail::-webkit-scrollbar {
+  display: none;
+}
+.pdp-rail > * {
+  scroll-snap-align: start;
 }
 
-/* buttons */
+/* ---------- buttons ---------- */
 .pdp-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  min-height: 3.4rem;
+  gap: 0.55rem;
+  min-height: 3.5rem;
   padding: 0.9rem 1.6rem;
   border: 1.5px solid var(--pdp-cta);
-  border-radius: var(--pdp-r);
+  border-radius: var(--btn-r);
   background: var(--pdp-cta);
   color: var(--pdp-cta-ink);
+  font-family: var(--pdp-font-b);
   font-weight: 650;
   font-size: 1.02rem;
-  letter-spacing: 0.01em;
+  letter-spacing: var(--btn-track);
+  text-transform: var(--btn-case);
+  text-decoration: none;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition:
-    filter 0.18s ease,
-    transform 0.18s ease;
+    filter 0.2s var(--ease),
+    transform 0.2s var(--ease),
+    box-shadow 0.2s var(--ease),
+    background-color 0.2s var(--ease);
 }
 .pdp-btn:hover {
   filter: brightness(1.12);
 }
 .pdp-btn:active {
-  transform: translateY(1px);
+  transform: translateY(1px) scale(0.99);
 }
 .pdp-btn[disabled] {
   cursor: not-allowed;
-  opacity: 0.55;
+  opacity: 0.5;
 }
 .pdp-btn--ghost {
   background: transparent;
   color: var(--pdp-ink);
-  border-color: var(--pdp-ink);
+  border-color: currentColor;
 }
 .pdp-btn--ghost:hover {
   filter: none;
-  background: color-mix(in oklab, var(--pdp-ink) 7%, transparent);
+  background: color-mix(in oklab, currentColor 8%, transparent);
 }
 .pdp-btn--full {
   width: 100%;
+}
+.pdp-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--pdp-line);
+  border-radius: 999px;
+  background: var(--pdp-surface);
+  color: var(--pdp-ink);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.pdp-icon-btn:hover {
+  border-color: var(--pdp-ink);
+}
+.pdp-icon-btn[aria-pressed='true'] {
+  background: var(--pdp-accent);
+  border-color: var(--pdp-accent);
+  color: var(--pdp-cta-ink);
+}
+.pdp-icon-btn[aria-pressed='true'] :is(svg, path) {
+  fill: currentColor;
 }
 
 /* chips / badges */
@@ -106,25 +297,90 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.22rem 0.6rem;
+  padding: 0.28rem 0.65rem;
   border-radius: 999px;
   background: color-mix(in oklab, var(--pdp-accent) 14%, var(--pdp-surface));
   color: var(--pdp-ink);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 650;
   letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 .pdp-card {
   background: var(--pdp-surface);
   border: 1px solid var(--pdp-line);
   border-radius: var(--pdp-r);
 }
-
-/* stars (rating) */
 .pdp-stars {
   display: inline-flex;
   gap: 1px;
+  color: var(--pdp-accent);
+}
+
+/* disclosure (accordion) used by the buy box, FAQ and specs */
+.pdp-acc {
+  border-top: var(--rule);
+}
+.pdp-acc:last-child {
+  border-bottom: var(--rule);
+}
+.pdp-acc > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding-block: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.pdp-acc > summary::-webkit-details-marker {
+  display: none;
+}
+.pdp-acc > summary::after {
+  content: '';
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-left: auto;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  rotate: 45deg;
+  translate: 0 -0.15rem;
+  transition: rotate 0.25s var(--ease);
+}
+.pdp-acc[open] > summary::after {
+  rotate: 225deg;
+  translate: 0 0.1rem;
+}
+.pdp-acc__body {
+  padding-bottom: 1.1rem;
+  color: var(--pdp-muted);
+}
+
+/* form fields (finder, notify, planner, gift note) */
+.pdp-field {
+  display: grid;
+  gap: 0.35rem;
+}
+.pdp-field span {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.pdp-input {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--pdp-line);
+  border-radius: calc(var(--btn-r) * 0.8);
+  background: var(--pdp-surface);
   color: var(--pdp-ink);
+  font: 500 1rem/1.3 var(--pdp-font-b);
+  color-scheme: light;
+}
+.pdp-input:focus {
+  outline: none;
+  border-color: var(--pdp-ink);
 }
 
 /* "needs confirmation" marker on unverified facts (mockup notes mode) */
@@ -135,6 +391,9 @@
   font-weight: 800;
   text-decoration: none;
   cursor: help;
+}
+[data-band='deep'] .pdp-unv {
+  color: #fbbf24;
 }
 html[data-notes='off'] .pdp-unv,
 html[data-notes='off'] .pdp-note {
@@ -151,12 +410,57 @@ html[data-notes='off'] .pdp-note {
   background: #fffbeb;
   font: 600 0.72rem/1.3 var(--font-sans-stack);
   letter-spacing: 0.01em;
+  text-transform: none;
+  font-style: normal;
 }
 
 /* below-the-fold sections render lazily (no layout cost until near the viewport) */
 .pdp-lazy {
   content-visibility: auto;
-  contain-intrinsic-size: auto 800px;
+  contain-intrinsic-size: auto 900px;
+}
+
+/* scroll reveal: CSS-only, progressive (browsers without scroll timelines show everything) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pdp-reveal {
+      animation: pdp-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+@keyframes pdp-rise {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+@media (min-width: 40em) {
+  .pdp-wrap {
+    padding-inline: 2rem;
+  }
+  .pdp-rail {
+    margin-inline: -2rem;
+    padding-inline: 2rem;
+    scroll-padding-inline: 2rem;
+  }
+}
+@media (min-width: 64em) {
+  :root {
+    --sec-pad: 6rem;
+    --tile-pad: 1.75rem;
+  }
+  .pdp-wrap {
+    padding-inline: 2.5rem;
+  }
+  .pdp-head {
+    margin-bottom: 3rem;
+  }
+  .pdp-lead {
+    font-size: 1.12rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

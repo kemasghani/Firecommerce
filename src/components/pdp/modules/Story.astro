@@ -1,58 +1,71 @@
 ---
+/** Editorial story: a framed brand photo and a short narrative. Image first on phones. */
 import Media from '@/components/ui/Media.astro';
 import { productImage } from '@/data/pdp/assets';
+import { eyebrows } from '../layout';
 import type { Module } from '@/data/pdp/types';
 type Props = Extract<Module, { kind: 'story' }> & { slug: string };
 const { eyebrow, title, body, image, imageAlt, reverse, slug } = Astro.props;
+const paras = body.split(/\n\n+/);
 ---
 
-<div class:list={['story', { 'story--rev': reverse, 'story--solo': !image }]}>
+<div class:list={['story', { 'story--rev': reverse, 'story--text': !image }]}>
   {
     image && (
-      <div class="story__media">
-        <Media src={productImage(slug, image)} alt={imageAlt ?? ''} ratio="4 / 5" width={640} sizes="(min-width: 900px) 40vw, 100vw" />
-      </div>
+      <figure class="story__fig pdp-reveal">
+        <div class="story__frame pdp-frame">
+          <Media src={productImage(slug, image)} alt={imageAlt ?? ''} ratio="4 / 5" width={760} sizes="(min-width: 64em) 44vw, 100vw" />
+        </div>
+      </figure>
     )
   }
-  <div class="story__text">
-    {eyebrow && <p class="pdp-eyebrow">{eyebrow}</p>}
-    <h2 class="pdp-h2">{title}</h2>
-    {body.split('\n\n').map((para) => <p>{para}</p>)}
+  <div class="story__copy">
+    <div class="pdp-head">
+      <p class="pdp-eyebrow">{eyebrow ?? eyebrows.story}</p>
+      <h2 class="pdp-h2">{title}</h2>
+    </div>
+    <div class="story__body">{paras.map((p, i) => <p class:list={{ story__lede: i === 0 }}>{p}</p>)}</div>
   </div>
 </div>
 
 <style>
   .story {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(2rem, 5vw, 5rem);
+    gap: 2rem;
     align-items: center;
   }
-  .story--rev .story__media {
-    order: 2;
+  .story__fig {
+    position: relative;
+    margin: 0;
   }
-  .story--solo {
-    grid-template-columns: minmax(0, 44rem);
+  .story__frame {
+    border-radius: var(--frame);
   }
-  .story__media {
-    border-radius: var(--pdp-r);
-    overflow: hidden;
+  .story__copy .pdp-head {
+    margin-bottom: 1.25rem;
   }
-  .story__text {
+  .story__body {
     display: grid;
     gap: 1rem;
-    font-size: 1.05rem;
-    line-height: 1.65;
+    color: var(--pdp-muted);
+    font-size: 1.02rem;
+    max-width: 34rem;
   }
-  .story__text p:not(.pdp-eyebrow) {
-    opacity: 0.88;
+  .story__lede {
+    color: var(--pdp-ink);
+    font-size: 1.15rem;
+    line-height: 1.55;
   }
-  @media (max-width: 800px) {
+  @media (min-width: 52em) {
     .story {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: clamp(2.5rem, 6vw, 6rem);
     }
-    .story--rev .story__media {
-      order: 0;
+    .story--rev .story__fig {
+      order: 2;
+    }
+    .story--text {
+      grid-template-columns: 1fr;
     }
   }
 </style>

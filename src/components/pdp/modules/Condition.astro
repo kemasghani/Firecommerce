@@ -1,106 +1,137 @@
 ---
+/** Condition report: a graded scale (where the grade sits) plus the inspection details. */
 import Icon from '@/components/ui/Icon.astro';
 import FactText from '../FactText.astro';
+import { eyebrows } from '../layout';
 import type { Module } from '@/data/pdp/types';
 type Props = Extract<Module, { kind: 'condition' }>;
 const { title, grade, gradeScale, items, note } = Astro.props;
+const at = gradeScale ? Math.max(0, gradeScale.indexOf(grade)) : -1;
 ---
 
-<div class="cond">
-  <div class="cond__grade pdp-card">
-    <p class="pdp-eyebrow"><Icon name="badge-check" size={14} /> Condition grade</p>
-    <p class="cond__g">{grade}</p>
+<div class="cd">
+  <div class="cd__grade pdp-tile">
+    <p class="pdp-label"><Icon name="badge-check" size={15} /> Condition grade</p>
+    <p class="cd__value">{grade}</p>
     {
       gradeScale && (
-        <ol class="cond__scale" role="list" aria-label="Grading scale">
-          {gradeScale.map((g) => (
-            <li class:list={{ 'is-on': g === grade }}>{g}</li>
+        <ol class="cd__scale" role="list" style={`--n:${gradeScale.length}`} aria-label={`Grade ${at + 1} of ${gradeScale.length}: ${grade}`}>
+          {gradeScale.map((g, i) => (
+            <li class:list={{ 'is-on': i === at, 'is-past': i < at }}>
+              <span>{g}</span>
+            </li>
           ))}
         </ol>
       )
     }
   </div>
-  <div class="cond__body">
-    <h2 class="pdp-h2">{title}</h2>
-    <dl class="cond__list">
+  <div class="cd__detail">
+    <div class="pdp-head">
+      <p class="pdp-eyebrow">{eyebrows.condition}</p>
+      <h2 class="pdp-h2">{title}</h2>
+    </div>
+    <dl class="cd__items">
       {
         items.map((it) => (
           <div>
-            <dt>{it.label}</dt>
+            <dt class="pdp-label">{it.label}</dt>
             <dd>{it.value}</dd>
           </div>
         ))
       }
     </dl>
-    {note && <p class="pdp-muted"><FactText fact={note} /></p>}
+    {note && <p class="cd__note"><FactText fact={note} /></p>}
   </div>
 </div>
 
 <style>
-  .cond {
+  .cd {
     display: grid;
-    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
-    gap: clamp(1.5rem, 4vw, 4rem);
-    align-items: start;
+    gap: 2rem;
   }
-  .cond__grade {
+  .cd__grade {
     display: grid;
     gap: 0.75rem;
-    padding: 1.75rem;
+    align-content: start;
   }
-  .cond__grade .pdp-eyebrow {
+  .cd__grade .pdp-label {
     display: inline-flex;
-    gap: 0.35rem;
     align-items: center;
+    gap: 0.4rem;
   }
-  .cond__g {
+  .cd__value {
     font-family: var(--pdp-font-h);
-    font-size: 2.2rem;
-    font-weight: 700;
+    font-size: clamp(2rem, 1.5rem + 2vw, 2.8rem);
     line-height: 1.05;
-  }
-  .cond__scale {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    font-size: 0.72rem;
-  }
-  .cond__scale li {
-    padding: 0.25rem 0.55rem;
-    border-radius: 999px;
-    border: 1px solid var(--pdp-line);
-    color: var(--pdp-muted);
-  }
-  .cond__scale li.is-on {
-    background: var(--pdp-ink);
-    border-color: var(--pdp-ink);
-    color: var(--pdp-bg);
-  }
-  .cond__body {
-    display: grid;
-    gap: 1.25rem;
-  }
-  .cond__list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-    gap: 0;
-    border-top: 1px solid var(--pdp-line);
-  }
-  .cond__list div {
-    padding: 0.9rem 0;
-    border-bottom: 1px solid var(--pdp-line);
-    padding-right: 1rem;
-  }
-  .cond__list dt {
-    font-size: 0.78rem;
-    color: var(--pdp-muted);
-  }
-  .cond__list dd {
     font-weight: 600;
   }
-  @media (max-width: 800px) {
-    .cond {
-      grid-template-columns: 1fr;
+  .cd__scale {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 0.3rem;
+    margin-top: 0.5rem;
+  }
+  .cd__scale li {
+    display: grid;
+    gap: 0.45rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--pdp-muted);
+    text-align: center;
+  }
+  .cd__scale li::before {
+    content: '';
+    height: 0.4rem;
+    border-radius: 99px;
+    background: var(--pdp-line);
+  }
+  .cd__scale li.is-on::before {
+    background: var(--pdp-accent);
+    height: 0.55rem;
+    translate: 0 -0.075rem;
+  }
+  .cd__scale li.is-on {
+    color: var(--pdp-ink);
+  }
+  .cd__items {
+    display: grid;
+    gap: 0;
+  }
+  .cd__items > div {
+    display: grid;
+    gap: 0.3rem;
+    padding-block: 1rem;
+    border-bottom: var(--rule);
+  }
+  .cd__items > div:first-child {
+    border-top: var(--rule);
+  }
+  .cd__items dd {
+    font-weight: 500;
+  }
+  .cd__note {
+    margin-top: 1.25rem;
+    font-size: 0.92rem;
+    color: var(--pdp-muted);
+  }
+  @media (min-width: 40em) {
+    .cd__items {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 2rem;
+    }
+    .cd__items > div:nth-child(2) {
+      border-top: var(--rule);
+    }
+  }
+  @media (min-width: 64em) {
+    .cd {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+      gap: clamp(2.5rem, 5vw, 5rem);
+      align-items: start;
+    }
+    .cd__grade {
+      position: sticky;
+      top: 5rem;
     }
   }
 </style>

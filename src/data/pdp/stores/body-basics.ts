@@ -38,6 +38,7 @@ const bodyBasics: PdpRevamp = {
     wordmarkStyle: 'condensed',
     announcement: { text: 'Celebrating 40 years in Omaha · Talk to us: 402-397-8866', verified: true, source: 'Announcement bar + 40th-anniversary logo' },
     nav: ['Residential', 'Commercial', 'Brands', 'Trade-in'],
+    art: { direction: 'arena', deep: '#141414', deepInk: '#f4f4f2', tint: '#e9e9e5' },
   },
   product: {
     collection: 'Power racks',
@@ -53,7 +54,7 @@ const bodyBasics: PdpRevamp = {
       { n: 2, alt: 'Seated shoulder press inside the rack with a spotter behind', role: 'in-use' },
       { n: 4, alt: 'SPR1000 with extension kit, weight horns and storage loaded with bumper plates and kettlebells', role: 'lifestyle' },
       { n: 5, alt: 'Athlete squatting in the extended rack with plate storage on the rear uprights', role: 'scale' },
-      { recommend: 'Infographic: footprint and height drawing (90" tall, width × depth, ceiling clearance for chin-ups)', role: 'infographic' },
+      { n: 201, alt: 'Graphic: SPR1000 key measurements: 90 inches tall, 3 x 3 inch 11-gauge steel uprights, 1 inch spotter hole spacing', role: 'infographic', designed: true },
     ],
     options: [
       {
@@ -100,10 +101,10 @@ const bodyBasics: PdpRevamp = {
       { options: ['Fat Chin-Up Bar'], price: 65, compareAt: 85, available: true },
     ],
     highlights: [
-      '3" × 3" 11-gauge steel mainframe for heavy commercial use',
+      '3" × 3" 11-gauge commercial steel frame',
       '90" tall: room for chin-ups and standing presses',
       '1" hole spacing for safety spotter bars',
-      'Expands with an extension kit, monkey bars and connecting bar',
+      'Expands with extension kit and monkey bars',
     ],
     summary:
       'Body-Solid’s full commercial power rack. A 3" × 3" 11-gauge steel frame and 90" height cover squats, presses and chin-ups that shorter racks compromise, and a range of bolt-on attachments lets it grow into a full rig.',
@@ -112,6 +113,8 @@ const bodyBasics: PdpRevamp = {
   },
   buyBox: {
     ctaLabel: 'Add to cart',
+    eta: { min: 7, max: 14, verified: false },
+    express: { label: 'Shop Pay', verified: false },
     secondaryCta: { label: 'Plan your gym with us: 402-397-8866', note: 'Questions about layout, delivery or trade-in? Talk to the Omaha team.' },
     quantity: true,
     instalments: { provider: 'Shop Pay', count: 4, verified: false },
@@ -137,7 +140,7 @@ const bodyBasics: PdpRevamp = {
     },
     {
       kind: 'benefits',
-      title: 'Why the SPR1000',
+      title: 'What 3 × 3 steel buys you',
       items: [
         { icon: 'shield', title: 'Heavy-duty frame', body: 'A 3" × 3" 11-gauge steel mainframe built to take commercial training, day after day.' },
         { icon: 'ruler', title: 'Room to move', body: 'At 90" tall there is space for standing overhead presses and full chin-ups.' },
@@ -149,14 +152,12 @@ const bodyBasics: PdpRevamp = {
       kind: 'crossSell',
       title: 'Build your station',
       mode: 'addons',
-      note: 'The rack ships bare. These are the attachments most gyms add first; prices are today’s sale prices.',
+      note: 'The rack ships bare. Two bolt-on attachments plus the platform and bench that complete a station; prices are today’s sale prices.',
       items: [
-        { title: 'Weight Plate Horns', price: 45, detail: 'SR-WPH · store plates on the rack' },
-        { title: 'Dip Station', price: 205, detail: 'SR-DIP' },
-        { title: 'Storage Tray', price: 185, detail: 'SPRST' },
-        { title: 'Band Pegs', price: 45, detail: 'SPRBP' },
-        { title: 'Monkey Bars', price: 390, detail: 'SPRMB · links two racks' },
-        { title: 'Extension Kit', price: 725, detail: 'SPRBACK · rear extension for storage and spotters' },
+        { title: 'Weight Plate Horns', price: 45, detail: 'SPR1000 attachment · plate storage', image: 101, url: 'https://bodybasics.com/products/body-solid-pro-clubline-spr1000-commercial-power-rack?variant=40639533776978' },
+        { title: 'Dip Station', price: 205, detail: 'SPR1000 attachment', image: 102, url: 'https://bodybasics.com/products/body-solid-pro-clubline-spr1000-commercial-power-rack?variant=40639533547602' },
+        { title: 'Body-Solid SPRTB Dual T-Bar Row Platform', price: 80, detail: 'Rack-mounted T-bar rows', image: 103, url: 'https://bodybasics.com/products/body-solid-sprtb-dual-t-bar-row-platform' },
+        { title: 'Body-Solid Pro ClubLine Flat Bench', price: 335, detail: 'For bench press in the rack', image: 104, url: 'https://bodybasics.com/products/body-solid-pro-clubline-flat-bench' },
       ],
     },
     {
@@ -170,7 +171,7 @@ const bodyBasics: PdpRevamp = {
     },
     {
       kind: 'specs',
-      title: 'Specifications',
+      title: 'SPR1000 spec sheet',
       groups: [
         {
           name: 'Frame',
@@ -224,8 +225,18 @@ const bodyBasics: PdpRevamp = {
         { q: 'Can I trade in my old equipment?', a: 'Body Basics runs a trade-in program: call 402-397-8866 to ask about your gear.' },
       ],
     },
-    { kind: 'cta', title: 'Build a rack that lasts decades', body: 'Commercial steel, 40 years of local service, warranty handled for you.', label: 'Add the SPR1000' },
+    { kind: 'cta', title: 'One rack, built to grow', body: 'Commercial steel, 40 years of local service, warranty handled for you.', label: 'Add the SPR1000' },
   ],
+  signature: {
+    kind: 'fitCheck',
+    eyebrow: 'Ceiling check',
+    title: 'Room for a 90-inch rack?',
+    body: 'Measure floor to ceiling, or to the lowest beam or light, where the rack will stand. The footprint isn’t published on this page: call 402-397-8866 for width and depth.',
+    unit: 'in',
+    dims: [{ label: 'Ceiling height', min: 90, hint: 'Rack is 90" tall; leave headroom above the pull-up bar for chin-ups' }],
+    source: { text: 'Height 90" from the PDP description.', verified: true, source: 'PDP description' },
+    image: 201,
+  },
   changes: [
     {
       area: 'Mobile first screen',
@@ -269,8 +280,8 @@ const bodyBasics: PdpRevamp = {
     {
       area: 'Specs & gallery',
       before: 'Five paragraphs of description and no spec table. 26 photos with faded thumbnails, mostly accessory shots, and no footprint or dimension image.',
-      after: 'Stat tiles and a spec table, a gallery that runs from rack to detail to in-use, and a recommended footprint drawing.',
-      why: 'Buyers check ceiling height and floor space first, and accessory photos belong with their add-ons.',
+      after: 'Stat tiles and a spec table, a gallery that runs from rack to detail to in-use, a measurements graphic (90" tall, 3" × 3" uprights, 1" hole spacing), and accessory photos moved into the add-on module.',
+      why: 'Buyers check ceiling height and floor space first, and accessory photos belong with their add-ons. Publishing the footprint (width × depth) would let us add a full floor-plan drawing.',
       evidence: 'Baymard: 37% of sites lack in-scale images (via grip.tools).',
     },
     {

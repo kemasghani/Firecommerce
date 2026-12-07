@@ -35,6 +35,7 @@ const hayaa: PdpRevamp = {
     radius: 'sharp',
     wordmark: 'HAYAA',
     wordmarkStyle: 'serif',
+    art: { direction: 'couture', deep: '#2b2118', deepInk: '#f3eee8', tint: '#ebe2d6' },
     announcement: { text: 'Shipping worldwide · Sizes 8 to 24', verified: true, source: 'Announcement carousel + size selector' },
     nav: ['New arrivals', 'Abaya', 'Formal wear', 'Shawls & caps'],
   },
@@ -47,9 +48,9 @@ const hayaa: PdpRevamp = {
     images: [
       { n: 1, alt: 'Jameela Abaya in black on a dress form: mandarin collar, front zip with gold pull, lace-trim waist and full A-line skirt', role: 'packshot' },
       { n: 2, alt: 'Close-up of the black lace trim with triangle points around the waist', role: 'detail' },
-      { recommend: 'On-model front, full length, with model height and size worn in the caption', role: 'lifestyle' },
-      { recommend: 'Plus-size model (size 20) back view, showing drape and hem length', role: 'back' },
-      { recommend: 'Styled with the Lace Modal Shawl for an everyday look', role: 'in-use' },
+      { n: 202, alt: 'Graphic: zoomed detail of the mandarin collar and gold diamond zip pull on the front zip', role: 'detail', designed: true },
+      { n: 203, alt: 'Graphic: zoomed detail of the full sleeve gathering into a frilled cuff', role: 'detail', designed: true },
+      { n: 201, alt: 'Graphic: Jameela Abaya features, mandarin collar with front zip, lace-trim waist, frilled cuffs, sizes 8 to 24', role: 'infographic', designed: true },
     ],
     options: [
       {
@@ -104,6 +105,7 @@ const hayaa: PdpRevamp = {
       { icon: 'heart', label: 'Designed for modest dressing', verified: true },
       { icon: 'lock', label: 'Secure checkout', verified: true },
     ],
+    express: { label: 'Shop Pay', verified: false },
   },
   modules: [
     {
@@ -118,7 +120,7 @@ const hayaa: PdpRevamp = {
     },
     {
       kind: 'sizeGuide',
-      title: 'Size & length guide',
+      title: 'Size and length, 8 to 24',
       unit: 'cm',
       columns: ['AU size', 'Bust', 'Waist', 'Hip', 'Abaya length'],
       rows: [
@@ -166,7 +168,7 @@ const hayaa: PdpRevamp = {
     {
       kind: 'story',
       eyebrow: 'Styling',
-      title: 'Elegant for the masjid, easy for every day',
+      title: 'From the masjid to every day',
       body: 'Wear the Jameela on its own with flats for errands and school runs, or add a lace shawl and heels for Eid, weddings and family gatherings.\n\nThe front zip makes it simple to put on over everyday clothes, and the lace waist gives shape without clinging. Every size, from 8 to 24, is cut with the same full, flowing skirt.',
       image: 2,
       imageAlt: 'Lace trim detail at the waist of the Jameela Abaya',
@@ -174,13 +176,14 @@ const hayaa: PdpRevamp = {
     },
     {
       kind: 'crossSell',
-      title: 'Complete the look',
+      title: 'Complete the Jameela look',
       mode: 'addons',
+      note: 'A lace shawl and leggings to wear with it, all in stock. The same Jameela cut is also available in camel.',
       items: [
-        { title: 'Lace Modal Shawl (Black/White)', price: 25, detail: 'Pairs with the black lace waist' },
-        { title: 'Jameela Abaya (Camel)', price: 90, detail: 'The same cut in camel' },
-        { title: 'HAYAA Abaya', price: 90, detail: 'Everyday staple' },
-        { title: 'Najma Abaya', price: 240, detail: 'For occasions' },
+        { title: 'Lace Modal Shawl (Black/White)', price: 25, detail: 'Black modal, white lace edge', image: 101, url: 'https://hayaa.com.au/products/lace-modal-shawl-black-white-1' },
+        { title: 'Lace Modal Shawl (Black)', price: 25, detail: 'Black lace edge, matches the waist trim', image: 102, url: 'https://hayaa.com.au/products/lace-modal-shawl-black' },
+        { title: 'HAYAA Leggings', price: 20, detail: 'Black, to layer underneath', image: 103, url: 'https://hayaa.com.au/products/hayaa-leggings' },
+        { title: 'Jameela Abaya (Camel)', price: 90, detail: 'Same cut, in stock in camel', image: 104, url: 'https://hayaa.com.au/products/jameela-abaya-camel' },
       ],
     },
     {
@@ -194,7 +197,7 @@ const hayaa: PdpRevamp = {
     },
     {
       kind: 'faq',
-      title: 'Your questions',
+      title: 'Questions on the Jameela',
       items: [
         { q: 'Which size should I choose?', a: 'Choose by your bust measurement in the size guide. The skirt is A-line, so there is plenty of room through the hip.' },
         { q: 'How long is the abaya?', a: 'It is designed to fall to the ankle. Exact lengths per size are in the size guide (to be confirmed by HAYAA).' },
@@ -205,6 +208,19 @@ const hayaa: PdpRevamp = {
     },
     { kind: 'cta', title: 'Be first when the Jameela returns', body: 'Restock alerts go out by size. One email, no spam.', label: 'Notify me' },
   ],
+  signature: {
+    kind: 'lookbook',
+    eyebrow: 'The details',
+    title: 'Quiet detail, collar to hem',
+    body: 'Four touches that make the Jameela more than a plain black abaya.',
+    image: 1,
+    spots: [
+      { x: 50, y: 13, title: 'Mandarin collar, gold diamond zip pull' },
+      { x: 50, y: 31, title: 'Lace-trim waist' },
+      { x: 68, y: 51, title: 'Gathered, frilled cuffs' },
+      { x: 50, y: 75, title: 'Full A-line skirt to the ankle' },
+    ],
+  },
   changes: [
     {
       area: 'Sold-out state',
@@ -228,8 +244,8 @@ const hayaa: PdpRevamp = {
     {
       area: 'Gallery',
       before: 'Two images only, both on a dress form (front and a waist close-up). No on-model, plus-size, back or styled image.',
-      after: 'Front first and the lace detail second, plus recommended slots for an on-model front, a plus-size back view and a styled look.',
-      why: 'Shoppers can’t judge length, drape or how it falls on a size 20 from a dress form. On-model photos across sizes are the strongest fit signal.',
+      after: 'Front first and the lace detail second, then two designed close-ups cropped from the store’s photo (collar and zip pull, frilled cuff) and a features graphic of the visible design details.',
+      why: 'Shoppers zoom in to judge finish and detail; the crops and features card answer that from the photos HAYAA already has. Length, drape and fit on a size 20 still can’t be judged from a dress form, so an on-model shoot across sizes is the next step.',
       evidence: 'Baymard: 23% of sites lack on-model images for wearables; Nightjar 2026: typical Shopify store shows 4 photos, Amazon recommends ≥6.',
     },
     {

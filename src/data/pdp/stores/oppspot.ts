@@ -35,6 +35,7 @@ const oppspot: PdpRevamp = {
     radius: 'round',
     wordmark: 'OPP·SPOT',
     wordmarkStyle: 'condensed',
+    art: { direction: 'editorial', deep: '#173d1a', deepInk: '#f4f3ee', tint: '#e6ead9' },
     announcement: { text: 'Extra 20% off at checkout · Every piece is one of one', verified: false },
     nav: ['New (to us)', 'Designer', 'Women’s', 'Sell'],
   },
@@ -48,15 +49,15 @@ const oppspot: PdpRevamp = {
       { n: 1, alt: 'Armani Exchange red and black logo knit hooded top on a dress form, front view', role: 'packshot' },
       { n: 5, alt: 'Macro of the knit: all-over Armani Exchange logo jacquard with glitter threads', role: 'detail' },
       { n: 4, alt: 'Close-up of the scoop neckline, ribbed trim and attached hood edge', role: 'detail' },
-      { recommend: 'Flat lay with a tape measure across pit-to-pit and full length', role: 'scale' },
+      { n: 201, alt: 'Graphic: the top at a glance, condition Good, label size Small, stretch knit jersey with glitter threads, all-over logo with attached hood', role: 'infographic', designed: true },
       { n: 2, alt: 'Three-quarter view of the top on a dress form showing the fitted shape and long sleeves', role: 'lifestyle' },
       { n: 3, alt: 'Side view showing the hood and sleeve length', role: 'back' },
-      { recommend: 'Label close-up: brand, size and fibre-content tags', role: 'detail' },
+      { n: 202, alt: 'Graphic: OppSpot Buyer Protection, pay with OppSpot Payments, report a faulty, counterfeit or not-as-described item within 30 days for a full refund', role: 'infographic', designed: true },
     ],
     options: [{ name: 'Size', display: 'chip', values: [{ label: 'Small', note: 'Label size' }] }],
     variants: [{ options: ['Small'], price: 16, available: false }],
     highlights: [
-      'Graded Good: pre-loved, checked before listing',
+      'Pre-loved, condition graded Good',
       'Stretchy knit jersey with hints of glitter',
       'All-over Armani Exchange logo, attached hood',
     ],
@@ -97,7 +98,7 @@ const oppspot: PdpRevamp = {
   modules: [
     {
       kind: 'condition',
-      title: 'Condition, size and fabric at a glance',
+      title: 'The condition report',
       grade: 'Good',
       gradeScale: ['New with tags', 'Excellent', 'Very good', 'Good', 'Fair'],
       items: [
@@ -115,7 +116,7 @@ const oppspot: PdpRevamp = {
     },
     {
       kind: 'benefits',
-      title: 'Why buy pre-loved designer',
+      title: 'Designer, second time round',
       items: [
         { icon: 'bag', title: 'Designer for less', body: 'Armani Exchange at a fraction of retail, with an extra 20% off at checkout.' },
         { icon: 'leaf', title: 'Circular fashion', body: 'Every pre-loved purchase keeps a good garment in use and out of landfill.' },
@@ -126,7 +127,7 @@ const oppspot: PdpRevamp = {
     {
       kind: 'steps',
       proposed: true,
-      title: 'How buying on OppSpot works',
+      title: 'Buying on OppSpot, step by step',
       intro: 'OppSpot is a marketplace: some pieces are listed by OppSpot itself, others by independent sellers and charities.',
       items: [
         { title: 'Check the details', body: 'Read the condition, label size and measurements, and ask the seller anything before you buy.' },
@@ -139,11 +140,12 @@ const oppspot: PdpRevamp = {
       kind: 'crossSell',
       title: 'Similar pieces, still available',
       mode: 'addons',
-      note: 'Proposed: rank by same brand and size first. Today’s “You may also like” mixes in men’s shirts.',
+      note: 'Other one-of-one designer and logo pieces listed on OppSpot right now. Each sells once.',
       items: [
-        { title: 'Armani Exchange Army-Green Jacket', price: 39, detail: 'Size XS' },
-        { title: 'Manning Cartell Cream Top', price: 17, detail: 'Size 12 · was $34' },
-        { title: 'Aramar Italian Collezione Printed Shirt', price: 39, detail: 'Men’s size S · vintage' },
+        { title: 'Armani Exchange Army-Green Jacket', price: 39, detail: 'Size XS · pre-loved, graded Fair', image: 101, url: 'https://oppspot.com.au/products/armani-exchange-size-xs-army-green-jacket' },
+        { title: 'Love Moschino Printed Cotton-Blend T-Shirt', price: 69, detail: 'Size 10 · pink heart print', image: 102, url: 'https://oppspot.com.au/products/love-moschino-size-10-printed-cotton-blend-t-shirt' },
+        { title: 'MSGM Foil-Printed Black T-Shirt', price: 17, detail: 'Size Medium · gold foil logo', image: 103, url: 'https://oppspot.com.au/products/msgm-size-medium-foil-printed-black-cotton-t-shirt' },
+        { title: 'Nike Women’s Black Swoosh Sweatshirt', price: 17.99, detail: 'Size S · neon yellow logo', image: 104, url: 'https://oppspot.com.au/products/nike-womens-black-pullover-sweatshirt-with-neon-yellow-swoosh-size-s' },
       ],
     },
     {
@@ -173,6 +175,25 @@ const oppspot: PdpRevamp = {
       label: 'Sell with OppSpot',
     },
   ],
+  signature: {
+    kind: 'dossier',
+    eyebrow: 'Condition file',
+    title: 'One piece, fully on the record',
+    body: 'Everything the listing tells us about this top. What still needs adding is marked.',
+    ref: 'Armani Exchange · Label size Small · Listed as used (good)',
+    seal: 'Graded Good',
+    fields: [
+      { label: 'Brand', value: 'Armani Exchange', verified: true },
+      { label: 'Label size', value: 'Small', verified: true },
+      { label: 'Condition', value: 'Good (pre-loved)', verified: true },
+      { label: 'Fabric', value: 'Stretchy knit jersey with glitter threads', verified: true },
+      { label: 'Style', value: 'Scoop neck, long sleeves, attached hood', verified: true },
+      { label: 'Buyer Protection', value: '30 days to report an issue', verified: true },
+      { label: 'Measurements', value: 'Pit-to-pit and length to add', verified: false },
+      { label: 'Flaws', value: 'To list, with a photo', verified: false },
+    ],
+    image: 1,
+  },
   changes: [
     {
       area: 'Condition & measurements',
@@ -184,7 +205,7 @@ const oppspot: PdpRevamp = {
     {
       area: 'Sold-out state',
       before: 'A grey disabled “Sold out” button with no next step; “You may also like” mixes in men’s shirts for a women’s top.',
-      after: 'A brand alert as the secondary CTA and a “similar pieces” row ranked by brand and size.',
+      after: 'A brand alert as the secondary CTA and a “similar pieces” row of available designer and logo pieces (Armani Exchange, Love Moschino, MSGM, Nike).',
       why: 'One-off items sell out constantly, so sold-out pages get a large share of traffic. Capturing the email and redirecting to look-alikes recovers that demand.',
     },
     {
@@ -217,8 +238,8 @@ const oppspot: PdpRevamp = {
     {
       area: 'Gallery',
       before: 'Five photos, all on a dress form (front, ¾, side, neckline, fabric). No label shot, no measurement shot, no on-body image.',
-      after: 'Front first, then fabric and neckline detail, plus recommended slots for a measured flat lay and a label/fibre-tag close-up.',
-      why: 'A tape-measure shot answers fit for a garment with no size exchange; a label shot proves authenticity and size.',
+      after: 'Front first, then fabric and neckline detail, plus two designed graphics built from the listing: an at-a-glance card (grade, label size, fabric) and a Buyer Protection explainer.',
+      why: 'The graphics put condition, size and protection inside the gallery, where shoppers look first. A tape-measure flat lay and a label close-up would answer fit and authenticity even better on the next listing shoot.',
       evidence: 'Baymard: 37% of sites lack in-scale images; 23% lack on-model images for wearables.',
     },
     {

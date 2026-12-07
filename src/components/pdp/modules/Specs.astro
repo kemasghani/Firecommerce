@@ -1,64 +1,69 @@
 ---
+/** Spec sheet: one hairline table per group. Group label sits left and sticky on desktop. */
+import { eyebrows } from '../layout';
 import type { Module } from '@/data/pdp/types';
 type Props = Extract<Module, { kind: 'specs' }>;
 const { title, groups } = Astro.props;
 ---
 
-<div class="pdp-head"><h2 class="pdp-h2">{title}</h2></div>
-<div class="specs">
+<div class="pdp-head">
+  <p class="pdp-eyebrow">{eyebrows.specs}</p>
+  <h2 class="pdp-h2">{title}</h2>
+</div>
+<div class="sp">
   {
-    groups.map((g, i) => (
-      <details class="specs__group" open={i < 2}>
-        <summary>{g.name}</summary>
-        <table>
-          <tbody>
-            {g.rows.map(([k, v]) => (
-              <tr>
-                <th scope="row">{k}</th>
-                <td>{v}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
+    groups.map((g) => (
+      <section class="sp__group" aria-label={g.name}>
+        <h3 class="sp__name">{g.name}</h3>
+        <dl class="sp__rows">
+          {g.rows.map(([k, v]) => (
+            <div class="sp__row">
+              <dt class="pdp-label">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     ))
   }
 </div>
 
 <style>
-  .specs {
+  .sp {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 2.25rem;
+  }
+  .sp__name {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+  }
+  .sp__row {
+    display: grid;
+    grid-template-columns: minmax(7rem, 38%) minmax(0, 1fr);
     gap: 1rem;
-    align-items: start;
+    padding-block: 0.85rem;
+    border-bottom: var(--rule);
   }
-  .specs__group {
-    background: var(--pdp-surface);
-    border: 1px solid var(--pdp-line);
-    border-radius: var(--pdp-r);
-    overflow: hidden;
+  .sp__row:first-child {
+    border-top: var(--rule);
   }
-  .specs summary {
-    padding: 1rem 1.25rem;
-    font-weight: 650;
-    cursor: pointer;
-    list-style-position: inside;
+  .sp__row dt {
+    padding-top: 0.15rem;
   }
-  .specs table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.9rem;
-  }
-  .specs th,
-  .specs td {
-    padding: 0.7rem 1.25rem;
-    border-top: 1px solid var(--pdp-line);
-    text-align: left;
-    vertical-align: top;
-  }
-  .specs th {
-    width: 42%;
+  .sp__row dd {
     font-weight: 500;
-    color: var(--pdp-muted);
+  }
+  @media (min-width: 52em) {
+    .sp__group {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+      gap: 2rem;
+      align-items: start;
+    }
+    .sp__name {
+      position: sticky;
+      top: 5rem;
+      font-size: 1.4rem;
+    }
   }
 </style>

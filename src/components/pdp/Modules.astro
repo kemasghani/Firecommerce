@@ -1,5 +1,9 @@
 ---
-/** Renders the below-the-fold modules of a PdpRevamp in order: one map from `kind` to component. */
+/**
+ * Renders everything below the fold: the chapter nav, then the modules in order with the brand's
+ * signature set piece after the first one. One map from `kind` to component; bands and ids come from
+ * `sections()` so rhythm and anchors stay consistent across all 20 stores.
+ */
 import Benefits from './modules/Benefits.astro';
 import Story from './modules/Story.astro';
 import Stats from './modules/Stats.astro';
@@ -14,26 +18,35 @@ import Reviews from './modules/Reviews.astro';
 import Ugc from './modules/Ugc.astro';
 import Faq from './modules/Faq.astro';
 import Cta from './modules/Cta.astro';
+import Signature from './signature/Signature.astro';
+import ChapterNav from './ChapterNav.astro';
+import { sections } from './layout';
 import type { PdpRevamp } from '@/data/pdp/types';
 
 interface Props {
   revamp: PdpRevamp;
 }
 const { revamp } = Astro.props;
-const { slug } = revamp.store;
+const { product, buyBox } = revamp;
 const components = { benefits: Benefits, story: Story, stats: Stats, specs: Specs, sizeGuide: SizeGuide, condition: Condition, included: Included, steps: Steps, comparison: Comparison, crossSell: CrossSell, reviews: Reviews, ugc: Ugc, faq: Faq, cta: Cta } as const;
-// Extra context some modules need, passed uniformly.
-const ctx = { slug, currency: revamp.product.currency, rating: revamp.product.rating };
+const v0 = product.variants.find((v) => v.available) ?? product.variants[0]!;
+// Context some modules need, passed uniformly.
+const ctx = {
+  slug: revamp.store.slug,
+  currency: product.currency,
+  rating: product.rating,
+  main: { title: product.title, price: v0.price * (1 - (buyBox.purchaseModes?.[0]?.discount ?? 0)), image: product.images[0]!.n, cta: buyBox.ctaLabel, available: v0.available },
+};
+const list = sections(revamp.modules, revamp.signature);
 ---
 
+<ChapterNav items={list.filter((s) => s.nav).map((s) => ({ id: s.id, label: s.nav! }))} />
 {
-  revamp.modules.map((m) => {
-    const C = components[m.kind] as any;
+  list.map((s) => {
+    const C = s.module ? (components[s.module.kind] as any) : null;
     return (
-      <section class="pdp-section pdp-lazy" id={m.kind === 'reviews' ? 'reviews' : undefined}>
-        <div class="pdp-wrap">
-          <C {...m} {...ctx} />
-        </div>
+      <section class:list={['pdp-section', `pdp-section--${s.kind}`, { 'pdp-lazy': s.kind !== 'signature' }]} id={s.id} data-band={s.band} data-chapter={s.nav ? '' : undefined}>
+        <div class="pdp-wrap">{C ? <C {...s.module} {...ctx} /> : <Signature sig={revamp.signature} slug={ctx.slug} currency={ctx.currency} />}</div>
       </section>
     );
   })

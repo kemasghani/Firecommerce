@@ -23,7 +23,7 @@ const vsrImports: PdpRevamp = {
   strategy:
     'Turn sold-vehicle pages, which still rank and get shared, into lead capture: a “Find me one like this” CTA, real specs and condition, CAD pricing, and a Lévis-based specialist one tap away.',
   brand: {
-    font: 'athletic',
+    font: 'stencil',
     colors: {
       bg: '#f2f2ee',
       surface: '#ffffff',
@@ -39,6 +39,7 @@ const vsrImports: PdpRevamp = {
     wordmarkStyle: 'condensed',
     announcement: { text: 'Humvee & Defender specialists · Lévis, QC · +1 418-831-1182', verified: true, source: 'Announcement bar + footer nav + /policies/refund-policy address' },
     nav: ['Vehicles for sale', 'Want a Humvee?', 'Want a Defender?', 'Projects'],
+    art: { direction: 'fieldkit', deep: '#2f3a1f', deepInk: '#f2f2ee', tint: '#e5e7d9' },
   },
   product: {
     collection: 'Humvees',
@@ -50,12 +51,11 @@ const vsrImports: PdpRevamp = {
       { n: 1, alt: '2006 AM General Humvee M1152 in green, front three-quarter view with soft top, snorkel and doors fitted', role: 'packshot' },
       { n: 7, alt: 'Humvee M1152 side profile showing the two-door cab and rear cargo bed', role: 'packshot' },
       { n: 2, alt: 'Front view of the Humvee: grille, headlights, amber markers and hood vents', role: 'detail' },
-      { n: 3, alt: 'Front three-quarter from the driver side with large off-road tyres', role: 'detail' },
-      { n: 4, alt: 'Rear three-quarter view showing the open cargo bed', role: 'scale' },
-      { n: 5, alt: 'Rear view with tail lights, tow points and mud flaps', role: 'back' },
-      { n: 6, alt: 'Rear three-quarter from the other side with the canvas rear cover', role: 'back' },
-      { recommend: 'Video: 60-second walkaround with cold start, idle and a short drive', role: 'in-use' },
-      { recommend: 'Contents: import papers, title, odometer close-up and inspection report laid out on the bonnet', role: 'contents' },
+      { n: 5, alt: 'Rear three-quarter view with tail lights, tow points, mud flaps and the canvas rear cover', role: 'back' },
+      { n: 10, alt: 'Driver’s side of the cab: steering wheel, instrument panel, seat and gear selector', role: 'detail' },
+      { n: 12, alt: 'Engine bay with the hood open, showing the turbo 6.5 engine compartment', role: 'detail' },
+      { n: 13, alt: 'Underside of the Humvee: chassis, axles and drivetrain seen from below', role: 'detail' },
+      { n: 14, alt: 'Close-up of the instrument cluster: speedometer, odometer and fuel gauge', role: 'detail' },
     ],
     options: [],
     variants: [{ options: [], price: 0, available: false }],
@@ -90,7 +90,7 @@ const vsrImports: PdpRevamp = {
     },
     {
       kind: 'condition',
-      title: 'Vehicle details',
+      title: 'Truck details at a glance',
       grade: 'Sold',
       items: [
         { label: 'Make & model', value: 'AM General Humvee M1152' },
@@ -105,7 +105,7 @@ const vsrImports: PdpRevamp = {
     {
       kind: 'steps',
       proposed: true,
-      title: 'How buying a Humvee with VSR works',
+      title: 'How VSR finds your Humvee',
       intro: 'This one has gone. Here is how we find you the next one.',
       items: [
         { title: 'Tell us what you want', body: 'Model, body style, budget and must-haves (A/C, soft or hard top, mileage).' },
@@ -125,7 +125,7 @@ const vsrImports: PdpRevamp = {
     },
     {
       kind: 'specs',
-      title: 'Specifications',
+      title: 'M1152 specifications',
       groups: [
         {
           name: 'Vehicle',
@@ -150,7 +150,7 @@ const vsrImports: PdpRevamp = {
     },
     {
       kind: 'faq',
-      title: 'Common questions',
+      title: 'Before you call Lévis',
       items: [
         { q: 'Is this Humvee still available?', a: 'No, this truck has sold. Use “Find me a Humvee like this” or call +1 418-831-1182 and we’ll look for a similar one.' },
         { q: 'What currency are your prices in?', a: 'Canadian dollars (CAD).' },
@@ -161,6 +161,25 @@ const vsrImports: PdpRevamp = {
     },
     { kind: 'cta', title: 'Want a Humvee?', body: 'Tell us what you are looking for. We’ll source, inspect and import it for you.', label: 'Start my search' },
   ],
+  signature: {
+    kind: 'dossier',
+    eyebrow: 'Vehicle file',
+    title: 'The M1152, on record',
+    body: 'What the listing confirms about this truck, and what the next listing should add.',
+    ref: '2006 AM General Humvee M1152 · 20,600 km',
+    seal: 'Sold',
+    fields: [
+      { label: 'Make & model', value: 'AM General Humvee M1152', verified: true },
+      { label: 'Year', value: '2006', verified: true },
+      { label: 'Engine', value: 'Turbo 6.5', verified: true },
+      { label: 'Odometer', value: '20,600 km', verified: true },
+      { label: 'Climate', value: 'A/C and HVAC', verified: true },
+      { label: 'Location', value: 'Lévis, Quebec', verified: true },
+      { label: 'VIN & title status', value: 'To be added', verified: false },
+      { label: 'Inspection report', value: 'On request', verified: false },
+    ],
+    image: 7,
+  },
   changes: [
     {
       area: 'Sold page dead end',
@@ -183,8 +202,8 @@ const vsrImports: PdpRevamp = {
     {
       area: 'Gallery',
       before: '14 photos stacked two per row down the left; interior, engine bay and underside are mixed in after the exterior with no order or captions, and there is no video.',
-      after: 'An ordered gallery (exterior, details, rear) with descriptive alt text, plus a recommended walkaround/cold-start video and a documents shot.',
-      why: 'Remote buyers want proof the truck runs and the papers are in order; a video and documents do that better than more stills.',
+      after: 'An ordered gallery of eight of the store’s own photos with descriptive alt text: exterior, rear, then cab interior, engine bay, underside and instrument cluster.',
+      why: 'Remote buyers want to see the cab, engine and underside before calling. A walkaround/cold-start video and a shot of the import papers would prove it runs and the paperwork is in order.',
       evidence: 'Amazon recommends ≥6 images + video; Baymard: 25% of sites have insufficient image resolution/zoom.',
     },
     {

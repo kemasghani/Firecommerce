@@ -1,50 +1,72 @@
 ---
+/** "In the box": a numbered packing list. */
 import Icon from '@/components/ui/Icon.astro';
+import { eyebrows, pad2 } from '../layout';
 import type { Module } from '@/data/pdp/types';
 type Props = Extract<Module, { kind: 'included' }>;
 const { title, items } = Astro.props;
 ---
 
-<div class="pdp-head"><p class="pdp-eyebrow">In the box</p><h2 class="pdp-h2">{title}</h2></div>
-<ul class="inc" role="list">
-  {
-    items.map((it) => (
-      <li>
-        <span class="inc__icon"><Icon name="box" size={20} /></span>
-        <span>
-          <strong>{it.label}</strong>
-          {it.detail && <small class="pdp-muted">{it.detail}</small>}
-        </span>
-      </li>
-    ))
-  }
-</ul>
+<div class="inc">
+  <div class="pdp-head">
+    <p class="pdp-eyebrow">{eyebrows.included}</p>
+    <h2 class="pdp-h2">{title}</h2>
+    <p class="pdp-lead inc__count"><Icon name="box" size={18} /> {items.length} {items.length === 1 ? 'item' : 'items'}</p>
+  </div>
+  <ol class="inc__list" role="list">
+    {
+      items.map((it, i) => (
+        <li class="inc__item pdp-reveal">
+          <span class="pdp-num inc__num">{pad2(i)}</span>
+          <span>
+            <strong>{it.label}</strong>
+            {it.detail && <span class="pdp-muted">{it.detail}</span>}
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+</div>
 
 <style>
   .inc {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-    gap: 0.75rem;
+    gap: 0;
   }
-  .inc li {
-    display: flex;
-    gap: 0.85rem;
-    align-items: flex-start;
-    padding: 1.1rem 1.2rem;
-    background: var(--pdp-surface);
-    border: 1px solid var(--pdp-line);
-    border-radius: var(--pdp-r);
+  .inc__count {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
   }
-  .inc li > span:last-child {
+  .inc__item {
     display: grid;
-    gap: 0.15rem;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+    padding-block: 1.05rem;
+    border-bottom: var(--rule);
   }
-  .inc small {
-    font-size: 0.84rem;
+  .inc__item:first-child {
+    border-top: var(--rule);
   }
-  .inc__icon {
-    color: var(--pdp-accent);
-    flex: none;
-    margin-top: 0.1rem;
+  .inc__num {
+    font-size: 1.3rem;
+  }
+  .inc__item strong {
+    display: block;
+    font-weight: 600;
+    font-size: 1.05rem;
+  }
+  .inc__item .pdp-muted {
+    display: block;
+    font-size: 0.92rem;
+    margin-top: 0.15rem;
+  }
+  @media (min-width: 64em) {
+    .inc {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr);
+      gap: clamp(2.5rem, 5vw, 5rem);
+      align-items: start;
+    }
   }
 </style>

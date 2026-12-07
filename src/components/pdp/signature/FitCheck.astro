@@ -1,0 +1,193 @@
+---
+/**
+ * "Will it fit?": the product's required opening/footprint from the spec sheet; the shopper types their
+ * measurements and each line turns pass/fail with the clearance. A dimensioned drawing sits alongside.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import Media from '@/components/ui/Media.astro';
+import FactText from '../FactText.astro';
+import { productImage } from '@/data/pdp/assets';
+import type { Signature } from '@/data/pdp/types';
+type Props = Extract<Signature, { kind: 'fitCheck' }> & { slug: string };
+const { unit, dims, source, image, slug } = Astro.props;
+const need = (d: (typeof dims)[number]) => (d.max ? `${d.min}–${d.max}` : `≥ ${d.min}`);
+---
+
+<div class="fc pdp-tile" data-fitcheck data-unit={unit}>
+  <div class="fc__drawing" aria-hidden="true">
+    {image ? <Media src={productImage(slug, image)} alt="" ratio="4 / 3" fit="contain" width={520} sizes="(min-width: 64em) 30vw, 90vw" /> : <span class="fc__box" />}
+    {dims[0] && <span class="fc__dim fc__dim--w"><i>{dims[0].label} {need(dims[0])}{unit === 'in' ? '″' : ' cm'}</i></span>}
+    {dims[1] && <span class="fc__dim fc__dim--h"><i>{dims[1].label} {need(dims[1])}{unit === 'in' ? '″' : ' cm'}</i></span>}
+  </div>
+  <ul class="fc__rows" role="list">
+    {
+      dims.map((d, i) => (
+        <li class="fc__row" data-fc-row data-min={d.min} data-max={d.max}>
+          <label class="pdp-field">
+            <span>
+              Your {d.label.toLowerCase()} <em class="pdp-muted">needs {need(d)} {unit}</em>
+            </span>
+            <input class="pdp-input" type="number" inputmode="decimal" step="0.125" min="0" placeholder={unit} aria-describedby={`fc-h-${i}`} />
+          </label>
+          <p class="fc__state" id={`fc-h-${i}`} data-fc-state>
+            {d.hint ?? ''}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="fc__verdict" role="status" data-fc-out>
+    <Icon name="ruler" size={18} /> Enter your measurements
+  </p>
+  <p class="fc__src"><FactText fact={source} /></p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-fitcheck]').forEach((box) => {
+    const unit = box.dataset.unit;
+    const rows = [...box.querySelectorAll<HTMLElement>('[data-fc-row]')];
+    const out = box.querySelector<HTMLElement>('[data-fc-out]')!;
+    const run = () => {
+      let filled = 0;
+      let fails = 0;
+      rows.forEach((r) => {
+        const v = parseFloat(r.querySelector('input')!.value);
+        const state = r.querySelector<HTMLElement>('[data-fc-state]')!;
+        const min = Number(r.dataset.min);
+        const max = r.dataset.max ? Number(r.dataset.max) : Infinity;
+        if (!(v > 0)) return void (r.dataset.ok = '');
+        filled++;
+        const ok = v >= min && v <= max;
+        if (!ok) fails++;
+        r.dataset.ok = String(ok);
+        state.textContent = ok
+          ? max === Infinity
+            ? `Fits, with ${Math.round((v - min) * 100) / 100} ${unit} to spare`
+            : 'Within the required range'
+          : v < min
+            ? `${Math.round((min - v) * 100) / 100} ${unit} too small`
+            : `${Math.round((v - max) * 100) / 100} ${unit} too large`;
+      });
+      out.textContent = !filled
+        ? 'Enter your measurements'
+        : fails
+          ? `${fails} of ${rows.length} won’t fit as measured: check with the store before ordering.`
+          : filled < rows.length
+            ? 'So far so good: add the remaining measurements.'
+            : 'It fits. Every measurement is within the spec.';
+      box.dataset.state = !filled ? '' : fails ? 'no' : filled === rows.length ? 'yes' : '';
+    };
+    rows.forEach((r) => r.querySelector('input')!.addEventListener('input', run));
+  });
+</script>
+
+<style>
+  .fc {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .fc__drawing {
+    position: relative;
+    padding: 0 2.5rem 2.4rem 0;
+  }
+  .fc__drawing :global(.media) {
+    border-radius: calc(var(--tile-r) * 0.6);
+    background: #fff;
+  }
+  .fc__box {
+    display: block;
+    aspect-ratio: 4 / 3;
+    border: 1.5px dashed currentColor;
+    border-radius: 4px;
+  }
+  .fc__dim {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font: 600 0.72rem/1 var(--pdp-font-l);
+    letter-spacing: 0.04em;
+  }
+  .fc__dim::before,
+  .fc__dim::after {
+    content: '';
+    flex: 1;
+    background: currentColor;
+  }
+  .fc__dim i {
+    font-style: normal;
+    padding: 0.3rem 0.55rem;
+    border-radius: 99px;
+    background: var(--pdp-ink);
+    color: var(--pdp-deep, var(--pdp-bg));
+    white-space: nowrap;
+  }
+  .fc__dim--w {
+    left: 0;
+    right: 2.5rem;
+    bottom: 0.4rem;
+  }
+  .fc__dim--w::before,
+  .fc__dim--w::after {
+    height: 1px;
+  }
+  .fc__dim--h {
+    top: 0;
+    bottom: 2.4rem;
+    right: 0;
+    width: 2rem;
+    flex-direction: column;
+  }
+  .fc__dim--h::before,
+  .fc__dim--h::after {
+    width: 1px;
+  }
+  .fc__dim--h i {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    padding: 0.55rem 0.3rem;
+  }
+  .fc__rows {
+    display: grid;
+    gap: 0.9rem;
+  }
+  .fc__row em {
+    font-style: normal;
+    font-weight: 500;
+    margin-left: 0.3rem;
+  }
+  .fc__state {
+    min-height: 1.2em;
+    margin-top: 0.3rem;
+    font-size: 0.85rem;
+    color: var(--pdp-muted);
+  }
+  .fc__row[data-ok='true'] .fc__state {
+    color: #86efac;
+  }
+  .fc__row[data-ok='false'] .fc__state {
+    color: #fbbf24;
+  }
+  .fc__row[data-ok='true'] input {
+    border-color: #22c55e;
+  }
+  .fc__row[data-ok='false'] input {
+    border-color: #f59e0b;
+  }
+  .fc__verdict {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    font-size: 1.02rem;
+  }
+  .fc__src {
+    font-size: 0.82rem;
+    color: var(--pdp-muted);
+  }
+  @media (min-width: 40em) {
+    .fc__rows {
+      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    }
+  }
+</style>

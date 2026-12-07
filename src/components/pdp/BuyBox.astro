@@ -1,20 +1,23 @@
 ---
 /**
- * The buy box: answers "what is it, what does it cost, which one, can I trust it, when does it arrive"
- * in that order, with one primary CTA. All server-rendered for the default variant, so it is complete
- * without JS; pdp.ts makes variant/purchase-mode/quantity changes update price, stock and CTA live.
+ * The buy box, mobile first. Answers in order: what is it (title, rating) → what does it cost (price,
+ * saving, instalments) → which one (options, size guide) → is it in stock, when does it arrive (live ETA)
+ * → buy (CTA, express wallet) → why trust it (trust row, delivery/returns/guarantee accordions).
+ * Server-rendered for the default variant, complete without JS; pdp.ts makes it live.
  */
 import Icon from '@/components/ui/Icon.astro';
 import FactText from './FactText.astro';
+import SizeGuide from './modules/SizeGuide.astro';
 import { money, ratingText } from '@/data/pdp/format';
 import { jsonLd as serialize } from '@/lib/text';
-import type { BuyBox, Product } from '@/data/pdp/types';
+import type { BuyBox, Module, Product } from '@/data/pdp/types';
 
 interface Props {
   product: Product;
   buy: BuyBox;
+  sizeGuide?: Extract<Module, { kind: 'sizeGuide' }>;
 }
-const { product: p, buy } = Astro.props;
+const { product: p, buy, sizeGuide } = Astro.props;
 const cur = p.currency;
 const initial = p.variants.find((v) => v.available) ?? p.variants[0]!;
 const mode0 = buy.purchaseModes?.[0];
@@ -28,33 +31,46 @@ const state = {
   options: p.options.map((o) => o.name),
   variants: p.variants,
   images: p.options.map((o) => Object.fromEntries(o.values.filter((v) => v.image).map((v) => [v.label, v.image]))),
-  imageOrder: p.images.map((im) => ('n' in im ? im.n : -1)),
+  imageOrder: p.images.map((im) => im.n),
   instalments: buy.instalments?.count ?? 0,
   freeShippingOver: buy.freeShippingOver ?? 0,
   ctaLabel: buy.ctaLabel,
+  eta: buy.eta ? [buy.eta.min, buy.eta.max] : null,
 };
 const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(n));
+const isSize = (name: string) => /size|fit|length/i.test(name);
+const sizeOpt = sizeGuide ? p.options.findIndex((o) => isSize(o.name)) : -1;
 ---
 
 <form class="bb" id="buy" data-buy novalidate aria-label="Purchase options">
   <script type="application/json" data-state set:html={serialize(state)} />
 
-  <div class="bb__meta">
-    {p.vendor && <p class="pdp-eyebrow">{p.vendor}</p>}
-    {
-      p.rating && (
-        <a class="bb__rating" href="#reviews">
-          <span class="pdp-stars" aria-hidden="true">
-            {stars(p.rating.average).map((on) => (
-              <Icon name="star" size={15} class={on ? '' : 'bb__star-off'} />
-            ))}
-          </span>
-          <span>
-            <strong>{ratingText(p.rating.average)}</strong> · {p.rating.count.toLocaleString('en-US')} reviews
-          </span>
-        </a>
-      )
-    }
+  <div class="bb__top">
+    <div class="bb__meta">
+      {p.vendor && <p class="pdp-eyebrow bb__vendor">{p.vendor}</p>}
+      {
+        p.rating && (
+          <a class="bb__rating" href="#reviews">
+            <span class="pdp-stars" aria-hidden="true">
+              {stars(p.rating.average).map((on) => (
+                <Icon name="star" size={14} class={on ? '' : 'bb__star-off'} />
+              ))}
+            </span>
+            <span>
+              <strong>{ratingText(p.rating.average)}</strong> ({p.rating.count.toLocaleString('en-US')})
+            </span>
+          </a>
+        )
+      }
+    </div>
+    <div class="bb__acts">
+      <button type="button" class="pdp-icon-btn" aria-pressed="false" aria-label="Save to wishlist" data-wish>
+        <Icon name="heart" size={18} />
+      </button>
+      <button type="button" class="pdp-icon-btn" aria-label="Share this product" data-share>
+        <Icon name="share" size={18} />
+      </button>
+    </div>
   </div>
 
   <h1 class="bb__title">{p.title}</h1>
@@ -63,7 +79,7 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(
   <div class="bb__price" aria-live="polite">
     <span class="bb__now" data-price>{price0 > 0 ? money(price0, cur) : 'Price on request'}</span>
     <s class="bb__was" data-compare hidden={!saving}>{saving ? money(ref0, cur) : ''}</s>
-    <span class="pdp-badge bb__save" data-save hidden={!saving}>Save {money(Math.round(saving * 100) / 100, cur)}</span>
+    <span class="bb__save" data-save hidden={!saving}>Save {money(Math.round(saving * 100) / 100, cur)}</span>
   </div>
   {
     buy.instalments && (
@@ -75,12 +91,11 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(
   }
   {p.priceNote && <p class="bb__pnote"><FactText fact={p.priceNote} /></p>}
 
-  <p class="bb__summary">{p.summary}</p>
   <ul class="bb__hl" role="list">
     {
       p.highlights.map((h) => (
         <li>
-          <Icon name="check" size={16} strokeWidth={2.4} /> {h}
+          <Icon name="check" size={15} strokeWidth={2.6} /> {h}
         </li>
       ))
     }
@@ -93,7 +108,14 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(
       return (
         <fieldset class={`bb__opt bb__opt--${o.display}`}>
           <legend>
-            {o.name}: <span data-selected={i}>{selected}</span>
+            <span>
+              {o.name}: <strong data-selected={i}>{selected}</strong>
+            </span>
+            {i === sizeOpt && (
+              <button type="button" class="bb__guide" popovertarget="size-guide">
+                <Icon name="ruler" size={16} /> Size guide
+              </button>
+            )}
           </legend>
           <div class="bb__vals">
             {o.values.map((v) => (
@@ -116,6 +138,13 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(
         </fieldset>
       );
     })
+  }
+  {
+    sizeGuide && sizeOpt < 0 && (
+      <button type="button" class="bb__guide bb__guide--solo" popovertarget="size-guide">
+        <Icon name="ruler" size={16} /> Size guide & fit finder
+      </button>
+    )
   }
 
   {
@@ -141,6 +170,12 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(
     )
   }
 
+  <p class="bb__stock" data-stock data-on={initial.available ? 'true' : 'false'}>
+    <span class="bb__dot" aria-hidden="true"></span>
+    <span data-stock-text>{initial.available ? 'In stock' : 'Sold out in this option'}</span>
+    {buy.urgency && <span class="bb__urg">· <FactText fact={buy.urgency} /></span>}
+  </p>
+
   <div class="bb__buy">
     {
       buy.quantity && (
@@ -158,6 +193,31 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(
     <button type="submit" class="pdp-btn bb__atc" data-atc disabled={!initial.available}>
       <span data-atc-label>{initial.available ? (price0 > 0 ? `${buy.ctaLabel} · ${money(price0, cur)}` : buy.ctaLabel) : 'Sold out'}</span>
     </button>
+  </div>
+  {
+    buy.express && (
+      <div class="bb__express" data-express hidden={!initial.available}>
+        <button type="button" class="bb__wallet" data-wallet>
+          Buy with <strong>{buy.express.label}</strong>
+          {!buy.express.verified && (
+            <span class="pdp-unv" title="Proposed: confirm the store offers this">
+              *
+            </span>
+          )}
+        </button>
+        <button type="button" class="bb__more" data-wallet>
+          More payment options
+        </button>
+      </div>
+    )
+  }
+  <div class="bb__notify" data-notify hidden={initial.available}>
+    <p><Icon name="bell" size={16} /> <strong>Get an email when it’s back</strong></p>
+    <div class="bb__notify-row">
+      <label class="visually-hidden" for="notify-email">Email address</label>
+      <input class="pdp-input" id="notify-email" type="email" autocomplete="email" placeholder="you@email.com" data-notify-email />
+      <button type="button" class="pdp-btn" data-notify-btn>Notify me</button>
+    </div>
   </div>
   {
     buy.secondaryCta && (
@@ -185,62 +245,108 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(
       </p>
     )
   }
-  {buy.urgency && <p class="bb__urgency"><Icon name="clock" size={16} /> <FactText fact={buy.urgency} /></p>}
-
-  <ul class="bb__info" role="list">
-    <li>
-      <Icon name="truck" size={20} />
-      <span><strong>Delivery</strong> <FactText fact={buy.delivery} /></span>
-    </li>
-    <li>
-      <Icon name="rotate-ccw" size={20} />
-      <span><strong>Returns</strong> <FactText fact={buy.returns} /></span>
-    </li>
-    {
-      buy.guarantee && (
-        <li>
-          <Icon name="shield" size={20} />
-          <span>
-            <strong>Guarantee</strong> <FactText fact={buy.guarantee} />
-          </span>
-        </li>
-      )
-    }
-  </ul>
+  {
+    buy.eta && (
+      <p class="bb__eta">
+        <Icon name="truck" size={18} />
+        <span>
+          Order today, arrives <strong data-eta>in {buy.eta.min}–{buy.eta.max} business days</strong>
+          {!buy.eta.verified && (
+            <span class="pdp-unv" title="Proposed: confirm transit times with the store">
+              *
+            </span>
+          )}
+        </span>
+      </p>
+    )
+  }
 
   <ul class="bb__trust" role="list">
     {
       buy.trust.map((t) => (
         <li>
-          <Icon name={t.icon} size={22} />
+          <Icon name={t.icon} size={20} />
           <span>
             {t.label}
-            {!t.verified && <span class="pdp-unv" title="Proposed: confirm with the store">*</span>}
+            {!t.verified && (
+              <span class="pdp-unv" title="Proposed: confirm with the store">
+                *
+              </span>
+            )}
           </span>
         </li>
       ))
     }
   </ul>
+
+  <div class="bb__acc">
+    <details class="pdp-acc" open>
+      <summary><Icon name="info" size={18} /> Details</summary>
+      <p class="pdp-acc__body">{p.summary}</p>
+    </details>
+    <details class="pdp-acc">
+      <summary><Icon name="truck" size={18} /> Delivery</summary>
+      <p class="pdp-acc__body"><FactText fact={buy.delivery} /></p>
+    </details>
+    <details class="pdp-acc">
+      <summary><Icon name="rotate-ccw" size={18} /> Returns</summary>
+      <p class="pdp-acc__body"><FactText fact={buy.returns} /></p>
+    </details>
+    {
+      buy.guarantee && (
+        <details class="pdp-acc">
+          <summary>
+            <Icon name="shield" size={18} /> Guarantee
+          </summary>
+          <p class="pdp-acc__body">
+            <FactText fact={buy.guarantee} />
+          </p>
+        </details>
+      )
+    }
+  </div>
 </form>
+
+{
+  sizeGuide && (
+    <div class="sgp" id="size-guide" popover>
+      <div class="sgp__bar">
+        <p class="pdp-label">Size guide</p>
+        <button type="button" class="pdp-icon-btn" popovertarget="size-guide" popovertargetaction="hide" aria-label="Close size guide">
+          <Icon name="close" size={18} />
+        </button>
+      </div>
+      <SizeGuide {...sizeGuide} />
+    </div>
+  )
+}
 
 <style>
   .bb {
     display: grid;
     gap: 1rem;
+    padding-top: 1.25rem;
+  }
+  .bb__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
   }
   .bb__meta {
+    display: grid;
+    gap: 0.35rem;
+    padding-top: 0.2rem;
+  }
+  .bb__acts {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
+    gap: 0.4rem;
   }
   .bb__rating {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
     font-size: 0.88rem;
-    color: var(--pdp-ink);
     text-decoration: underline;
     text-underline-offset: 3px;
     text-decoration-color: var(--pdp-line);
@@ -249,12 +355,12 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(
     opacity: 0.25;
   }
   .bb__title {
-    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.6rem);
-    line-height: 1.08;
+    font-size: clamp(1.9rem, 1.4rem + 2vw, 3rem);
+    line-height: 1.04;
     text-wrap: balance;
   }
   .bb__sub {
-    margin-top: -0.5rem;
+    margin-top: -0.4rem;
     color: var(--pdp-muted);
     font-size: 0.98rem;
   }
@@ -262,15 +368,26 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.6rem;
+    gap: 0.4rem 0.75rem;
   }
   .bb__now {
     font-size: 1.6rem;
     font-weight: 700;
+    letter-spacing: -0.01em;
     font-variant-numeric: tabular-nums;
   }
   .bb__was {
     color: var(--pdp-muted);
+    font-size: 1.05rem;
+  }
+  .bb__save {
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--pdp-accent) 78%, #000);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
   }
   .bb__inst,
   .bb__pnote {
@@ -278,24 +395,24 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(
     font-size: 0.88rem;
     color: var(--pdp-muted);
   }
-  .bb__summary {
+  .bb__inst strong {
     color: var(--pdp-ink);
-    opacity: 0.88;
-    max-width: 38rem;
   }
   .bb__hl {
     display: grid;
-    gap: 0.4rem;
-    font-size: 0.95rem;
+    gap: 0.45rem;
+    padding-block: 0.9rem;
+    border-block: var(--rule);
   }
   .bb__hl li {
     display: flex;
     gap: 0.55rem;
     align-items: flex-start;
+    font-size: 0.95rem;
   }
-  .bb__hl :global(.icon) {
+  .bb__hl :global(svg) {
     flex: none;
-    margin-top: 0.2rem;
+    margin-top: 0.22rem;
     color: var(--pdp-accent);
   }
 
@@ -303,16 +420,39 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(
   .bb__opt {
     border: 0;
     padding: 0;
+    margin: 0;
     min-width: 0;
   }
   .bb__opt legend {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
     margin-bottom: 0.6rem;
-    font-size: 0.9rem;
-    font-weight: 650;
-  }
-  .bb__opt legend span {
-    font-weight: 400;
+    font-size: 0.92rem;
     color: var(--pdp-muted);
+  }
+  .bb__opt legend strong {
+    color: var(--pdp-ink);
+    font-weight: 600;
+  }
+  .bb__guide {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--pdp-ink);
+    font: 600 0.88rem/1 var(--pdp-font-b);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .bb__guide--solo {
+    justify-self: start;
   }
   .bb__vals {
     display: flex;
@@ -325,19 +465,21 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(
   }
   .bb__val input {
     position: absolute;
+    inset: 0;
     opacity: 0;
-    pointer-events: none;
+    cursor: pointer;
   }
   .bb__sw {
     display: block;
     width: 2.75rem;
     height: 2.75rem;
-    border-radius: 50%;
+    border-radius: 999px;
     background: var(--sw);
     box-shadow:
       inset 0 0 0 1px rgb(0 0 0 / 0.12),
-      0 0 0 3px var(--pdp-bg);
-    transition: box-shadow 0.15s;
+      0 0 0 3px var(--pdp-bg),
+      0 0 0 4px transparent;
+    transition: box-shadow 0.2s;
   }
   .bb__val input:checked + .bb__sw {
     box-shadow:
@@ -346,65 +488,70 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(
       0 0 0 4.5px var(--pdp-ink);
   }
   .bb__chip {
-    position: relative;
     display: grid;
-    justify-items: center;
     gap: 0.1rem;
     min-width: 3.25rem;
-    min-height: 2.75rem;
-    padding: 0.55rem 1rem;
-    border: 1.5px solid var(--pdp-line);
-    border-radius: calc(var(--pdp-r) * 0.7);
-    background: var(--pdp-surface);
-    font-size: 0.9rem;
-    font-weight: 550;
+    min-height: 3rem;
+    padding: 0.6rem 0.95rem;
+    place-content: center;
     text-align: center;
+    border: 1.5px solid var(--pdp-line);
+    border-radius: calc(var(--btn-r) * 0.8);
+    background: var(--pdp-surface);
+    font-weight: 600;
+    font-size: 0.95rem;
     transition:
-      border-color 0.15s,
-      background 0.15s;
+      border-color 0.2s,
+      background-color 0.2s,
+      color 0.2s;
   }
   .bb__chip small {
-    font-size: 0.72rem;
     font-weight: 500;
+    font-size: 0.75rem;
     color: var(--pdp-muted);
   }
-  .bb__opt--card .bb__chip {
-    min-width: 7.5rem;
-    padding-block: 0.8rem;
-  }
   .bb__vbadge {
-    position: absolute;
-    top: -0.6rem;
-    left: 50%;
-    translate: -50% 0;
-    padding: 0.05rem 0.45rem;
-    border-radius: 999px;
-    background: var(--pdp-ink);
-    color: var(--pdp-bg);
-    font-size: 0.62rem;
     font-style: normal;
+    font-size: 0.66rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    white-space: nowrap;
+    color: var(--pdp-accent);
   }
   .bb__val:hover .bb__chip {
     border-color: var(--pdp-muted);
   }
   .bb__val input:checked + .bb__chip {
     border-color: var(--pdp-ink);
-    box-shadow: inset 0 0 0 1px var(--pdp-ink);
+    background: var(--pdp-ink);
+    color: var(--pdp-bg);
+  }
+  .bb__val input:checked + .bb__chip small,
+  .bb__val input:checked + .bb__chip .bb__vbadge {
+    color: inherit;
+    opacity: 0.8;
+  }
+  .bb__opt--card .bb__vals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  }
+  .bb__opt--card .bb__chip {
+    text-align: left;
+    place-content: start;
+    min-height: 4rem;
   }
   .bb__val input:focus-visible + * {
     outline: 2px solid var(--pdp-accent);
     outline-offset: 3px;
   }
-  .bb__val.is-out .bb__vlabel {
-    text-decoration: line-through;
+  .bb__val.is-out .bb__chip {
     color: var(--pdp-muted);
+    background: transparent;
+    text-decoration: line-through;
+    border-style: dashed;
   }
   .bb__val.is-out .bb__sw {
-    opacity: 0.4;
+    opacity: 0.35;
   }
 
   /* purchase modes */
@@ -413,29 +560,31 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(
     gap: 0.5rem;
     border: 0;
     padding: 0;
+    margin: 0;
   }
   .bb__mode {
-    display: flex;
-    gap: 0.75rem;
-    padding: 0.9rem 1rem;
-    border: 1.5px solid var(--pdp-line);
-    border-radius: calc(var(--pdp-r) * 0.8);
-    background: var(--pdp-surface);
+    position: relative;
     cursor: pointer;
   }
-  .bb__mode:has(input:checked) {
-    border-color: var(--pdp-ink);
-  }
   .bb__mode input {
-    accent-color: var(--pdp-ink);
+    position: absolute;
+    left: 1.05rem;
+    top: 1.2rem;
     width: 1.1rem;
     height: 1.1rem;
-    margin-top: 0.2rem;
+    accent-color: var(--pdp-ink);
   }
   .bb__mode-body {
     display: grid;
     gap: 0.2rem;
-    flex: 1;
+    padding: 0.95rem 1rem 0.95rem 2.75rem;
+    border: 1.5px solid var(--pdp-line);
+    border-radius: calc(var(--btn-r) * 0.8);
+    background: var(--pdp-surface);
+    transition: border-color 0.2s;
+  }
+  .bb__mode input:checked + .bb__mode-body {
+    border-color: var(--pdp-ink);
   }
   .bb__mode-top {
     display: flex;
@@ -446,127 +595,254 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(
   .bb__mode-price {
     margin-left: auto;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
   .bb__mode small {
-    color: var(--pdp-muted);
     font-size: 0.82rem;
+    color: var(--pdp-muted);
+  }
+
+  /* stock */
+  .bb__stock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .bb__dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 99px;
+    background: #16a34a;
+    box-shadow: 0 0 0 4px color-mix(in oklab, #16a34a 22%, transparent);
+  }
+  .bb__stock[data-on='false'] .bb__dot {
+    background: #b45309;
+    box-shadow: 0 0 0 4px color-mix(in oklab, #b45309 22%, transparent);
+  }
+  .bb__urg {
+    font-weight: 500;
+    color: var(--pdp-muted);
   }
 
   /* buy row */
   .bb__buy {
     display: flex;
-    gap: 0.6rem;
-    margin-top: 0.25rem;
+    gap: 0.5rem;
+  }
+  .bb__atc {
+    flex: 1;
+    min-height: 3.6rem;
+    font-size: 1.05rem;
   }
   .bb__qty {
-    display: flex;
+    display: grid;
+    grid-template-columns: 2.6rem 2.4rem 2.6rem;
     align-items: center;
     border: 1.5px solid var(--pdp-line);
-    border-radius: var(--pdp-r);
+    border-radius: var(--btn-r);
     background: var(--pdp-surface);
   }
   .bb__qty button {
     display: grid;
     place-items: center;
-    width: 2.75rem;
     height: 100%;
-    min-height: 3.4rem;
+    min-height: 3.3rem;
+    border: 0;
+    background: none;
+    color: var(--pdp-ink);
     cursor: pointer;
   }
   .bb__qty input {
-    width: 2.25rem;
+    width: 100%;
     border: 0;
     background: none;
     text-align: center;
-    font-weight: 650;
+    font: 600 1rem var(--pdp-font-b);
+    color: var(--pdp-ink);
     -moz-appearance: textfield;
   }
   .bb__qty input::-webkit-inner-spin-button {
     -webkit-appearance: none;
   }
-  .bb__atc {
-    flex: 1;
+  .bb__express {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: -0.4rem;
+  }
+  .bb__wallet {
+    min-height: 3.3rem;
+    border: 0;
+    border-radius: var(--btn-r);
+    background: #5a31f4;
+    color: #fff;
+    font: 500 1rem/1 var(--pdp-font-b);
+    cursor: pointer;
+    transition: filter 0.2s;
+  }
+  .bb__wallet:hover {
+    filter: brightness(1.1);
+  }
+  .bb__wallet strong {
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .bb__more {
+    justify-self: center;
+    min-height: 2.75rem;
+    border: 0;
+    background: none;
+    color: var(--pdp-muted);
+    font: 500 0.85rem var(--pdp-font-b);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .bb__notify {
+    display: grid;
+    gap: 0.6rem;
+    padding: 1rem;
+    border-radius: var(--tile-r);
+    background: var(--tile-bg);
+    border: var(--tile-bd);
+  }
+  .bb__notify p {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.95rem;
+  }
+  .bb__notify-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+  }
+  .bb__notify-row .pdp-btn {
+    min-height: 3.25rem;
+    padding-inline: 1.1rem;
   }
   .bb__second {
     display: grid;
     gap: 0.4rem;
     text-align: center;
-    font-size: 0.82rem;
+    font-size: 0.85rem;
   }
   .bb__toast {
-    padding: 0.7rem 0.9rem;
-    border-radius: calc(var(--pdp-r) * 0.7);
-    background: color-mix(in oklab, var(--pdp-accent) 12%, var(--pdp-surface));
-    font-size: 0.88rem;
+    padding: 0.8rem 1rem;
+    border-radius: calc(var(--btn-r) * 0.8);
+    background: color-mix(in oklab, #16a34a 12%, var(--pdp-surface));
+    font-size: 0.9rem;
+    font-weight: 500;
   }
+
+  /* shipping */
   .bb__ship {
     display: grid;
-    gap: 0.35rem;
+    gap: 0.45rem;
     font-size: 0.85rem;
-    color: var(--pdp-muted);
+    font-weight: 600;
   }
   .bb__ship-bar {
-    display: block;
     height: 6px;
-    border-radius: 999px;
+    border-radius: 99px;
     background: var(--pdp-line);
     overflow: hidden;
   }
   .bb__ship-bar span {
     display: block;
     height: 100%;
+    border-radius: inherit;
     background: var(--pdp-accent);
-    transition: width 0.3s ease;
+    transition: width 0.4s var(--ease);
   }
-  .bb__urgency {
+  .bb__eta {
     display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: color-mix(in oklab, var(--pdp-accent) 45%, var(--pdp-ink));
+    gap: 0.6rem;
+    align-items: flex-start;
+    font-size: 0.92rem;
   }
-  .bb__info {
+  .bb__eta :global(svg) {
+    flex: none;
+    margin-top: 0.1rem;
+    color: var(--pdp-accent);
+  }
+
+  /* trust */
+  .bb__trust {
     display: grid;
-    border: 1px solid var(--pdp-line);
-    border-radius: var(--pdp-r);
-    background: var(--pdp-surface);
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
   }
-  .bb__info li {
+  .bb__trust li {
     display: flex;
-    gap: 0.75rem;
-    padding: 0.85rem 1rem;
-    font-size: 0.88rem;
-    line-height: 1.45;
+    gap: 0.55rem;
+    align-items: center;
+    padding: 0.7rem 0.75rem;
+    border-radius: calc(var(--tile-r) * 0.7);
+    background: var(--tile-bg);
+    border: var(--tile-bd);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.3;
   }
-  .bb__info li + li {
-    border-top: 1px solid var(--pdp-line);
-  }
-  .bb__info :global(.icon) {
+  .bb__trust :global(svg) {
     flex: none;
     color: var(--pdp-accent);
   }
-  .bb__info strong {
-    display: block;
-    font-size: 0.82rem;
+  .bb__acc :global(summary svg) {
+    color: var(--pdp-accent);
   }
-  .bb__trust {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
-    gap: 0.75rem;
-    padding-top: 0.25rem;
-  }
-  .bb__trust li {
-    display: grid;
-    justify-items: center;
-    gap: 0.35rem;
-    text-align: center;
-    font-size: 0.76rem;
-    font-weight: 550;
-    line-height: 1.3;
-    color: var(--pdp-muted);
-  }
-  .bb__trust :global(.icon) {
+
+  /* size guide popover: bottom sheet on phones, centred panel on desktop */
+  .sgp {
+    inset: auto 0 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 88dvh;
+    margin: 0;
+    padding: 0 1.25rem 1.5rem;
+    border: 0;
+    border-radius: 1.25rem 1.25rem 0 0;
+    background: var(--pdp-bg);
     color: var(--pdp-ink);
+    overflow-y: auto;
+    box-shadow: 0 -20px 60px -20px rgb(0 0 0 / 0.4);
+  }
+  .sgp::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+  .sgp__bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 0.75rem;
+    margin-bottom: 0.5rem;
+    background: var(--pdp-bg);
+    border-bottom: var(--rule);
+  }
+  .sgp :global(.sg__intro) {
+    position: static;
+  }
+  .sgp :global(.pdp-h2) {
+    font-size: 1.6rem;
+  }
+  @media (min-width: 64em) {
+    .bb {
+      padding-top: 0;
+      gap: 1.1rem;
+    }
+    .sgp {
+      inset: 0;
+      width: min(68rem, 92vw);
+      max-height: 86vh;
+      margin: auto;
+      padding: 0 2rem 2rem;
+      border-radius: 14px;
+    }
   }
 </style>

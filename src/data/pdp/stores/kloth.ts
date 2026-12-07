@@ -35,6 +35,7 @@ const kloth: PdpRevamp = {
     radius: 'sharp',
     wordmark: 'KloTH',
     wordmarkStyle: 'sans',
+    art: { direction: 'editorial', deep: '#3d3124', deepInk: '#f4f0e8', tint: '#ebe3d4' },
     announcement: {
       text: 'Hand-made & hand-dyed linen · Flat $14.90 delivery Australia-wide',
       verified: true,
@@ -51,12 +52,12 @@ const kloth: PdpRevamp = {
     images: [
       { n: 2, alt: 'Model in natural Gizelle linen palazzo pants with a striped linen top and round rattan bag, full length', role: 'packshot' },
       { n: 7, alt: 'Close-up of the natural linen: side pocket, soft stonewashed texture and wide leg', role: 'detail' },
-      { n: 6, alt: 'Full-length front view of the natural pants with hands in pockets, showing the wide leg to the floor', role: 'scale' },
+      { n: 8, alt: 'Natural pair folded flat, showing the elastic waist, drawstring tie and side pocket', role: 'detail' },
       { n: 3, alt: 'White Gizelle pants with a loose linen shirt and woven tote', role: 'in-use' },
-      { n: 1, alt: 'White Gizelle pants with a dusty-pink linen tee in a sunlit colonnade', role: 'lifestyle' },
-      { n: 5, alt: 'Natural pants styled under a long linen blazer with white sneakers', role: 'lifestyle' },
-      { recommend: 'On-model back view showing the elastic waist and pocket placement', role: 'back' },
-      { recommend: 'Colour card: all six colours folded side by side in daylight', role: 'contents' },
+      { n: 12, alt: 'Black Gizelle pants worn with a charcoal linen top and printed scarf', role: 'lifestyle' },
+      { n: 9, alt: 'Ginger Gizelle pants folded, showing the hand-dyed rust colour and elastic waist', role: 'contents' },
+      { n: 10, alt: 'Toffee Gizelle pants folded, showing the hand-dyed caramel colour and elastic waist', role: 'contents' },
+      { n: 11, alt: 'Azure Gizelle pants folded, showing the hand-dyed blue colour and elastic waist', role: 'contents' },
     ],
     options: [
       {
@@ -65,10 +66,10 @@ const kloth: PdpRevamp = {
         values: [
           { label: 'Natural', swatch: '#cbbfa8', image: 2 },
           { label: 'White', swatch: '#f4f2ec', image: 3 },
-          { label: 'Black', swatch: '#2b2b2b' },
-          { label: 'Ginger', swatch: '#b8733e' },
-          { label: 'Toffee', swatch: '#8a5f3c' },
-          { label: 'Azure', swatch: '#5f8fb5' },
+          { label: 'Black', swatch: '#2b2b2b', image: 12 },
+          { label: 'Ginger', swatch: '#b8733e', image: 9 },
+          { label: 'Toffee', swatch: '#8a5f3c', image: 10 },
+          { label: 'Azure', swatch: '#5f8fb5', image: 11 },
         ],
       },
       {
@@ -110,7 +111,7 @@ const kloth: PdpRevamp = {
     highlights: [
       '100% heavyweight linen, stonewashed super soft',
       'Elastic and tie waist with pockets',
-      'Wide, loose palazzo leg that flatters most shapes',
+      'Wide palazzo leg that flatters most shapes',
       'Hand-made and hand-dyed',
     ],
     summary:
@@ -137,6 +138,8 @@ const kloth: PdpRevamp = {
       { icon: 'truck', label: 'Metro delivery 2–5 days', verified: true },
       { icon: 'rotate-ccw', label: 'Wrong size? Credit within 5 days', verified: true },
     ],
+    eta: { min: 2, max: 7, verified: true },
+    express: { label: 'Shop Pay', verified: true },
   },
   modules: [
     {
@@ -151,7 +154,7 @@ const kloth: PdpRevamp = {
     },
     {
       kind: 'sizeGuide',
-      title: 'Find your size',
+      title: 'Find your Gizelle size',
       unit: 'cm',
       columns: ['KloTH size', 'AU size', 'Waist (relaxed)', 'Hip'],
       rows: [
@@ -167,20 +170,21 @@ const kloth: PdpRevamp = {
     {
       kind: 'story',
       eyebrow: 'What to wear it with',
-      title: 'Linen on linen, from beach lunch to dinner',
+      title: 'Linen on linen, lunch to dinner',
       body: 'Pair the Gizelle with the Jesse Blouse or the Sara Blouse, then overlay the Kathryn Blazer when the evening cools down.\n\nIn Natural or White it’s a summer uniform; in Black, Toffee or Ginger it carries straight into winter with a knit and sneakers.',
       image: 5,
       imageAlt: 'Natural Gizelle pants styled with a long linen blazer and white sneakers',
     },
     {
       kind: 'crossSell',
-      title: 'Complete the look',
+      title: 'Build the linen look',
       mode: 'bundle',
-      note: 'Styling pairs taken from the product description. Prices to be pulled from the catalogue.',
+      note: 'A KloTH blouse and blazer, as the description suggests, plus the slides and woven tote to finish it.',
       items: [
-        { title: 'Jesse Blouse', detail: 'Easy linen blouse' },
-        { title: 'Sara Blouse', detail: 'Alternative top pairing' },
-        { title: 'Kathryn Blazer', detail: 'Overlay for cooler days' },
+        { title: 'Jesse Linen Blouse', price: 139, detail: 'Vintage Garden floral print', image: 107, url: 'https://kloth.com.au/products/copy-of-jesse-linen-blouse-off-white' },
+        { title: 'Kathryn Linen Blazer', price: 220, detail: 'White linen', image: 102, url: 'https://kloth.com.au/products/kathryn-linen-blazer-natural-copy-1' },
+        { title: 'Jesse Suede Leather Slides', price: 179, detail: 'Crossover suede, 2 colours', image: 103, url: 'https://kloth.com.au/products/billie-suede-leather-slides-3-colours-copy' },
+        { title: 'Amara Leather Tote', price: 149, detail: 'Woven leather, natural tan', image: 104, url: 'https://kloth.com.au/products/canvas-and-leather-tote-copy' },
       ],
     },
     {
@@ -215,7 +219,12 @@ const kloth: PdpRevamp = {
         { title: 'Long on me', body: 'I’m 160 cm and they skim the floor in flats; perfect with a small heel.', name: 'Sample reviewer', meta: 'Size XS', rating: 4 },
       ],
     },
-    { kind: 'ugc', title: 'How you wear Gizelle', body: 'Tag @kloth_emporium to show your colour and styling.' },
+    {
+      kind: 'ugc',
+      title: 'How KloTH styles it',
+      body: 'Gizelle in White, Natural and Black, worn with tees, blazers and coats. Tag @kloth_emporium to show your colour and styling.',
+      images: [1, 5, 6, 13, 108],
+    },
     {
       kind: 'faq',
       title: 'Good to know',
@@ -228,6 +237,18 @@ const kloth: PdpRevamp = {
       ],
     },
   ],
+  signature: {
+    kind: 'lookbook',
+    eyebrow: 'How to wear Gizelle',
+    title: 'Natural linen, worn easy',
+    body: 'Hands in pockets, sneakers on: the pair you reach for every day.',
+    image: 6,
+    spots: [
+      { x: 34, y: 50, title: 'Hidden side pockets' },
+      { x: 55, y: 62, title: 'Heavyweight stonewashed linen' },
+      { x: 45, y: 80, title: 'Gizelle Linen Palazzo Pants, Natural', price: 198, url: 'https://kloth.com.au/products/gizelle-palazzo-pants' },
+    ],
+  },
   changes: [
     {
       area: 'Variant picker',
@@ -245,8 +266,8 @@ const kloth: PdpRevamp = {
     {
       area: 'Gallery',
       before: '18 images in default order: the PDP opens on a black outfit, colours are mixed throughout, one shows an olive pair that isn’t in the selector, and Ginger/Toffee/Azure photos are the last three.',
-      after: 'A curated sequence (front, fabric detail, full length, then styled looks), with each swatch linked to its photo and slots for a back view and a six-colour card.',
-      why: 'Showing a colour you can’t buy causes disappointment and support emails. Each swatch should show the colour you’re choosing.',
+      after: 'A curated sequence (front, fabric detail, the elastic tie waist laid flat, then styled looks) drawn from the 18 existing photos, with every colour swatch linked to a real photo of that colour and the olive pair left out.',
+      why: 'Showing a colour you can’t buy causes disappointment and support emails. Each swatch should show the colour you’re choosing. A back view on the model would further answer fit questions in a future shoot.',
       evidence: 'grip.tools: the first image carries the most weight and must answer “what is it” at thumbnail size.',
     },
     {
@@ -277,7 +298,7 @@ const kloth: PdpRevamp = {
     {
       area: 'Social proof',
       before: 'No reviews or customer photos anywhere on the PDP.',
-      after: 'Reviews that mention size and height, plus a UGC strip from Instagram tags.',
+      after: 'Reviews that mention size and height, plus a photo wall of KloTH’s own styled looks, ready to swap in tagged customer photos.',
       why: 'A $198 pair of linen pants is a considered purchase; peer proof on fit and softness closes the gap.',
       evidence: 'Spiegel Research Center: a product with 5 reviews is 270% more likely to be bought than one with none.',
     },

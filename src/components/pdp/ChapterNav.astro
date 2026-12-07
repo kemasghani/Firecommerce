@@ -1,0 +1,79 @@
+---
+/**
+ * Chapter nav: a sticky pill rail that lets shoppers jump straight to the answer they came for
+ * (size, specs, reviews, FAQ) instead of scrolling a long PDP. Plain anchors without JS; pdp.ts marks
+ * the chapter in view (aria-current) and keeps the active pill scrolled into the rail on phones.
+ */
+interface Props {
+  items: { id: string; label: string }[];
+}
+const { items } = Astro.props;
+---
+
+<nav class="cn" aria-label="On this page" data-chapters>
+  <div class="pdp-wrap">
+    <ol class="cn__list" role="list">
+      {
+        items.map((it) => (
+          <li>
+            <a href={`#${it.id}`}>{it.label}</a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</nav>
+
+<style>
+  .cn {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: color-mix(in oklab, var(--pdp-bg) 88%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-block: var(--rule);
+  }
+  .cn__list {
+    display: flex;
+    gap: 0.35rem;
+    padding-block: 0.5rem;
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-padding-inline: 1.25rem;
+  }
+  .cn__list::-webkit-scrollbar {
+    display: none;
+  }
+  .cn a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--pdp-muted);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .cn a:hover {
+    color: var(--pdp-ink);
+  }
+  .cn a[aria-current='true'] {
+    background: var(--pdp-ink);
+    color: var(--pdp-bg);
+  }
+  @media (min-width: 64em) {
+    .cn__list {
+      justify-content: center;
+      margin-inline: 0;
+      padding-inline: 0;
+    }
+  }
+</style>

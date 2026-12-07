@@ -1,17 +1,22 @@
 ---
+/** FAQ: accordions (native <details>), first one open; heading column sticks on desktop. */
+import { eyebrows } from '../layout';
 import type { Module } from '@/data/pdp/types';
 type Props = Extract<Module, { kind: 'faq' }>;
 const { title, items } = Astro.props;
 ---
 
 <div class="faq">
-  <div class="pdp-head"><p class="pdp-eyebrow">Questions</p><h2 class="pdp-h2">{title}</h2></div>
+  <div class="pdp-head">
+    <p class="pdp-eyebrow">{eyebrows.faq}</p>
+    <h2 class="pdp-h2">{title}</h2>
+  </div>
   <div class="faq__list">
     {
-      items.map((f, i) => (
-        <details open={i === 0}>
-          <summary>{f.q}</summary>
-          <p>{f.a}</p>
+      items.map((it, i) => (
+        <details class="pdp-acc" open={i === 0} name="faq">
+          <summary>{it.q}</summary>
+          <p class="pdp-acc__body">{it.a}</p>
         </details>
       ))
     }
@@ -19,43 +24,22 @@ const { title, items } = Astro.props;
 </div>
 
 <style>
-  .faq {
-    display: grid;
-    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
-    gap: clamp(1.5rem, 4vw, 4rem);
+  .faq summary {
+    font-size: 1.02rem;
   }
-  .faq__list details {
-    border-bottom: 1px solid var(--pdp-line);
-  }
-  .faq__list summary {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1.15rem 0;
-    font-weight: 600;
-    cursor: pointer;
-    list-style: none;
-  }
-  .faq__list summary::-webkit-details-marker {
-    display: none;
-  }
-  .faq__list summary::after {
-    content: '+';
-    font-size: 1.3rem;
-    line-height: 1;
-    transition: rotate 0.2s;
-  }
-  .faq__list details[open] summary::after {
-    rotate: 45deg;
-  }
-  .faq__list p {
-    padding-bottom: 1.15rem;
-    max-width: 44rem;
-    opacity: 0.88;
-  }
-  @media (max-width: 800px) {
+  @media (min-width: 64em) {
     .faq {
-      grid-template-columns: 1fr;
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr);
+      gap: clamp(2.5rem, 5vw, 5rem);
+      align-items: start;
+    }
+    .faq .pdp-head {
+      position: sticky;
+      top: 5rem;
+    }
+    .faq summary {
+      font-size: 1.1rem;
     }
   }
 </style>

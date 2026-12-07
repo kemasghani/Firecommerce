@@ -1,75 +1,196 @@
 ---
-import Icon from '@/components/ui/Icon.astro';
+/**
+ * Size guide with a size finder: the shopper picks a measurement and types theirs; the closest row lights
+ * up and is announced. Works as a plain table without JS. Cells may be numbers, fractions (33½) or ranges (86–90).
+ */
 import FactText from '../FactText.astro';
+import { eyebrows } from '../layout';
 import type { Module } from '@/data/pdp/types';
 type Props = Extract<Module, { kind: 'sizeGuide' }>;
 const { title, unit, columns, rows, fitNote, modelNote } = Astro.props;
+// Measurement columns the finder can match on: any column (after the size column) with a number in every row.
+const numeric = (s: string) => /\d/.test(s);
+const measures = columns.map((c, i) => ({ c, i })).filter(({ i }) => i > 0 && rows.every((r) => numeric(r[i] ?? '')));
 ---
 
 <div class="sg">
-  <div class="pdp-head">
-    <p class="pdp-eyebrow"><Icon name="ruler" size={14} /> Fit & sizing</p>
-    <h2 class="pdp-h2">{title}</h2>
-    {fitNote && <p class="pdp-muted">{fitNote}</p>}
-    {modelNote && <p class="pdp-muted"><FactText fact={modelNote} /></p>}
+  <div class="sg__intro">
+    <div class="pdp-head">
+      <p class="pdp-eyebrow">{eyebrows.sizeGuide}</p>
+      <h2 class="pdp-h2">{title}</h2>
+      {fitNote && <p class="pdp-lead">{fitNote}</p>}
+    </div>
+    {modelNote && <p class="sg__model"><FactText fact={modelNote} /></p>}
+    {
+      measures.length > 0 && (
+        <div class="sg__finder pdp-tile" data-sizefinder>
+          <p class="sg__finder-title">Find your size</p>
+          <div class="sg__fields">
+            <label class="pdp-field">
+              <span>Measure</span>
+              <select class="pdp-input" data-sf-col>
+                {measures.map((m) => (
+                  <option value={m.i}>{m.c}</option>
+                ))}
+              </select>
+            </label>
+            <label class="pdp-field">
+              <span>Yours ({unit})</span>
+              <input class="pdp-input" type="number" inputmode="decimal" step="0.5" min="0" placeholder="e.g. 34" data-sf-val />
+            </label>
+          </div>
+          <p class="sg__result" role="status" data-sf-out>Enter a measurement to see your size.</p>
+        </div>
+      )
+    }
   </div>
-  <div class="sg__scroll" tabindex="0" role="region" aria-label={`${title} (${unit})`}>
-    <table>
-      <caption class="visually-hidden">{title}, measurements in {unit}</caption>
+  <div class="sg__table-wrap">
+    <table class="sg__table">
+      <caption class="visually-hidden">{title} ({unit})</caption>
       <thead>
         <tr>{columns.map((c) => <th scope="col">{c}</th>)}</tr>
       </thead>
       <tbody>
         {
           rows.map((r) => (
-            <tr>
+            <tr data-sf-row>
               {r.map((cell, i) => (i === 0 ? <th scope="row">{cell}</th> : <td>{cell}</td>))}
             </tr>
           ))
         }
       </tbody>
     </table>
+    <p class="pdp-label sg__unit">Measurements in {unit}</p>
   </div>
-  <p class="pdp-muted sg__unit">Measurements in {unit}.</p>
 </div>
 
+<script>
+  const num = (s: string) => {
+    const t = s.replace(/½/g, '.5').replace(/¼/g, '.25').replace(/¾/g, '.75');
+    const n = (t.match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+    return n.length ? [Math.min(...n), Math.max(...n)] : null;
+  };
+  document.querySelectorAll<HTMLElement>('[data-sizefinder]').forEach((box) => {
+    const root = box.closest('.sg')!;
+    const col = box.querySelector<HTMLSelectElement>('[data-sf-col]')!;
+    const val = box.querySelector<HTMLInputElement>('[data-sf-val]')!;
+    const out = box.querySelector<HTMLElement>('[data-sf-out]')!;
+    const rows = [...root.querySelectorAll<HTMLTableRowElement>('[data-sf-row]')];
+    const run = () => {
+      rows.forEach((r) => r.removeAttribute('aria-current'));
+      const v = parseFloat(val.value);
+      if (!(v > 0)) return void (out.textContent = 'Enter a measurement to see your size.');
+      const i = Number(col.value);
+      let best: HTMLTableRowElement | undefined;
+      let gap = Infinity;
+      rows.forEach((r) => {
+        const range = num(r.cells[i]?.textContent ?? '');
+        if (!range) return;
+        const d = v < range[0] ? range[0] - v : v > range[1] ? v - range[1] : 0;
+        if (d < gap) [gap, best] = [d, r];
+      });
+      if (!best) return;
+      best.setAttribute('aria-current', 'true');
+      const size = best.cells[0]!.textContent;
+      out.innerHTML = '';
+      out.append('Your closest size: ', Object.assign(document.createElement('strong'), { textContent: size }));
+      if (gap > 0) out.append(' (between sizes: check the fit note)');
+    };
+    col.addEventListener('change', run);
+    val.addEventListener('input', run);
+  });
+</script>
+
 <style>
-  .sg__scroll {
+  .sg {
+    display: grid;
+    gap: 2rem;
+  }
+  .sg__intro .pdp-head {
+    margin-bottom: 1.25rem;
+  }
+  .sg__model {
+    margin-bottom: 1.25rem;
+    color: var(--pdp-muted);
+    font-size: 0.92rem;
+  }
+  .sg__finder {
+    display: grid;
+    gap: 0.9rem;
+  }
+  .sg__finder-title {
+    font-family: var(--pdp-font-h);
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+  .sg__fields {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 0.6rem;
+  }
+  .sg__result {
+    font-size: 0.95rem;
+    color: var(--pdp-muted);
+    min-height: 1.5em;
+  }
+  .sg__result :global(strong) {
+    color: var(--pdp-ink);
+    font-size: 1.1rem;
+  }
+  .sg__table-wrap {
     overflow-x: auto;
-    border: 1px solid var(--pdp-line);
-    border-radius: var(--pdp-r);
-    background: var(--pdp-surface);
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
   }
-  .sg table {
+  .sg__table {
     width: 100%;
-    min-width: 32rem;
+    min-width: 20rem;
     border-collapse: collapse;
-    font-size: 0.9rem;
     font-variant-numeric: tabular-nums;
+    font-size: 0.95rem;
   }
-  .sg th,
-  .sg td {
-    padding: 0.75rem 1rem;
+  .sg__table th,
+  .sg__table td {
+    padding: 0.8rem 0.6rem;
     text-align: center;
-    border-bottom: 1px solid var(--pdp-line);
+    border-bottom: var(--rule);
   }
-  .sg thead th {
-    font-weight: 650;
-    background: color-mix(in oklab, var(--pdp-accent) 8%, var(--pdp-surface));
+  .sg__table thead th {
+    font: 600 0.72rem/1.2 var(--pdp-font-l);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--pdp-muted);
+    border-bottom: 1.5px solid var(--pdp-ink);
   }
-  .sg tbody th {
-    font-weight: 650;
+  .sg__table tbody th {
+    font-weight: 700;
+    text-align: left;
   }
-  .sg tbody tr:last-child > * {
-    border-bottom: 0;
+  .sg__table tr {
+    transition: background-color 0.25s;
+  }
+  .sg__table tr[aria-current='true'] {
+    background: color-mix(in oklab, var(--pdp-accent) 16%, transparent);
+  }
+  .sg__table tr[aria-current='true'] th {
+    color: var(--pdp-accent);
   }
   .sg__unit {
-    margin-top: 0.6rem;
-    font-size: 0.8rem;
+    margin-top: 0.75rem;
   }
-  .sg .pdp-eyebrow {
-    display: inline-flex;
-    gap: 0.35rem;
-    align-items: center;
+  @media (min-width: 52em) {
+    .sg {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: clamp(2.5rem, 5vw, 5rem);
+      align-items: start;
+    }
+    .sg__intro {
+      position: sticky;
+      top: 5rem;
+    }
+    .sg__table-wrap {
+      margin: 0;
+      padding: 0;
+    }
   }
 </style>

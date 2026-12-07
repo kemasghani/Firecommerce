@@ -1,0 +1,61 @@
+---
+/**
+ * The brand's signature set piece (see `Signature` in types.ts): copy on one side, the tool on the other.
+ * One wrapper, six kinds; each kind owns its markup and its own small script.
+ */
+import EventPlanner from './EventPlanner.astro';
+import FitCheck from './FitCheck.astro';
+import Dossier from './Dossier.astro';
+import Lookbook from './Lookbook.astro';
+import GiftNote from './GiftNote.astro';
+import Nutrition from './Nutrition.astro';
+import type { Currency, Signature } from '@/data/pdp/types';
+interface Props {
+  sig: Signature;
+  slug: string;
+  currency: Currency;
+}
+const { sig, slug, currency } = Astro.props;
+const body = 'body' in sig ? sig.body : undefined;
+---
+
+<div class:list={['sig', `sig--${sig.kind}`]}>
+  <div class="sig__copy">
+    <p class="pdp-eyebrow">{sig.eyebrow}</p>
+    <h2 class="pdp-h2 sig__title">{sig.title}</h2>
+    {body && <p class="pdp-lead">{body}</p>}
+  </div>
+  <div class="sig__tool">
+    {sig.kind === 'eventPlanner' && <EventPlanner {...sig} />}
+    {sig.kind === 'fitCheck' && <FitCheck {...sig} slug={slug} />}
+    {sig.kind === 'dossier' && <Dossier {...sig} slug={slug} />}
+    {sig.kind === 'lookbook' && <Lookbook {...sig} slug={slug} currency={currency} />}
+    {sig.kind === 'giftNote' && <GiftNote {...sig} slug={slug} />}
+    {sig.kind === 'nutrition' && <Nutrition {...sig} slug={slug} />}
+  </div>
+</div>
+
+<style>
+  .sig {
+    display: grid;
+    gap: 2rem;
+  }
+  .sig__copy {
+    display: grid;
+    gap: 0.9rem;
+    align-content: start;
+  }
+  .sig__title {
+    font-size: clamp(2.1rem, 1.4rem + 3vw, 3.6rem);
+  }
+  @media (min-width: 64em) {
+    .sig {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: clamp(3rem, 6vw, 6rem);
+      align-items: center;
+    }
+    .sig--lookbook {
+      grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    }
+  }
+</style>

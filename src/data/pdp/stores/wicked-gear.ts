@@ -34,7 +34,8 @@ const wickedGear: PdpRevamp = {
     },
     radius: 'soft',
     wordmark: 'Wicked Gear',
-    wordmarkStyle: 'caps',
+    wordmarkStyle: 'condensed',
+    art: { direction: 'arena', deep: '#161214', deepInk: '#f6f4f1', tint: '#ede7df' },
     announcement: { text: 'Built to ride · 30-day returns · Pay in 4 with Shop Pay', verified: true, source: 'Announcement bar + /policies/refund-policy + PDP' },
     nav: ['Men', 'Women', 'Leather bags & panniers', 'Clearance specials'],
   },
@@ -46,9 +47,10 @@ const wickedGear: PdpRevamp = {
     currency: 'AUD',
     images: [
       { n: 1, alt: 'Rollers Harley black suede 3-eye desert boot with black ripple sole and white stitch-down welt, three-quarter side view', role: 'packshot' },
-      { recommend: 'Detail: the ripple sole tread and white stitch-down welt, shot from below at an angle', role: 'detail' },
-      { recommend: 'On-foot: the boots worn with jeans, rider standing beside a motorcycle', role: 'in-use' },
-      { recommend: 'Back and top-down view: suede heel counter and the 3-eyelet lacing', role: 'back' },
+      { n: 201, alt: 'Graphic: close-up of the ripple sole tread and white stitch-down welt, cropped from the product photo', role: 'detail', designed: true },
+      { n: 202, alt: 'Graphic: Harley features: oil, acid and slip resistant ripple sole, full suede upper, stitch-down construction, 3-eye lacing', role: 'infographic', designed: true },
+      { n: 203, alt: 'Graphic: size chart from AU 6 to 13 with US, EU and foot length in cm', role: 'scale', designed: true },
+      { n: 204, alt: 'Graphic: rated 4.96 from 25 reviews, 30-day returns on unworn pairs, men’s AU sizes 6 to 13', role: 'infographic', designed: true },
     ],
     options: [
       {
@@ -78,10 +80,10 @@ const wickedGear: PdpRevamp = {
     ],
     rating: { average: 4.96, count: 25, source: 'wickedgear.net.au' },
     highlights: [
-      'Original Rollers ripple sole: oil, acid and slip resistant',
+      'Ripple sole: oil, acid & slip resistant',
       'Full leather suede upper',
-      'Genuine stitch-down construction for extra support',
-      'Australian sizing, with the US size on every option',
+      'Genuine stitch-down construction',
+      'AU sizing, US size on every option',
     ],
     summary:
       'An Aussie classic icon: the original ripple-sole desert boot by Rollers, in black suede, with stitch-down construction that ties upper and sole together for extra support.',
@@ -90,6 +92,8 @@ const wickedGear: PdpRevamp = {
   },
   buyBox: {
     ctaLabel: 'Add to cart',
+    eta: { min: 2, max: 7, verified: false },
+    express: { label: 'Shop Pay', verified: true },
     quantity: false,
     instalments: { provider: 'Shop Pay', count: 4, verified: true },
     delivery: { text: 'Ships tracked from our Balcatta (WA) warehouse; most orders arrive in 2–7 business days.', verified: false },
@@ -134,14 +138,14 @@ const wickedGear: PdpRevamp = {
     {
       kind: 'story',
       eyebrow: 'An Aussie classic',
-      title: 'The ripple sole, the way you remember it',
+      title: 'Ripples, the way you remember',
       body: 'Desert boots on a ripple sole were everywhere in the 70s, and Rollers still makes them the same way: suede upper, stitched-down welt, that unmistakable saw-tooth tread.\n\nWear them on the bike, to the pub or to work. Black suede goes with denim, workwear and everything in between.',
       image: 1,
       imageAlt: 'Black suede Rollers desert boot on its ripple sole',
     },
     {
       kind: 'specs',
-      title: 'Specifications',
+      title: 'The build, in detail',
       groups: [
         {
           name: 'Boot',
@@ -164,7 +168,7 @@ const wickedGear: PdpRevamp = {
     },
     {
       kind: 'reviews',
-      title: 'Rated 4.96 out of 5 by 25 customers',
+      title: 'Rated 4.96 by 25 customers',
       samples: [
         { title: 'Just like my old pair', body: 'Same saw-tooth sole and soft suede I had years ago. Comfortable from day one and solid on the bike.', name: 'Sample reviewer', meta: '9 AU / 10 US', rating: 5 },
         { title: 'Good grip, well made', body: 'The stitching is neat and the sole grips on a wet garage floor. Sizing was spot on.', name: 'Sample reviewer', meta: '10 AU / 11 US', rating: 5 },
@@ -176,13 +180,18 @@ const wickedGear: PdpRevamp = {
       title: 'Same ripple sole, different style',
       mode: 'addons',
       items: [
-        { title: 'Rollers Leather Desert Boot, Black', price: 169.99, detail: 'Smooth leather upper' },
-        { title: 'Rollers Black Suede Pull-On Boot', price: 169.99, detail: 'Elastic sides, no laces' },
-        { title: 'Rollers Black Leather Slip-On Boot', price: 169.99, detail: 'Leather pull-on' },
-        { title: 'Rollers Ducatti Brown Suede Pull-On Boot', price: 169.99, detail: 'Brown suede' },
+        { title: 'Rollers Leather Desert Boot, Black', price: 169.99, detail: 'Smooth leather, 3-eye lace-up', image: 101, url: 'https://wickedgear.net.au/products/genuine-rollers-leather-desert-boot-with-ripple-sole-black_255460726736_' },
+        { title: 'Rollers Black Suede Pull-On Boot', price: 169.99, detail: 'Elastic sides, no laces', image: 102, url: 'https://wickedgear.net.au/products/genuine-rollers-ripple-sole-black-suede-pull-on-boot' },
+        { title: 'Rollers Black Leather Slip-On Boot', price: 169.99, detail: 'Leather pull-on', image: 103, url: 'https://wickedgear.net.au/products/genuine-rollers-ripple-sole-black-leather-pull-on-boot' },
+        { title: 'Rollers Ducatti Brown Suede Pull-On Boot', price: 169.99, detail: 'Brown suede pull-on', image: 104, url: 'https://wickedgear.net.au/products/genuine-rollers-ripple-sole-brown-suede-pull-on-boot' },
       ],
     },
-    { kind: 'ugc', title: 'Show us your DBs', body: 'A strip of customer photos: ripples on the bike, at work and out on the town. The review app already supports photo reviews, so ask for one in the post-purchase email.' },
+    {
+      kind: 'ugc',
+      title: 'Boots on the bike',
+      body: 'How Wicked Gear boots get worn: a ripple-sole desert boot on a timber floor, and riding boots on the pegs and on the street.',
+      images: [113, 115, 116, 117, 118],
+    },
     {
       kind: 'faq',
       title: 'Before you order',
@@ -195,6 +204,19 @@ const wickedGear: PdpRevamp = {
       ],
     },
   ],
+  signature: {
+    kind: 'lookbook',
+    eyebrow: 'Up close',
+    title: 'Every detail of the Harley',
+    body: 'Black suede, white welt, saw-tooth tread. Tap a point to see how it’s built.',
+    image: 1,
+    spots: [
+      { x: 45, y: 41, title: '3-eye lace-up desert boot' },
+      { x: 22, y: 45, title: 'Full leather suede upper' },
+      { x: 56, y: 68, title: 'Genuine stitch-down welt' },
+      { x: 38, y: 77, title: 'Ripple sole: oil, acid and slip resistant' },
+    ],
+  },
   changes: [
     {
       area: 'Title & above the fold',
@@ -213,8 +235,8 @@ const wickedGear: PdpRevamp = {
     {
       area: 'Gallery',
       before: 'One studio photo of the boot. No sole close-up, no on-foot shot, no back view.',
-      after: 'The packshot stays first (not lazy-loaded), followed by shot-list slots for the ripple sole, on-foot with a bike, and back/lacing views.',
-      why: 'Buyers of boots want to see the sole and how they look on. One photo leaves those questions unanswered.',
+      after: 'The packshot stays first (not lazy-loaded), followed by four designed graphics built from it and the store’s own data: a ripple-sole close-up, a features card, an AU/US/EU size chart and the 4.96-star rating with 30-day returns. Below the fold, a strip of the store’s own on-foot riding photos.',
+      why: 'Buyers of boots want to see the sole, the fit and how boots look on. A real shoot (sole, on-foot, back view) would close the gap further; until then the graphics answer those questions with facts the store already has.',
       evidence: 'Nightjar 2026: 21% of Shopify products show only one photo; Amazon recommends at least 6 images. Baymard: 23% of sites lack on-model images for wearables.',
     },
     {

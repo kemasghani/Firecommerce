@@ -1,0 +1,141 @@
+---
+/**
+ * "Will it arrive in time?": the shopper enters their date; we count back the store's real lead time
+ * (+ a buffer, e.g. alterations) in business days and show the order-by date as a timeline.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import FactText from '../FactText.astro';
+import type { Signature } from '@/data/pdp/types';
+type Props = Extract<Signature, { kind: 'eventPlanner' }>;
+const { dateLabel, leadDays, bufferDays = 0, bufferLabel, source } = Astro.props;
+---
+
+<div class="ev pdp-tile" data-planner data-lead={leadDays[1]} data-buffer={bufferDays}>
+  <label class="pdp-field">
+    <span>{dateLabel}</span>
+    <input class="pdp-input ev__date" type="date" data-ev-date />
+  </label>
+  <ol class="ev__line" role="list">
+    <li>
+      <Icon name="bag" size={18} />
+      <span class="pdp-label">Order by</span>
+      <strong data-ev-order>Pick your date</strong>
+    </li>
+    <li>
+      <Icon name="truck" size={18} />
+      <span class="pdp-label">With you by</span>
+      <strong data-ev-arrive>{leadDays[0]}–{leadDays[1]} business days after ordering</strong>
+    </li>
+    {
+      bufferDays > 0 && (
+        <li>
+          <Icon name="scissors" size={18} />
+          <span class="pdp-label">{bufferLabel ?? 'Buffer'}</span>
+          <strong>{bufferDays} days to spare</strong>
+        </li>
+      )
+    }
+    <li>
+      <Icon name="sparkle" size={18} />
+      <span class="pdp-label">{dateLabel}</span>
+      <strong data-ev-event>Your date</strong>
+    </li>
+  </ol>
+  <p class="ev__verdict" role="status" data-ev-out></p>
+  <p class="ev__src"><FactText fact={source} /></p>
+</div>
+
+<script>
+  const fmt = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+  const backBusiness = (d: Date, n: number) => {
+    const x = new Date(d);
+    while (n > 0) {
+      x.setDate(x.getDate() - 1);
+      if (x.getDay() % 6) n--;
+    }
+    return x;
+  };
+  document.querySelectorAll<HTMLElement>('[data-planner]').forEach((box) => {
+    const input = box.querySelector<HTMLInputElement>('[data-ev-date]')!;
+    const $ = (k: string) => box.querySelector<HTMLElement>(`[data-ev-${k}]`)!;
+    const lead = Number(box.dataset.lead);
+    const buffer = Number(box.dataset.buffer);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    input.min = today.toISOString().slice(0, 10);
+    input.addEventListener('change', () => {
+      if (!input.value) return;
+      const event = new Date(`${input.value}T00:00:00`);
+      const arrive = new Date(event);
+      arrive.setDate(arrive.getDate() - buffer);
+      const order = backBusiness(arrive, lead);
+      const days = Math.round((order.getTime() - today.getTime()) / 864e5);
+      $('event').textContent = fmt(event);
+      $('arrive').textContent = fmt(arrive);
+      $('order').textContent = fmt(order);
+      box.dataset.state = days >= 7 ? 'ok' : days >= 0 ? 'soon' : 'late';
+      $('out').textContent =
+        days >= 7
+          ? `You have ${days} days to order. Plenty of time.`
+          : days >= 0
+            ? `Order in the next ${days || 'few'} ${days === 1 ? 'day' : 'days'} to be safe.`
+            : 'That’s tight for standard timing: message the store before you order and they’ll check what’s possible.';
+    });
+  });
+</script>
+
+<style>
+  .ev {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .ev__date {
+    font-size: 1.1rem;
+  }
+  .ev__line {
+    display: grid;
+    gap: 0;
+  }
+  .ev__line li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    grid-template-areas: 'icon label' 'icon value';
+    column-gap: 0.75rem;
+    padding-block: 0.65rem;
+  }
+  .ev__line li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 1.25rem;
+    top: 3rem;
+    bottom: -0.6rem;
+    border-left: 1px dashed var(--pdp-line);
+  }
+  .ev__line :global(svg) {
+    grid-area: icon;
+    box-sizing: content-box;
+    padding: 0.55rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--pdp-accent) 20%, transparent);
+    color: var(--pdp-ink);
+  }
+  .ev__line .pdp-label {
+    grid-area: label;
+  }
+  .ev__line strong {
+    grid-area: value;
+    font-size: 1.05rem;
+  }
+  .ev__verdict {
+    font-weight: 600;
+    min-height: 1.5em;
+  }
+  .ev[data-state='late'] .ev__verdict {
+    color: #fbbf24;
+  }
+  .ev__src {
+    font-size: 0.82rem;
+    color: var(--pdp-muted);
+  }
+</style>

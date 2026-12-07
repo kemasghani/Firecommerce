@@ -1,11 +1,11 @@
 ---
-import { ratingText } from '@/data/pdp/format';
 /**
- * Review module. Real rating summary only if scraped from the live store (product.rating).
- * Sample cards are design placeholders and are always labelled as such: we never present invented
- * reviews as real customer reviews.
+ * Reviews. A real rating summary only if read from the live store (product.rating). Sample cards are design
+ * placeholders and always labelled: we never present invented reviews as real customer reviews.
  */
 import Icon from '@/components/ui/Icon.astro';
+import { ratingText } from '@/data/pdp/format';
+import { eyebrows } from '../layout';
 import type { Module, Product } from '@/data/pdp/types';
 type Props = Extract<Module, { kind: 'reviews' }> & { rating?: Product['rating'] };
 const { title, samples, rating } = Astro.props;
@@ -14,35 +14,47 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(
 
 <div class="rv">
   <div class="rv__summary">
-    <h2 class="pdp-h2">{title}</h2>
+    <div class="pdp-head">
+      <p class="pdp-eyebrow">{eyebrows.reviews}</p>
+      <h2 class="pdp-h2">{title}</h2>
+    </div>
     {
       rating ? (
         <div class="rv__score">
-          <p class="rv__avg">{ratingText(rating.average)}</p>
-          <p class="pdp-stars" role="img" aria-label={`${ratingText(rating.average)} out of 5 stars`}>
-            {stars(rating.average).map((on) => (
-              <Icon name="star" size={18} class={on ? '' : 'rv__off'} />
-            ))}
-          </p>
-          <p class="pdp-muted">Based on {rating.count.toLocaleString('en-US')} reviews on {rating.source}</p>
+          <p class="rv__avg pdp-num">{ratingText(rating.average)}</p>
+          <div>
+            <p class="pdp-stars" role="img" aria-label={`${ratingText(rating.average)} out of 5 stars`}>
+              {stars(rating.average).map((on) => (
+                <Icon name="star" size={20} class={on ? '' : 'rv__off'} />
+              ))}
+            </p>
+            <p class="pdp-muted">
+              {rating.count.toLocaleString('en-US')} reviews on {rating.source}
+            </p>
+          </div>
         </div>
       ) : (
-        <p class="pdp-muted">No reviews show on this product page yet. Collecting photo reviews (Judge.me, Okendo, Yotpo) with a post-delivery email is one of the recommendations.</p>
+        <p class="pdp-muted rv__none">
+          No reviews show on this product page yet. Collecting photo reviews (Judge.me, Okendo, Yotpo) with a post-delivery email is one of the recommendations.
+        </p>
       )
     }
-    <p><span class="pdp-note">Sample cards below are placeholder copy, not real customer reviews</span></p>
+    <button type="button" class="pdp-btn pdp-btn--ghost rv__write" data-review-write>
+      <Icon name="star" size={16} /> Write a review
+    </button>
+    <p><span class="pdp-note">Sample cards are placeholder copy, not real customer reviews</span></p>
   </div>
-  <ul class="rv__list" role="list">
+  <ul class="rv__list pdp-rail" role="list">
     {
       samples.map((s) => (
-        <li class="rv__card">
+        <li class="rv__card pdp-tile">
           <p class="pdp-stars" role="img" aria-label={`${s.rating} out of 5 stars`}>
             {stars(s.rating).map((on) => (
-              <Icon name="star" size={14} class={on ? '' : 'rv__off'} />
+              <Icon name="star" size={15} class={on ? '' : 'rv__off'} />
             ))}
           </p>
-          <h3>{s.title}</h3>
-          <p>{s.body}</p>
+          <h3>“{s.title}”</h3>
+          <p class="rv__body">{s.body}</p>
           <p class="rv__who">
             <span class="rv__sample">Sample</span> {s.name}
             {s.meta && <span class="pdp-muted"> · {s.meta}</span>}
@@ -56,54 +68,58 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(
 <style>
   .rv {
     display: grid;
-    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
-    gap: clamp(1.5rem, 4vw, 4rem);
-    align-items: start;
+    gap: 2rem;
   }
   .rv__summary {
     display: grid;
-    gap: 1rem;
-    position: sticky;
-    top: 1.5rem;
+    gap: 1.1rem;
+    align-content: start;
+    justify-items: start;
+  }
+  .rv__summary .pdp-head {
+    margin-bottom: 0;
   }
   .rv__score {
-    display: grid;
-    gap: 0.3rem;
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
   }
   .rv__avg {
-    font-family: var(--pdp-font-h);
-    font-size: 3.4rem;
-    font-weight: 700;
-    line-height: 1;
+    font-size: clamp(3.4rem, 2.6rem + 3vw, 5rem);
+    color: var(--pdp-ink);
+    letter-spacing: -0.03em;
   }
   .rv :global(.rv__off) {
     opacity: 0.22;
   }
+  .rv__none {
+    max-width: 30rem;
+  }
+  .rv__write {
+    min-height: 2.9rem;
+    padding: 0.5rem 1.15rem;
+    font-size: 0.92rem;
+  }
   .rv__list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-    gap: 1rem;
+    grid-auto-columns: min(84%, 21rem);
   }
   .rv__card {
     display: grid;
+    gap: 0.6rem;
     align-content: start;
-    gap: 0.55rem;
-    padding: 1.4rem;
-    background: var(--pdp-surface);
-    border: 1px dashed var(--pdp-line);
-    border-radius: var(--pdp-r);
   }
   .rv__card h3 {
-    font-family: var(--pdp-font-b);
-    font-size: 1rem;
-    font-weight: 650;
+    font-size: 1.15rem;
+    line-height: 1.3;
   }
-  .rv__card > p:not(.pdp-stars):not(.rv__who) {
-    font-size: 0.93rem;
-    opacity: 0.88;
+  .rv__body {
+    color: var(--pdp-muted);
+    font-size: 0.95rem;
   }
   .rv__who {
-    font-size: 0.82rem;
+    margin-top: auto;
+    padding-top: 0.6rem;
+    font-size: 0.85rem;
     font-weight: 600;
   }
   .rv__sample {
@@ -113,15 +129,25 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < Math.round(
     border-radius: 4px;
     background: var(--pdp-line);
     font-size: 0.66rem;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
-  @media (max-width: 800px) {
+  @media (min-width: 64em) {
     .rv {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
+      gap: clamp(2.5rem, 5vw, 4.5rem);
     }
     .rv__summary {
-      position: static;
+      position: sticky;
+      top: 5rem;
+    }
+    .rv__list {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      gap: 1rem;
     }
   }
 </style>

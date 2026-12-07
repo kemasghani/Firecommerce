@@ -1,45 +1,59 @@
 ---
+/** Proof numbers on a deep band. Unverified numbers carry the confirmation marker. */
+import { eyebrows } from '../layout';
 import type { Module } from '@/data/pdp/types';
 type Props = Extract<Module, { kind: 'stats' }>;
 const { items } = Astro.props;
 ---
 
-<dl class="stats">
+<p class="pdp-eyebrow st__eyebrow">{eyebrows.stats}</p>
+<dl class="st" style={`--n:${items.length}`}>
   {
     items.map((s) => (
-      <div class="stats__item">
-        <dt class="stats__v">
+      <div class="st__item pdp-reveal">
+        <dt class="pdp-num">
           {s.value}
-          {!s.verified && <span class="pdp-unv" title="Proposed: confirm with the store">*</span>}
+          {!s.verified && (
+            <span class="pdp-unv" title="Proposed: confirm with the store">
+              *
+            </span>
+          )}
         </dt>
-        <dd class="pdp-muted">{s.label}</dd>
+        <dd>{s.label}</dd>
       </div>
     ))
   }
 </dl>
 
 <style>
-  .stats {
+  .st__eyebrow {
+    margin-bottom: 1.75rem;
+  }
+  .st {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1.25rem;
   }
-  .stats__item {
+  .st__item {
     display: grid;
-    gap: 0.3rem;
-    padding: 1.4rem 1.25rem;
-    border-radius: var(--pdp-r);
-    background: var(--pdp-surface);
-    border: 1px solid var(--pdp-line);
-    text-align: center;
+    gap: 0.6rem;
+    align-content: start;
+    padding-top: 1.1rem;
+    border-top: var(--rule);
   }
-  .stats__v {
-    font-family: var(--pdp-font-h);
-    font-size: clamp(1.8rem, 1.4rem + 1.5vw, 2.6rem);
-    font-weight: 700;
-    line-height: 1;
+  .st dt {
+    font-size: clamp(2.4rem, 1.6rem + 3.5vw, 4.6rem);
+    letter-spacing: -0.02em;
+    color: var(--pdp-ink);
   }
-  .stats dd {
-    font-size: 0.88rem;
+  .st dd {
+    color: var(--pdp-muted);
+    font-size: 0.95rem;
+    max-width: 16rem;
+  }
+  @media (min-width: 52em) {
+    .st {
+      grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    }
   }
 </style>

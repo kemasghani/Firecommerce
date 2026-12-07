@@ -1,20 +1,24 @@
 ---
+/** Photo wall: a mosaic (one hero tile + four) of the store's own styled photos until customer photos exist. */
 import Media from '@/components/ui/Media.astro';
+import { productImage } from '@/data/pdp/assets';
+import { eyebrows } from '../layout';
 import type { Module } from '@/data/pdp/types';
-type Props = Extract<Module, { kind: 'ugc' }>;
-const { title, body } = Astro.props;
+type Props = Extract<Module, { kind: 'ugc' }> & { slug: string };
+const { title, body, images, slug } = Astro.props;
 ---
 
 <div class="pdp-head">
+  <p class="pdp-eyebrow">{eyebrows.ugc}</p>
   <h2 class="pdp-h2">{title}</h2>
-  {body && <p class="pdp-muted">{body}</p>}
-  <p><span class="pdp-note">UGC slot: feed from review photos / Instagram tags</span></p>
+  {body && <p class="pdp-lead">{body}</p>}
+  <span class="pdp-note">Store photos for now: swap in tagged customer photos once collected</span>
 </div>
 <ul class="ugc" role="list">
   {
-    Array.from({ length: 5 }, (_, i) => (
-      <li>
-        <Media alt="" label={`Customer photo ${i + 1}`} ratio="4 / 5" hue={20 + i * 30} />
+    images.map((n, i) => (
+      <li class:list={['ugc__tile pdp-frame', { 'ugc__tile--hero': i === 0 }]}>
+        <Media src={productImage(slug, n)} alt="" ratio={i === 0 ? '4 / 5' : '1 / 1'} width={i === 0 ? 640 : 360} sizes={i === 0 ? '(min-width: 64em) 40vw, 100vw' : '(min-width: 64em) 20vw, 50vw'} />
       </li>
     ))
   }
@@ -23,11 +27,31 @@ const { title, body } = Astro.props;
 <style>
   .ugc {
     display: grid;
-    grid-template-columns: repeat(5, minmax(9rem, 1fr));
-    gap: 0.75rem;
-    overflow-x: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
   }
-  .ugc :global(.media) {
-    border-radius: var(--pdp-r);
+  .ugc__tile--hero {
+    grid-column: 1 / -1;
+  }
+  .ugc__tile :global(.media) {
+    height: 100%;
+    transition: scale 0.6s var(--ease);
+  }
+  .ugc__tile:hover :global(.media) {
+    scale: 1.04;
+  }
+  @media (min-width: 52em) {
+    .ugc {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
+      gap: 0.75rem;
+    }
+    .ugc__tile--hero {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+    .ugc__tile--hero :global(.media) {
+      aspect-ratio: auto;
+    }
   }
 </style>

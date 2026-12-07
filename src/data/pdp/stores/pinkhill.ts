@@ -34,6 +34,7 @@ const pinkhill: PdpRevamp = {
     radius: 'round',
     wordmark: 'PINKHILL',
     wordmarkStyle: 'serif',
+    art: { direction: 'editorial', deep: '#0c2822', deepInk: '#fbf1f3', tint: '#f8e6eb' },
     announcement: { text: 'Free shipping on Australian orders over $500', verified: true, source: 'Announcement bar + /policies/shipping-policy' },
     nav: ['New arrivals', 'Womens', 'Designers', 'Sale'],
   },
@@ -46,8 +47,8 @@ const pinkhill: PdpRevamp = {
     images: [
       { n: 2, alt: 'Pair of white leather Lav-Ish Sydney sneakers with crystal-studded platform soles on a lilac background', role: 'packshot' },
       { n: 1, alt: 'White crystal sneakers worn with cropped jeans, showing the sparkle of the 3.5 cm sole', role: 'scale' },
-      { recommend: 'Macro of the eight crystal rows on the sole and a diamanté lace ring', role: 'detail' },
-      { recommend: 'Heel view: silver heel tab and sole height against a ruler', role: 'back' },
+      { n: 201, alt: 'Graphic: zoomed close-up of the crystal-studded platform sole and laces, cropped from the packshot', role: 'detail', designed: true },
+      { n: 202, alt: 'Graphic: Lav-Ish Sydney features, eight crystal rows, 3.5 cm platform rubber sole, genuine leather upper, two diamanté lace rings', role: 'infographic', designed: true },
       { n: 3, alt: 'Woman in black wide-leg trousers and a cream knit wearing the white crystal sneakers in the Pinkhill boutique', role: 'in-use' },
       { n: 5, alt: 'White crystal sneakers styled with a red coat and black trousers at a café table', role: 'lifestyle' },
       { n: 6, alt: 'White crystal sneakers with jeans and an embroidered cream coat on a cobbled laneway', role: 'lifestyle' },
@@ -110,11 +111,13 @@ const pinkhill: PdpRevamp = {
     ],
     urgency: { text: 'Only sizes 36, 41 and 42 left in stock', verified: true, source: 'PDP size selector + JSON-LD availability' },
     freeShippingOver: 500,
+    eta: { min: 3, max: 8, verified: false },
+    express: { label: 'Shop Pay', verified: true },
   },
   modules: [
     {
       kind: 'sizeGuide',
-      title: 'Shoe size conversion',
+      title: 'Your size, converted',
       unit: 'cm',
       columns: ['Size', 'AU / US women’s', 'UK', 'Foot length'],
       rows: [
@@ -142,7 +145,7 @@ const pinkhill: PdpRevamp = {
     },
     {
       kind: 'specs',
-      title: 'Details',
+      title: 'The finer details',
       groups: [
         {
           name: 'Construction',
@@ -175,11 +178,12 @@ const pinkhill: PdpRevamp = {
       kind: 'crossSell',
       title: 'More from Lav-Ish',
       mode: 'addons',
+      note: 'More from the same Sydney label, all in stock at Pinkhill.',
       items: [
-        { title: 'Lav-Ish Sydney Silver Satin Slides', price: 149.95 },
-        { title: 'Lav-Ish Sequin Sole Sneaker – Hot Pink', price: 159.95 },
-        { title: 'Lav-Ish Sequin Sole Sneaker – Green', price: 159.95 },
-        { title: 'Lav-Ish Leather Sneakers – Navy', price: 129 },
+        { title: 'Lav-Ish Sydney Silver Satin Slides', price: 149.95, detail: 'Silver, crystal star', image: 101, url: 'https://pinkhill.com.au/products/lav-ish-sydney-silver-satin-slides' },
+        { title: 'Lav-Ish Sequin Sole Sneaker', price: 159.95, detail: 'Hot pink leather', image: 102, url: 'https://pinkhill.com.au/products/lav-ish-sequin-sole-sneaker-hot-pink' },
+        { title: 'Lav-Ish Sequin Sole Sneaker', price: 159.95, detail: 'Green leather', image: 103, url: 'https://pinkhill.com.au/products/lav-ish-sequinn-sole-sneaker-green' },
+        { title: 'Lav-Ish Leather Sneakers', price: 129, detail: 'Navy leather', image: 104, url: 'https://pinkhill.com.au/products/lav-ish-leather-sneakers-black' },
       ],
     },
     {
@@ -191,7 +195,12 @@ const pinkhill: PdpRevamp = {
         { title: 'Comfortable all day', body: 'Walked around the city all afternoon. The leather softened after a couple of wears.', name: 'Sample reviewer', meta: 'Size 42', rating: 4 },
       ],
     },
-    { kind: 'ugc', title: 'Spotted in Pinkhill sneakers', body: 'Tag Pinkhill on Instagram to be featured.' },
+    {
+      kind: 'ugc',
+      title: 'How Pinkhill wears them',
+      body: 'The white crystal sneakers styled with jeans and a statement coat, from Pinkhill’s own product photos. Tag Pinkhill on Instagram to be featured.',
+      images: [8, 9, 10, 11, 12],
+    },
     {
       kind: 'faq',
       title: 'Before you buy',
@@ -204,6 +213,18 @@ const pinkhill: PdpRevamp = {
       ],
     },
   ],
+  signature: {
+    kind: 'lookbook',
+    eyebrow: 'Up close',
+    title: 'Sparkle where it counts',
+    body: 'Clean white leather on top, crystals underfoot. Worn here with cropped jeans to show off the sole.',
+    image: 1,
+    spots: [
+      { x: 76, y: 86, title: 'Eight rows of crystals on a 3.5 cm sole' },
+      { x: 60, y: 64, title: 'Silver heel tab' },
+      { x: 74, y: 70, title: 'Genuine white leather upper' },
+    ],
+  },
   changes: [
     {
       area: 'Product copy',
@@ -227,8 +248,8 @@ const pinkhill: PdpRevamp = {
     {
       area: 'Gallery',
       before: 'The first image is a cropped on-foot shot at 800 × 800 px; the clean packshot is second; there is no close-up of the crystal sole, the product’s main feature.',
-      after: 'Packshot first, then on-foot for scale, recommended macro and heel shots, then lifestyle.',
-      why: 'The first image must answer “what is it” at thumbnail size, and the crystal sole needs a zoomable close-up to justify $169.95.',
+      after: 'Packshot first, then on-foot for scale, a designed close-up of the crystal sole cropped from the packshot and a features graphic (8 crystal rows, 3.5 cm sole, leather, lace rings), then lifestyle.',
+      why: 'The first image must answer “what is it” at thumbnail size, and the crystal sole needs a close-up to justify $169.95. A true macro photo of the sole and a heel shot would sharpen it further.',
       evidence: 'grip.tools: the first image carries the most weight; Baymard: 25% of sites have insufficient image resolution or zoom.',
     },
     {
@@ -253,7 +274,7 @@ const pinkhill: PdpRevamp = {
     {
       area: 'Social proof',
       before: 'No reviews or customer photos on the page.',
-      after: 'Reviews that mention size bought, plus a UGC strip.',
+      after: 'Reviews that mention size bought, plus a photo wall of Pinkhill’s own styled shots, ready to swap in tagged customer photos.',
       why: 'For shoes, buyers’ size tips reduce the uncertainty that the policy’s credit-only returns create.',
       evidence: 'Spiegel Research Center: a product with 5 reviews is 270% more likely to be bought than one with none.',
     },

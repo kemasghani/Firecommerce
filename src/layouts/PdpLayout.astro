@@ -6,9 +6,10 @@
 import Head from '@/components/layout/Head.astro';
 import MockupBar from '@/components/pdp/MockupBar.astro';
 import type { Brand } from '@/data/pdp/types';
-import { fontPairs, fontsFor } from '@/data/pdp/fonts';
+import { fontPairs, fontsFor, labelFont } from '@/data/pdp/fonts';
 import '@/styles/global.css';
 import '@/components/pdp/pdp.css';
+import '@/components/pdp/pdp-dir.css';
 
 interface Props {
   title: string;
@@ -21,17 +22,21 @@ const { title, description, brand, bar } = Astro.props;
 const c = brand.colors;
 const radius = { sharp: '0px', soft: '10px', round: '22px' }[brand.radius];
 const fp = fontPairs[brand.font];
+const art = brand.art;
+const label = labelFont(art.direction);
 const vars = [
   `--pdp-bg:${c.bg}`, `--pdp-surface:${c.surface}`, `--pdp-ink:${c.ink}`, `--pdp-muted:${c.muted}`,
   `--pdp-line:${c.line}`, `--pdp-accent:${c.accent}`, `--pdp-cta:${c.cta}`, `--pdp-cta-ink:${c.ctaInk}`,
   `--pdp-r:${radius}`, `--pdp-font-h:var(${fp.heading}),Georgia,serif`, `--pdp-font-b:var(${fp.body}),Arial,sans-serif`,
+  `--pdp-font-l:${label ? `var(${label}),ui-monospace,monospace` : 'var(--pdp-font-b)'}`,
+  `--pdp-deep:${art.deep}`, `--pdp-deep-ink:${art.deepInk}`, `--pdp-tint:${art.tint}`,
 ].join(';');
 ---
 
 <!doctype html>
-<html lang="en" style={vars} data-notes="on">
+<html lang="en" style={vars} data-notes="on" data-dir={art.direction}>
   <head>
-    <Head {title} {description} noindex organization={false} fonts={fontsFor(brand.font)} preload={[{ weight: 600 }]} themeColor={c.bg} />
+    <Head {title} {description} noindex organization={false} fonts={fontsFor(brand.font, art.direction)} preload={[{ weight: 600 }]} themeColor={c.bg} />
     <script is:inline>
       try { if (localStorage.getItem('pdp-notes') === 'off') document.documentElement.dataset.notes = 'off'; } catch {}
     </script>

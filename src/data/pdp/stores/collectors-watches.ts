@@ -25,7 +25,7 @@ const collectorsWatches: PdpRevamp = {
   strategy:
     'Turn a confusing spec-sheet page into a heritage dealer PDP: one honest stock state, one price with a wire-transfer toggle, accurate warranty, shipping and returns beside the CTA, and the 4.7-star reviews up top.',
   brand: {
-    font: 'editorial',
+    font: 'didone',
     colors: {
       bg: '#fbf8f0',
       surface: '#ffffff',
@@ -39,6 +39,7 @@ const collectorsWatches: PdpRevamp = {
     radius: 'soft',
     wordmark: 'Collectors Watches',
     wordmarkStyle: 'serif',
+    art: { direction: 'vault', deep: '#14164f', deepInk: '#fbf8f0', tint: '#f3ecd9' },
     announcement: { text: 'Free overnight or two-day shipping on all watches · Est. 1946', verified: true, source: 'PDP footer + About Us' },
     nav: ['Watches', 'Jewelry', 'Trade-ins', 'Locations'],
   },
@@ -52,9 +53,9 @@ const collectorsWatches: PdpRevamp = {
       { n: 1, alt: 'Rolex Submariner No-Date 124060 LN, black dial and black ceramic bezel on steel Oyster bracelet, front view', role: 'packshot' },
       { n: 2, alt: 'Original green Rolex inner box and outer box with booklets and tags supplied with this watch', role: 'contents' },
       { n: 3, alt: 'Rolex international guarantee card supplied with the watch', role: 'contents' },
-      { recommend: 'Scale: the 41 mm Submariner on a wrist, natural light', role: 'scale' },
-      { recommend: 'Detail: side profile with crown guards, plus the Oysterlock clasp', role: 'detail' },
-      { recommend: 'Back: caseback and the unworn bracelet links, showing condition', role: 'back' },
+      { n: 201, alt: 'Graphic: zoomed crop of the black Cerachrom bezel and luminous index dial of this Submariner', role: 'detail', designed: true },
+      { n: 202, alt: 'Graphic: size and fit card: 41 mm steel case, bracelet sized for wrists up to 8.00 in, automatic movement', role: 'scale', designed: true },
+      { n: 203, alt: 'Graphic: what comes with it: the watch, Rolex inner and outer box, guarantee card dated May 2021, booklets and tags', role: 'contents', designed: true },
     ],
     options: [],
     variants: [{ options: [], price: CARD_PRICE, available: false }],
@@ -62,7 +63,7 @@ const collectorsWatches: PdpRevamp = {
     highlights: [
       'NOS / unworn, Rolex card dated May 2021',
       'Original Rolex box, outer box and papers',
-      'Tested and authenticated by certified watchmakers',
+      'Authenticated by certified watchmakers',
       '1-year Collectors Watches movement warranty',
     ],
     summary:
@@ -118,7 +119,7 @@ const collectorsWatches: PdpRevamp = {
     },
     {
       kind: 'included',
-      title: 'What comes with it',
+      title: 'The full set',
       items: [
         { label: 'Rolex Submariner No-Date 124060 LN', detail: 'Unworn, sized to fit up to an 8.00 in wrist' },
         { label: 'Original Rolex inner box and outer box' },
@@ -165,7 +166,7 @@ const collectorsWatches: PdpRevamp = {
     {
       kind: 'steps',
       proposed: true,
-      title: 'How buying works',
+      title: 'Buying from our showroom',
       items: [
         { title: 'Choose how to pay', body: `Bank wire saves $${WIRE_SAVING}; card is the convenient option and includes the processing fee.` },
         { title: 'Order online or call', body: 'Check out here, or call the Massapequa Park showroom on 516-541-4040 to hold, trade in or ask questions.' },
@@ -194,13 +195,14 @@ const collectorsWatches: PdpRevamp = {
     },
     {
       kind: 'crossSell',
-      title: 'Also in the showroom',
+      title: 'Steel Rolex sports watches in stock',
       mode: 'addons',
+      note: 'Same reference and similar steel Rolex sports models in the same price band, all in stock now.',
       items: [
-        { title: 'Rolex Datejust 36 Black Jubilee 116200', price: 7293.27, detail: 'Steel, 36 mm' },
-        { title: 'Patek Philippe Aquanaut 36 mm Diamond 5066/1A-010', price: 34993.43, detail: 'Steel automatic' },
-        { title: 'Patek Philippe Calatrava Pilot Travel Time 5524R', price: 36993.63, detail: '18k gold, 42 mm, box' },
-        { title: 'Cartier Panthère Midsize 18k Gold Two Row 83949', price: 6493.46, detail: 'Ivory dial, quartz' },
+        { title: 'Rolex Submariner No-Date 124060 (Oct. 2025)', price: 13493.31, detail: 'Black, 41 mm steel, box & papers', image: 101, url: 'https://collectorswatches.com/products/oct-2025-rolex-submariner-124060-black-41mm-stainless-steel-watch-box-papers' },
+        { title: 'Rolex Submariner No-Date 114060 LN', price: 10493.01, detail: 'Black ceramic bezel, 40 mm steel', image: 102, url: 'https://collectorswatches.com/products/rolex-submariner-no-date-114060-ln-ceramic-40mm-black-stainless-steel-watch-2' },
+        { title: 'Rolex Submariner Date 126610 LV “Kermit” (2024)', price: 14193.41, detail: 'Green ceramic bezel, 41 mm, box & papers', image: 103, url: 'https://collectorswatches.com/products/2024-rolex-submariner-126610-lv-41mm-green-kermit-steel-ceramic-box-papers' },
+        { title: 'Rolex Explorer II 226570 (2022)', price: 10793.01, detail: 'Black dial, orange hand, 42 mm, box & papers', image: 104, url: 'https://collectorswatches.com/products/2022-rolex-explorer-ii-226570-black-orange-stainless-steel-42mm-watch-box-papers' },
       ],
     },
     {
@@ -222,6 +224,24 @@ const collectorsWatches: PdpRevamp = {
       label: 'Find me one like this',
     },
   ],
+  signature: {
+    kind: 'dossier',
+    eyebrow: 'Provenance file',
+    title: 'Unworn, full set, on the record',
+    body: 'Tested by our certified watchmakers in Massapequa Park. These are the facts we stand behind for this Submariner.',
+    ref: 'Ref. 124060 LN · Card dated May 2021',
+    seal: 'Authenticated',
+    image: 1,
+    fields: [
+      { label: 'Condition', value: 'New old stock, unworn', verified: true },
+      { label: 'Box', value: 'Original Rolex inner and outer box', verified: true },
+      { label: 'Papers', value: 'Rolex guarantee card dated May 2021', verified: true },
+      { label: 'Rolex warranty', value: '5 years from May 2021, ended May 2026', verified: true },
+      { label: 'Our warranty', value: '1-year movement warranty', verified: true },
+      { label: 'Bracelet', value: 'Sized to fit up to an 8.00 in wrist', verified: true },
+      { label: 'Certificate', value: 'Appraisal & authenticity, on request', verified: true },
+    ],
+  },
   changes: [
     {
       area: 'Stock state & CTA',
@@ -258,8 +278,8 @@ const collectorsWatches: PdpRevamp = {
     {
       area: 'Gallery',
       before: '3 images: a front packshot, the box and the warranty card; no wrist shot, side profile, clasp or caseback.',
-      after: 'Front packshot first (eager-loaded), the box and card as “what comes with it”, plus 3 briefed shots: on-wrist scale, side and clasp detail, caseback and bracelet.',
-      why: 'For an unworn claim, close-ups of this exact piece are the proof. A wrist shot answers “how does 41 mm wear?”.',
+      after: 'Front packshot first (eager-loaded), the box and card, then three on-brand graphics built from the store’s own photos and listing data: a zoomed dial-and-bezel detail, a size-and-fit card (41 mm, fits up to 8.00 in) and a “what comes with it” set list.',
+      why: 'For an unworn claim, close-ups and the full set are the proof, and size is the next question. A shoot of this exact piece (on wrist, clasp, caseback) would strengthen it further.',
       evidence: 'Amazon recommends ≥6 images + video; Nightjar 2026: the typical Shopify store shows 4 photos per product. Baymard: 37% lack in-scale images.',
     },
     {

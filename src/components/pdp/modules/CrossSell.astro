@@ -1,81 +1,232 @@
 ---
+/**
+ * Cross-sell with a live bundle builder: this product plus the store's real related products, each
+ * toggleable; the total and the button update as items are ticked (Amazon "frequently bought together").
+ * Without JS it is a plain product rail with links to the store.
+ */
 import Media from '@/components/ui/Media.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { productImage } from '@/data/pdp/assets';
 import { money } from '@/data/pdp/format';
+import { eyebrows } from '../layout';
 import type { Currency, Module } from '@/data/pdp/types';
-type Props = Extract<Module, { kind: 'crossSell' }> & { currency: Currency };
-const { title, mode, note, items, currency } = Astro.props;
+type Props = Extract<Module, { kind: 'crossSell' }> & {
+  currency: Currency;
+  slug: string;
+  main: { title: string; price: number; image: number; available: boolean };
+};
+const { title, mode, note, items, currency, slug, main } = Astro.props;
+const priced = items.filter((it) => it.price !== undefined);
+const canBundle = main.available && main.price > 0 && priced.length > 0;
+const total0 = main.price + priced.reduce((n, it) => n + (it.price ?? 0), 0);
 ---
 
-<div class="pdp-head">
-  <p class="pdp-eyebrow">{mode === 'bundle' ? 'Bundle & save' : 'Complete it'}</p>
-  <h2 class="pdp-h2">{title}</h2>
-  {note && <p class="pdp-muted">{note}</p>}
-  <p><span class="pdp-note">Placeholder products: wire to Shopify recommendations / bundle app</span></p>
-</div>
-<ul class="xs" role="list">
+<div class="xs" data-bundle={canBundle ? currency : undefined}>
+  <div class="pdp-head">
+    <p class="pdp-eyebrow">{mode === 'bundle' ? 'Bundle & save' : eyebrows.crossSell}</p>
+    <h2 class="pdp-h2">{title}</h2>
+    {note && <p class="pdp-lead">{note}</p>}
+    <span class="pdp-note">Real products and prices from the store: wire to Shopify recommendations or a bundle app</span>
+  </div>
+  <ul class="xs__list pdp-rail" role="list">
+    {
+      canBundle && (
+        <li class="xs__item xs__item--main">
+          <div class="xs__img pdp-frame">
+            <Media src={productImage(slug, main.image)} alt="" ratio="4 / 5" width={360} sizes="(min-width: 64em) 17rem, 70vw" />
+            <span class="xs__tag pdp-badge">This item</span>
+          </div>
+          <div class="xs__body">
+            <h3>{main.title}</h3>
+            <p class="xs__price">{money(main.price, currency)}</p>
+          </div>
+        </li>
+      )
+    }
+    {
+      items.map((it) => (
+        <li class="xs__item">
+          <div class="xs__img pdp-frame">
+            <Media src={productImage(slug, it.image)} alt={it.title} ratio="4 / 5" fit={it.image > 200 ? 'contain' : 'cover'} width={360} sizes="(min-width: 64em) 17rem, 70vw" />
+          </div>
+          <div class="xs__body">
+            <h3>{it.url ? <a href={it.url} target="_blank" rel="noopener noreferrer">{it.title}</a> : it.title}</h3>
+            {it.detail && <p class="pdp-muted xs__detail">{it.detail}</p>}
+            {it.price !== undefined && <p class="xs__price">{money(it.price, currency)}</p>}
+          </div>
+          {canBundle && it.price !== undefined && (
+            <label class="xs__pick">
+              <input type="checkbox" checked data-bundle-price={it.price} />
+              <span>
+                <Icon name="check" size={16} strokeWidth={2.6} />
+              </span>
+              <span class="visually-hidden">Add {it.title} to the bundle</span>
+            </label>
+          )}
+        </li>
+      ))
+    }
+  </ul>
   {
-    items.map((it) => (
-      <li class="xs__item">
-        <Media alt={it.title} label={it.title} ratio="1 / 1" />
-        <div class="xs__body">
-          <h3>{it.title}</h3>
-          {it.detail && <p class="pdp-muted">{it.detail}</p>}
-          {it.price !== undefined && <p class="xs__price">{money(it.price, currency)}</p>}
-        </div>
-        <span class="xs__add" aria-hidden="true">+ Add</span>
-      </li>
-    ))
+    canBundle && (
+      <div class="xs__sum">
+        <p>
+          <span class="pdp-label" data-bundle-count>
+            {priced.length + 1} items
+          </span>
+          <strong class="xs__total" data-bundle-total data-main={main.price}>
+            {money(total0, currency)}
+          </strong>
+        </p>
+        <button type="button" class="pdp-btn" data-bundle-add>
+          Add selected to bag
+        </button>
+        <p class="xs__msg" role="status" data-bundle-msg hidden />
+      </div>
+    )
   }
-</ul>
+</div>
+
+<script>
+  import { money } from '@/data/pdp/format';
+  import type { Currency } from '@/data/pdp/types';
+  document.querySelectorAll<HTMLElement>('[data-bundle]').forEach((box) => {
+    const cur = box.dataset.bundle as Currency;
+    const total = box.querySelector<HTMLElement>('[data-bundle-total]')!;
+    const count = box.querySelector<HTMLElement>('[data-bundle-count]')!;
+    const msg = box.querySelector<HTMLElement>('[data-bundle-msg]')!;
+    const picks = [...box.querySelectorAll<HTMLInputElement>('[data-bundle-price]')];
+    const update = () => {
+      const on = picks.filter((p) => p.checked);
+      const sum = Number(total.dataset.main) + on.reduce((n, p) => n + Number(p.dataset.bundlePrice), 0);
+      total.textContent = money(Math.round(sum * 100) / 100, cur);
+      count.textContent = `${on.length + 1} ${on.length ? 'items' : 'item'}`;
+      picks.forEach((p) => p.closest('li')?.classList.toggle('is-off', !p.checked));
+    };
+    picks.forEach((p) => p.addEventListener('change', update));
+    box.querySelector('[data-bundle-add]')?.addEventListener('click', () => {
+      msg.hidden = false;
+      msg.textContent = `${count.textContent} added for ${total.textContent}. (Mockup: no cart is connected.)`;
+    });
+  });
+</script>
 
 <style>
-  .xs {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(14rem, 1fr);
-    gap: 1rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding-bottom: 0.5rem;
+  .xs__list {
+    grid-auto-columns: min(68%, 17rem);
   }
   .xs__item {
     position: relative;
     display: grid;
-    gap: 0.75rem;
-    padding: 0.75rem;
-    scroll-snap-align: start;
+    gap: 0.85rem;
+    align-content: start;
+    transition: opacity 0.25s;
+  }
+  .xs__item.is-off {
+    opacity: 0.45;
+  }
+  .xs__img {
     background: var(--pdp-surface);
-    border: 1px solid var(--pdp-line);
-    border-radius: var(--pdp-r);
   }
-  .xs__item :global(.media) {
-    border-radius: calc(var(--pdp-r) * 0.7);
+  .xs__tag {
+    position: absolute;
+    left: 0.6rem;
+    top: 0.6rem;
   }
-  .xs__body {
-    display: grid;
-    gap: 0.2rem;
-    padding-inline: 0.25rem;
-  }
-  .xs h3 {
+  .xs__body h3 {
     font-family: var(--pdp-font-b);
     font-size: 0.98rem;
-    font-weight: 650;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0;
+    text-transform: none;
+    font-style: normal;
   }
-  .xs__body p {
+  .xs__body a {
+    text-decoration: none;
+  }
+  .xs__body a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .xs__detail {
     font-size: 0.85rem;
   }
   .xs__price {
+    margin-top: 0.25rem;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
-  .xs__add {
+  .xs__pick {
     position: absolute;
-    top: 1.25rem;
-    right: 1.25rem;
-    padding: 0.3rem 0.7rem;
+    right: 0.6rem;
+    top: 0.6rem;
+    cursor: pointer;
+  }
+  .xs__pick input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .xs__pick > span:first-of-type {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
     border-radius: 999px;
     background: var(--pdp-surface);
-    font-size: 0.78rem;
-    font-weight: 650;
-    box-shadow: 0 2px 8px -3px rgb(0 0 0 / 0.25);
+    color: transparent;
+    border: 1.5px solid var(--pdp-ink);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .xs__pick input:checked + span {
+    background: var(--pdp-ink);
+    color: var(--pdp-bg);
+  }
+  .xs__pick input:focus-visible + span {
+    outline: 2px solid var(--pdp-accent);
+    outline-offset: 2px;
+  }
+  .xs__sum {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: var(--tile-r);
+    background: var(--tile-bg);
+    border: var(--tile-bd);
+  }
+  .xs__sum p:first-child {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .xs__total {
+    font-size: 1.35rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .xs__msg {
+    font-size: 0.9rem;
+    color: var(--pdp-muted);
+  }
+  @media (min-width: 52em) {
+    .xs__list {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      gap: 1.25rem;
+    }
+    .xs__sum {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+    .xs__msg {
+      grid-column: 1 / -1;
+    }
   }
 </style>

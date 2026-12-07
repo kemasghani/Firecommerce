@@ -1,0 +1,133 @@
+---
+/**
+ * Shop the look: a styled photo with numbered hotspots on what is actually visible (real store products or
+ * this product's details). Hotspots are anchors to the list beside it; :target highlights the match. No JS.
+ */
+import Media from '@/components/ui/Media.astro';
+import { productImage } from '@/data/pdp/assets';
+import { money } from '@/data/pdp/format';
+import type { Currency, Signature } from '@/data/pdp/types';
+type Props = Extract<Signature, { kind: 'lookbook' }> & { slug: string; currency: Currency };
+const { image, spots, slug, currency } = Astro.props;
+---
+
+<div class="lb">
+  <div class="lb__photo pdp-frame">
+    <Media src={productImage(slug, image)} alt="Styled photo with numbered details" ratio="4 / 5" width={760} sizes="(min-width: 64em) 36vw, 100vw" />
+    {
+      spots.map((s, i) => (
+        <a class="lb__spot" href={`#look-${i + 1}`} style={`left:${s.x}%;top:${s.y}%`} aria-label={`${i + 1}: ${s.title}`}>
+          {i + 1}
+        </a>
+      ))
+    }
+  </div>
+  <ol class="lb__list" role="list">
+    {
+      spots.map((s, i) => (
+        <li class="lb__item" id={`look-${i + 1}`}>
+          <span class="lb__n pdp-num">{i + 1}</span>
+          {s.image && (
+            <span class="lb__thumb">
+              <Media src={productImage(slug, s.image)} alt="" ratio="1 / 1" width={120} sizes="60px" />
+            </span>
+          )}
+          <span class="lb__text">
+            <strong>{s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a> : s.title}</strong>
+            {s.price !== undefined && <span>{money(s.price, currency)}</span>}
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .lb {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .lb__photo {
+    position: relative;
+  }
+  .lb__spot {
+    position: absolute;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    translate: -50% -50%;
+    border-radius: 999px;
+    background: var(--pdp-deep-ink);
+    color: var(--pdp-deep);
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    box-shadow:
+      0 0 0 0.35rem color-mix(in oklab, var(--pdp-deep-ink) 35%, transparent),
+      0 8px 20px -6px rgb(0 0 0 / 0.5);
+    animation: lb-pulse 2.4s var(--ease) infinite;
+  }
+  @keyframes lb-pulse {
+    50% {
+      box-shadow:
+        0 0 0 0.7rem color-mix(in oklab, var(--pdp-deep-ink) 10%, transparent),
+        0 8px 20px -6px rgb(0 0 0 / 0.5);
+    }
+  }
+  .lb__list {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .lb__item {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: calc(var(--tile-r) * 0.7);
+    border: 1px solid var(--pdp-line);
+    scroll-margin-top: 6rem;
+    transition:
+      background-color 0.3s,
+      border-color 0.3s;
+  }
+  .lb__item:target {
+    background: var(--tile-bg);
+    border-color: var(--pdp-ink);
+  }
+  .lb__n {
+    font-size: 1.4rem;
+    min-width: 1.5rem;
+  }
+  .lb__thumb {
+    width: 3.5rem;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .lb__thumb:empty {
+    display: none;
+  }
+  .lb__text {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .lb__text a {
+    text-decoration: none;
+  }
+  .lb__text a:hover {
+    text-decoration: underline;
+  }
+  .lb__text span {
+    color: var(--pdp-muted);
+    font-size: 0.92rem;
+  }
+  @media (min-width: 52em) {
+    .lb {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      align-items: center;
+      gap: 2rem;
+    }
+  }
+</style>
