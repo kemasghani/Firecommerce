@@ -24,26 +24,24 @@ const jsonLd = {
         <p class="eyebrow">{page.eyebrow}</p>
         <h1 class="contact__title">{page.heading}</h1>
         <p class="lead contact__body">{page.body}</p>
-        <p class="contact__aside">
-          {page.markets} {page.orWrite} <a href={`mailto:${site.email}`}>{site.email}</a>.
-        </p>
       </header>
     </ContactForm>
   </section>
 </BaseLayout>
 
 <style>
+  /* compact on purpose: the first field of the form must show in the first screen */
   .contact {
-    padding-block: clamp(2rem, 1.25rem + 3vw, 4.5rem) var(--section-y);
+    padding-block: clamp(1rem, 0.5rem + 1.5vw, 2.25rem) var(--section-y);
   }
   .contact__head {
     display: grid;
-    gap: 1.1rem;
-    max-width: 44rem;
+    gap: 0.75rem;
+    max-width: 48rem;
   }
   .contact__title {
     color: var(--c-ink-strong);
-    font-size: clamp(2.6rem, 1.2rem + 5.4vw, 5.5rem);
+    font-size: clamp(2.25rem, 1.3rem + 3vw, 4rem);
     font-weight: 600;
     line-height: 0.95;
     letter-spacing: -0.055em;
@@ -52,15 +50,5 @@ const jsonLd = {
   .contact__body {
     max-width: 38rem;
     color: var(--c-body);
-  }
-  .contact__aside {
-    color: var(--c-muted);
-    font-size: var(--fs-small);
-  }
-  .contact__aside a {
-    color: var(--c-ink-strong);
-    text-decoration: underline;
-    text-decoration-color: var(--c-ember);
-    text-underline-offset: 0.2em;
   }
 </style>

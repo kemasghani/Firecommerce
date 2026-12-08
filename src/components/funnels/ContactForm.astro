@@ -176,6 +176,9 @@ const placeholder = barcodePath(f.url.placeholder);
   <div class="cx__send" data-send>
     <Button type="submit" form="cx-form" size="lg" icon="arrow-right" class="cx__submit">{f.submit}</Button>
     <p class="cx__note">{f.note} <a href="/privacy-policy/">{f.privacy}</a></p>
+    <p class="cx__note">
+      {contactPage.markets} {contactPage.orWrite} <a href={`mailto:${site.email}`}>{site.email}</a>.
+    </p>
     <p class="cx__status" role="status" data-status></p>
   </div>
 </div>
@@ -184,7 +187,7 @@ const placeholder = barcodePath(f.url.placeholder);
   /* ----------------------------------------------------------- layout */
   .cx {
     display: grid;
-    gap: clamp(2rem, 1.5rem + 2vw, 3rem);
+    gap: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
     grid-template-areas: 'head' 'form' 'ticket' 'send';
   }
   .cx__head {
@@ -228,13 +231,13 @@ const placeholder = barcodePath(f.url.placeholder);
     display: grid;
     grid-template-columns: 2.5rem minmax(0, 1fr);
     gap: 0.75rem;
-    padding-block: 1.75rem;
+    padding-block: 1.5rem;
     border-bottom: 1px solid var(--c-line);
   }
   @media (min-width: 40em) {
     .cx__step {
       grid-template-columns: 3.5rem minmax(0, 1fr);
-      padding-block: 2rem;
+      padding-block: 1.75rem;
     }
   }
   .cx__n {
@@ -450,7 +453,10 @@ const placeholder = barcodePath(f.url.placeholder);
   .cx__send {
     display: grid;
     justify-items: start;
-    gap: 1rem;
+    gap: 0.75rem;
+  }
+  .cx__send :global(.btn) {
+    margin-bottom: 0.25rem;
   }
   @media (min-width: 40em) {
     .cx__send {
