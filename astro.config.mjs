@@ -98,7 +98,7 @@ export default defineConfig({
   // Blog posts carry their last-modified date so crawlers can see when a guide was substantively updated.
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/pdp-revamp'),
+      filter: (page) => !page.includes('/pdp-revamp') && !page.includes('/contact/sent'),
       serialize(item) {
         const lastmod = blogLastmod.get(item.url);
         if (lastmod) item.lastmod = lastmod;

@@ -1,0 +1,912 @@
+---
+/**
+ * The /contact review request: a numbered form on the left and, beside it, the request as a ticket that fills in
+ * while it is typed, then gets an ember "Received" stamp once the email has gone. The ticket is a mirror of the form,
+ * so it is hidden from assistive tech; the form and its status line carry everything.
+ *
+ * Without JavaScript the form posts to /api/contact (worker/index.ts) and native validation applies. With it, the
+ * script checks fields after the shopper leaves them, posts with fetch and shows the result in place.
+ * Pass the page heading in the `head` slot: it shares the grid with the form and the ticket.
+ */
+import Button from '@/components/ui/Button.astro';
+import FlameMark from '@/components/blog/FlameMark.astro';
+import { contactForm as f, contactPage, contactTicket as t } from '@/data/contact';
+import { site } from '@/data/site';
+import { barcodePath } from './contact';
+
+const copy = {
+  urlError: f.url.error,
+  emailError: f.email.error,
+  needs: t.needs,
+  needsPage: t.needsPage,
+  needsEmail: t.needsEmail,
+  ready: t.ready,
+  sending: f.sending,
+  failed: f.failed,
+  failedLink: f.failedLink,
+  sentBody: f.sent.body('{host}', '{email}'),
+  mail: site.email,
+  mailSubject: contactPage.mailSubject,
+};
+const placeholder = barcodePath(f.url.placeholder);
+---
+
+<div class="cx" data-contact data-state="draft" data-ready="false" data-copy={JSON.stringify(copy)}>
+  <div class="cx__head"><slot name="head" /></div>
+
+  <form class="cx__form" id="cx-form" method="post" action="/api/contact" aria-labelledby="cx-title">
+    <h2 id="cx-title" class="visually-hidden">{f.label}</h2>
+    <ol class="cx__steps" role="list">
+      <li class="cx__step" data-step="url">
+        <span class="cx__n" aria-hidden="true">01</span>
+        <div class="cx__field">
+          <label class="cx__label" for="cx-url">{f.url.label}</label>
+          <p class="cx__hint" id="cx-url-hint">{f.url.hint}</p>
+          <input
+            class="cx__input cx__input--big"
+            id="cx-url"
+            name="url"
+            type="text"
+            inputmode="url"
+            autocomplete="url"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="next"
+            required
+            maxlength="500"
+            pattern="\S+\.\S+"
+            placeholder={f.url.placeholder}
+            aria-describedby="cx-url-hint"
+            data-error="cx-url-error"
+          />
+          <p class="cx__error" id="cx-url-error">{f.url.error}</p>
+        </div>
+      </li>
+
+      <li class="cx__step" data-step="traffic">
+        <span class="cx__n" aria-hidden="true">02</span>
+        <fieldset class="cx__field cx__set" aria-describedby="cx-traffic-hint">
+          <legend class="cx__label">{f.traffic.legend}</legend>
+          <p class="cx__hint" id="cx-traffic-hint">{f.traffic.hint}</p>
+          <div class="cx__chips">
+            {
+              f.traffic.options.map((o) => (
+                <label class="cx__chip">
+                  <input type="checkbox" name="traffic" value={o} />
+                  <span>{o}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+      </li>
+
+      <li class="cx__step" data-step="tried">
+        <span class="cx__n" aria-hidden="true">03</span>
+        <div class="cx__field">
+          <label class="cx__label" for="cx-tried">{f.tried.label}</label>
+          <p class="cx__hint" id="cx-tried-hint">{f.tried.hint}</p>
+          <textarea class="cx__input cx__area" id="cx-tried" name="tried" rows="3" maxlength="2000" aria-describedby="cx-tried-hint"
+          ></textarea>
+        </div>
+      </li>
+
+      <li class="cx__step" data-step="email">
+        <span class="cx__n" aria-hidden="true">04</span>
+        <div class="cx__pair">
+          <div class="cx__field">
+            <label class="cx__label" for="cx-name">{f.name.label}</label>
+            <p class="cx__hint" id="cx-name-hint">{f.name.hint}</p>
+            <input
+              class="cx__input"
+              id="cx-name"
+              name="name"
+              type="text"
+              autocomplete="name"
+              enterkeyhint="next"
+              maxlength="120"
+              aria-describedby="cx-name-hint"
+            />
+          </div>
+          <div class="cx__field">
+            <label class="cx__label" for="cx-email">{f.email.label}</label>
+            <p class="cx__hint" id="cx-email-hint">{f.email.hint}</p>
+            <input
+              class="cx__input"
+              id="cx-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck="false"
+              enterkeyhint="send"
+              required
+              maxlength="254"
+              aria-describedby="cx-email-hint"
+              data-error="cx-email-error"
+            />
+            <p class="cx__error" id="cx-email-error">{f.email.error}</p>
+          </div>
+        </div>
+      </li>
+    </ol>
+
+    <!-- bots fill every field; people never see this one -->
+    <div class="cx__trap" aria-hidden="true">
+      <label for="cx-website">Website</label>
+      <input id="cx-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+    <input type="hidden" name="started" value="" />
+  </form>
+
+  <div class="cx__sent" hidden tabindex="-1" data-sent>
+    <h2 class="cx__sent-title">{f.sent.heading}</h2>
+    <p class="cx__sent-body" data-sent-body></p>
+    <Button variant="outline" data-again>{f.sent.again}</Button>
+  </div>
+
+  <aside class="tk" aria-hidden="true">
+    <div class="tk__paper">
+      <p class="tk__brand">
+        <FlameMark size={22} />
+        <span>FireCommerce</span>
+        <span class="tk__date" data-tk="date"></span>
+      </p>
+      <p class="tk__title">{t.title}</p>
+      <p class="tk__host" data-tk="host" data-placeholder="yourstore.com"></p>
+      <p class="tk__path" data-tk="path" data-placeholder="/products/best-seller"></p>
+      <dl class="tk__rows">
+        <div><dt>{t.rows.traffic}</dt><dd data-tk="traffic"></dd></div>
+        <div><dt>{t.rows.tried}</dt><dd data-tk="tried"></dd></div>
+        <div><dt>{t.rows.reply}</dt><dd data-tk="reply"></dd></div>
+      </dl>
+      <div class="tk__tear"></div>
+      <svg class="tk__code" viewBox="0 0 280 40" preserveAspectRatio="xMinYMid meet">
+        <path class="tk__ghost" d={placeholder.d}></path>
+        <path class="tk__bars" data-tk="code" d=""></path>
+      </svg>
+      <p class="tk__state" data-tk="state">{t.needs} {t.needsPage}, {t.needsEmail}</p>
+      <p class="tk__stamp"><span>{t.stamp}</span><span class="tk__stamp-date" data-tk="stamp"></span></p>
+    </div>
+  </aside>
+
+  <!-- outside the form so that on phones the ticket sits between the last answer and the button -->
+  <div class="cx__send" data-send>
+    <Button type="submit" form="cx-form" size="lg" icon="arrow-right" class="cx__submit">{f.submit}</Button>
+    <p class="cx__note">{f.note} <a href="/privacy-policy/">{f.privacy}</a></p>
+    <p class="cx__status" role="status" data-status></p>
+  </div>
+</div>
+
+<style>
+  /* ----------------------------------------------------------- layout */
+  .cx {
+    display: grid;
+    gap: clamp(2rem, 1.5rem + 2vw, 3rem);
+    grid-template-areas: 'head' 'form' 'ticket' 'send';
+  }
+  .cx__head {
+    grid-area: head;
+  }
+  .cx__form,
+  .cx__sent {
+    grid-area: form;
+  }
+  .cx__send {
+    grid-area: send;
+  }
+  .tk {
+    grid-area: ticket;
+    width: min(100%, 26rem);
+  }
+  .cx[data-state='sent'] .cx__send {
+    display: none;
+  }
+  @media (min-width: 64em) {
+    .cx {
+      grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+      grid-template-areas: 'head ticket' 'form ticket' 'send ticket';
+      grid-template-rows: auto auto 1fr;
+      column-gap: clamp(3rem, 1rem + 5vw, 7rem);
+      align-items: start;
+    }
+    .tk {
+      width: auto;
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+      padding-top: 0.5rem;
+    }
+  }
+
+  /* ----------------------------------------------------------- steps */
+  .cx__steps {
+    border-top: 2px solid var(--c-ink-strong);
+  }
+  .cx__step {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-block: 1.75rem;
+    border-bottom: 1px solid var(--c-line);
+  }
+  @media (min-width: 40em) {
+    .cx__step {
+      grid-template-columns: 3.5rem minmax(0, 1fr);
+      padding-block: 2rem;
+    }
+  }
+  .cx__n {
+    padding-top: 0.2rem;
+    color: var(--c-subtle);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    transition: color 0.3s;
+  }
+  /* a step that is answered gets its number in ember with a short audit tick under it */
+  .cx__n::after {
+    content: '';
+    display: block;
+    width: 1.1rem;
+    height: 2px;
+    margin-top: 0.45rem;
+    background: var(--c-ember);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.4s var(--ease-out);
+  }
+  .cx__step[data-done] .cx__n {
+    color: var(--c-ember-text);
+  }
+  .cx__step[data-done] .cx__n::after {
+    transform: scaleX(1);
+  }
+  .cx__field {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+  .cx__set {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .cx__label {
+    padding: 0;
+    color: var(--c-ink-strong);
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .cx__hint {
+    color: var(--c-muted);
+    font-size: 0.9375rem;
+  }
+  .cx__pair {
+    display: grid;
+    gap: 1.75rem;
+  }
+  @media (min-width: 40em) {
+    .cx__pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem;
+    }
+  }
+
+  /* ----------------------------------------------------------- inputs: ruled lines, like a form on paper */
+  .cx__input {
+    width: 100%;
+    min-height: 3rem;
+    margin-top: 0.6rem;
+    padding: 0.5rem 0;
+    border: 0;
+    border-bottom: 2px solid var(--c-line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--c-ink-strong);
+    font: inherit;
+    font-size: max(1rem, 1.125rem);
+    transition: border-color 0.25s;
+    /* a focused field (after a failed send) shows with its label, below the sticky header */
+    scroll-margin-top: calc(var(--header-h) + 7rem);
+  }
+  .cx__input--big {
+    font-size: clamp(1.125rem, 0.9rem + 1.1vw, 1.75rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .cx__input::placeholder {
+    color: var(--c-subtle);
+    opacity: 0.75;
+  }
+  .cx__input:hover {
+    border-bottom-color: var(--c-sienna);
+  }
+  .cx__input:focus {
+    border-bottom-color: var(--c-ember);
+    outline: none;
+  }
+  .cx__input:focus-visible {
+    outline: 2px solid var(--c-action);
+    outline-offset: 4px;
+  }
+  .cx__area {
+    field-sizing: content;
+    min-height: 3lh;
+    max-height: 10lh;
+    line-height: 1.5;
+    resize: vertical;
+  }
+
+  /* errors show once a field was left (or a send was tried), never while typing */
+  .cx__error {
+    display: none;
+    margin-top: 0.35rem;
+    color: var(--c-error);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  .cx__error::before {
+    content: '!';
+    display: inline-grid;
+    place-items: center;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-right: 0.45rem;
+    border-radius: 50%;
+    background: var(--c-error);
+    color: var(--c-white);
+    font-size: 0.75rem;
+    font-weight: 700;
+    vertical-align: 0.1em;
+  }
+  .cx__field:has([aria-invalid='true']) .cx__error {
+    display: block;
+  }
+  .cx__input[aria-invalid='true'] {
+    border-bottom-color: var(--c-error);
+  }
+
+  /* ----------------------------------------------------------- traffic chips */
+  .cx__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .cx__chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-sm);
+    background: var(--c-bg-soft);
+    color: var(--c-ink-strong);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      color 0.2s;
+  }
+  .cx__chip input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  /* the tick draws itself in */
+  .cx__chip span::before {
+    content: '';
+    display: inline-block;
+    width: 0;
+    height: 0.55rem;
+    margin-right: 0;
+    border: solid currentColor;
+    border-width: 0 0 2px 2px;
+    opacity: 0;
+    transform: translateY(-0.2em) rotate(-45deg);
+    transition:
+      width 0.25s var(--ease-out),
+      margin 0.25s var(--ease-out),
+      opacity 0.2s;
+  }
+  .cx__chip:hover {
+    border-color: var(--c-sienna);
+  }
+  .cx__chip:has(input:checked) {
+    border-color: var(--c-action);
+    background: var(--c-action);
+    color: var(--c-white);
+  }
+  .cx__chip:has(input:checked) span::before {
+    width: 0.95rem;
+    margin-right: 0.15rem;
+    opacity: 1;
+  }
+  .cx__chip:has(input:focus-visible) {
+    outline: 2px solid var(--c-action);
+    outline-offset: 3px;
+  }
+
+  /* ----------------------------------------------------------- send */
+  .cx__trap {
+    position: absolute;
+    left: -100vw;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .cx__send {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+  }
+  @media (min-width: 40em) {
+    .cx__send {
+      padding-left: calc(3.5rem + 0.75rem);
+    }
+  }
+  .cx__send :global(.cx__submit[aria-busy='true']) {
+    opacity: 0.7;
+    cursor: progress;
+  }
+  .cx__note {
+    color: var(--c-muted);
+    font-size: var(--fs-small);
+  }
+  .cx__note a,
+  .cx__status :global(a) {
+    color: var(--c-ink-strong);
+    text-decoration: underline;
+    text-decoration-color: var(--c-ember);
+    text-underline-offset: 0.2em;
+  }
+  .cx__status:empty {
+    display: none;
+  }
+  .cx__status {
+    max-width: 34rem;
+    color: var(--c-ink-strong);
+    font-weight: 500;
+  }
+  .cx__status[data-tone='error'] {
+    padding-left: 0.9rem;
+    border-left: 3px solid var(--c-error);
+  }
+
+  /* ----------------------------------------------------------- sent */
+  .cx__sent {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--c-ink-strong);
+    outline: none;
+  }
+  .cx__sent[hidden] {
+    display: none;
+  }
+  .cx__sent-title {
+    color: var(--c-ink-strong);
+    font-size: var(--fs-h2);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+  .cx__sent-body {
+    max-width: 34rem;
+    margin-bottom: 0.5rem;
+    color: var(--c-body);
+    font-size: var(--fs-lead);
+  }
+
+  /* ----------------------------------------------------------- the ticket */
+  .tk__paper {
+    --tear: 68%;
+    position: relative;
+    display: grid;
+    gap: 0.9rem;
+    padding: 1.75rem 1.75rem 1.5rem;
+    border-radius: 1rem;
+    background: var(--c-white);
+    box-shadow:
+      0 1px 0 var(--c-line-soft),
+      0 24px 48px -24px rgb(68 52 40 / 0.35),
+      0 2px 6px -2px rgb(68 52 40 / 0.12);
+    transform: rotate(-1.25deg);
+    transition: transform 0.7s var(--ease-out);
+  }
+  .cx[data-ready='true'] .tk__paper,
+  .cx[data-state='sent'] .tk__paper {
+    transform: rotate(0deg);
+  }
+  .tk__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--c-ink-strong);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .tk__date {
+    margin-left: auto;
+    color: var(--c-subtle);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .tk__title {
+    padding-top: 0.9rem;
+    border-top: 1px dashed var(--c-line);
+    color: var(--c-ember-text);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .tk__host {
+    overflow-wrap: anywhere;
+    color: var(--c-ink-strong);
+    font-size: clamp(1.6rem, 1.2rem + 1vw, 2rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+  .tk__path {
+    margin-top: -0.5rem;
+    overflow-wrap: anywhere;
+    color: var(--c-muted);
+    font-size: 0.875rem;
+  }
+  .tk__host:empty::before,
+  .tk__path:empty::before {
+    content: attr(data-placeholder);
+    color: var(--c-tan-500);
+  }
+  .tk__rows {
+    display: grid;
+    border-top: 1px solid var(--c-line-soft);
+  }
+  .tk__rows > div {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--c-line-soft);
+    font-size: 0.875rem;
+  }
+  .tk__rows dt {
+    color: var(--c-subtle);
+  }
+  .tk__rows dd {
+    overflow-wrap: anywhere;
+    color: var(--c-ink-strong);
+    font-weight: 500;
+  }
+  /* unanswered rows read as a blank line to fill in */
+  .tk__rows dd:empty {
+    align-self: end;
+    height: 0.8rem;
+    border-bottom: 1px dotted var(--c-line);
+  }
+  .tk__fresh {
+    animation: tk-fresh 0.9s var(--ease-out);
+  }
+  @keyframes tk-fresh {
+    from {
+      background: linear-gradient(90deg, color-mix(in oklab, var(--c-ember) 22%, transparent), transparent) 0 0 / 100% 100% no-repeat;
+    }
+  }
+  /* the tear-off line: a dashed rule with a notch cut into each edge */
+  .tk__tear {
+    position: relative;
+    height: 0;
+    margin: 0.4rem -1.75rem 0;
+    border-top: 2px dashed var(--c-line-soft);
+  }
+  .tk__tear::before,
+  .tk__tear::after {
+    content: '';
+    position: absolute;
+    top: -0.8rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--c-bg);
+  }
+  .tk__tear::before {
+    left: -0.75rem;
+  }
+  .tk__tear::after {
+    right: -0.75rem;
+  }
+  .tk__code {
+    display: block;
+    width: 100%;
+    height: 2.5rem;
+  }
+  .tk__ghost {
+    fill: var(--c-tan-400);
+  }
+  .tk__bars {
+    fill: var(--c-ink-strong);
+  }
+  .tk__state {
+    color: var(--c-subtle);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .cx[data-state='sent'] .tk__state {
+    visibility: hidden;
+  }
+  .cx[data-ready='true'] .tk__state {
+    color: var(--c-success-text);
+  }
+  .cx[data-ready='true'] .tk__state::before {
+    content: '';
+    display: inline-block;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-right: 0.45rem;
+    border-radius: 50%;
+    background: var(--c-success);
+    vertical-align: 0.1em;
+  }
+  /* the stamp: ember ink, slightly crooked, pressed on when the email has gone */
+  .tk__stamp {
+    position: absolute;
+    right: 1.25rem;
+    top: 42%;
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    padding: 0.5rem 1rem 0.45rem;
+    border: 3px solid var(--c-ember);
+    border-radius: 0.5rem;
+    color: var(--c-ember-text);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: color-mix(in oklab, var(--c-white) 70%, transparent);
+    opacity: 0;
+    transform: rotate(-9deg) scale(1.6);
+    pointer-events: none;
+  }
+  .tk__stamp-date {
+    font-size: 0.625rem;
+    letter-spacing: 0.14em;
+  }
+  .cx[data-state='sent'] .tk__stamp {
+    opacity: 1;
+    transform: rotate(-9deg) scale(1);
+    transition:
+      opacity 0.2s,
+      transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tk__paper,
+    .cx[data-state='sent'] .tk__stamp {
+      transition: none;
+    }
+    .tk__fresh {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { barcodePath, isEmail, pageLink, pageParts } from './contact';
+
+  interface Copy {
+    urlError: string;
+    emailError: string;
+    needs: string;
+    needsPage: string;
+    needsEmail: string;
+    ready: string;
+    sending: string;
+    failed: string;
+    failedLink: string;
+    sentBody: string;
+    mail: string;
+    mailSubject: string;
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-contact]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const copy = JSON.parse(root.dataset.copy ?? '{}') as Copy;
+    const form = root.querySelector('form')!;
+    const field = <T extends Element>(name: string) => form.elements.namedItem(name) as unknown as T;
+    const url = field<HTMLInputElement>('url');
+    const email = field<HTMLInputElement>('email');
+    const name = field<HTMLInputElement>('name');
+    const tried = field<HTMLTextAreaElement>('tried');
+    const started = field<HTMLInputElement>('started');
+    const traffic = () => [...form.querySelectorAll<HTMLInputElement>('input[name="traffic"]:checked')].map((i) => i.value);
+    const submit = root.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const sent = root.querySelector<HTMLElement>('[data-sent]')!;
+    const tk = (k: string) => root.querySelector<HTMLElement>(`[data-tk="${k}"]`)!;
+    const step = (k: string) => form.querySelector<HTMLElement>(`[data-step="${k}"]`)!;
+    const today = () => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date());
+
+    // the script takes over validation: errors appear when a field is left, not while typing, and not as bubbles
+    form.noValidate = true;
+    started.value = String(Date.now());
+    tk('date').textContent = today();
+
+    // ------------------------------------------------ validation (inline errors, aria-invalid only once shown)
+    const announcer = Object.assign(document.createElement('p'), { className: 'visually-hidden' });
+    announcer.setAttribute('aria-live', 'polite');
+    form.append(announcer);
+    const touched = new WeakSet<Element>();
+    const edited = new WeakSet<Element>();
+    const check = () => {
+      url.setCustomValidity(pageLink(url.value) ? '' : copy.urlError);
+      email.setCustomValidity(isEmail(email.value.trim()) ? '' : copy.emailError);
+    };
+    const sync = (el: HTMLInputElement, announce = false) => {
+      const errId = el.dataset.error;
+      if (!errId) return;
+      const invalid = touched.has(el) && !el.validity.valid;
+      const was = el.getAttribute('aria-invalid') === 'true';
+      el.setAttribute('aria-invalid', String(invalid));
+      const ids = (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter((id) => id && id !== errId);
+      if (invalid) ids.push(errId);
+      if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+      else el.removeAttribute('aria-describedby');
+      if (invalid && !was && announce) {
+        const msg = `${el.labels?.[0]?.textContent ?? ''}: ${document.getElementById(errId)?.textContent ?? ''}`;
+        setTimeout(() => (announcer.textContent = msg), 500);
+      }
+    };
+    for (const el of [url, email]) {
+      el.setAttribute('aria-invalid', 'false');
+      el.addEventListener('input', () => {
+        edited.add(el);
+        check();
+        if (touched.has(el)) sync(el); // clears the error as soon as it is fixed
+      });
+      el.addEventListener('blur', () => {
+        if (!edited.has(el)) return;
+        touched.add(el);
+        check();
+        sync(el, true);
+      });
+    }
+
+    // ------------------------------------------------ the ticket mirrors the form
+    const setText = (el: HTMLElement, value: string) => {
+      if (el.textContent === value) return;
+      const fresh = !el.textContent && value;
+      el.textContent = value;
+      if (fresh) {
+        el.classList.remove('tk__fresh');
+        void el.offsetWidth; // restart the highlight
+        el.classList.add('tk__fresh');
+      }
+    };
+    const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
+    const render = () => {
+      const link = pageLink(url.value);
+      const parts = link ? pageParts(link) : undefined;
+      const mailOk = isEmail(email.value.trim());
+      const picked = traffic();
+      setText(tk('host'), parts?.host ?? '');
+      setText(tk('path'), parts ? clip(parts.path || '/', 60) : '');
+      setText(tk('traffic'), picked.join(' · '));
+      setText(tk('tried'), clip(tried.value.trim().replace(/\s+/g, ' '), 90));
+      setText(tk('reply'), [name.value.trim(), email.value.trim()].filter(Boolean).join(', '));
+      tk('code').setAttribute('d', barcodePath(link?.href ?? '').d);
+      const needs = [!link && copy.needsPage, !mailOk && copy.needsEmail].filter(Boolean);
+      tk('state').textContent = needs.length ? `${copy.needs} ${needs.join(', ')}` : copy.ready;
+      root.dataset.ready = String(!needs.length);
+      step('url').toggleAttribute('data-done', !!link);
+      step('traffic').toggleAttribute('data-done', picked.length > 0);
+      step('tried').toggleAttribute('data-done', tried.value.trim() !== '');
+      step('email').toggleAttribute('data-done', mailOk);
+    };
+    form.addEventListener('input', render);
+    form.addEventListener('change', render);
+    render();
+
+    // ------------------------------------------------ sending
+    let busy = false;
+    const setBusy = (on: boolean) => {
+      busy = on;
+      submit.setAttribute('aria-busy', String(on));
+      submit.disabled = on;
+    };
+    const mailtoHref = () => {
+      const body = [
+        `Page: ${url.value.trim()}`,
+        `Traffic: ${traffic().join(', ')}`,
+        `Tried: ${tried.value.trim()}`,
+        `Name: ${name.value.trim()}`,
+      ].join('\n');
+      return `mailto:${copy.mail}?subject=${encodeURIComponent(copy.mailSubject)}&body=${encodeURIComponent(body.slice(0, 1500))}`;
+    };
+    const failed = () => {
+      const a = Object.assign(document.createElement('a'), { href: mailtoHref(), textContent: copy.failedLink });
+      status.dataset.tone = 'error';
+      status.replaceChildren(`${copy.failed} `, a, '.');
+    };
+    const showInvalid = (els: HTMLInputElement[]) => {
+      for (const el of els) {
+        touched.add(el);
+        sync(el);
+      }
+      els[0]?.focus();
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (busy) return;
+      check();
+      const invalid = [url, email].filter((el) => !el.validity.valid);
+      if (invalid.length) return showInvalid(invalid);
+
+      setBusy(true);
+      delete status.dataset.tone;
+      status.textContent = copy.sending;
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; fields?: string[] };
+        if (res.ok && body.ok) return done();
+        if (body.error === 'invalid' && body.fields?.length) {
+          status.textContent = '';
+          for (const f of body.fields) field<HTMLInputElement>(f).setCustomValidity(f === 'url' ? copy.urlError : copy.emailError);
+          return showInvalid(body.fields.map((f) => field<HTMLInputElement>(f)));
+        }
+        failed();
+      } catch {
+        failed();
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    const done = () => {
+      const link = pageLink(url.value);
+      tk('stamp').textContent = today();
+      sent.querySelector('[data-sent-body]')!.textContent = copy.sentBody
+        .replace('{host}', link ? pageParts(link).host : url.value.trim())
+        .replace('{email}', email.value.trim());
+      status.textContent = '';
+      root.dataset.state = 'sent';
+      form.hidden = true;
+      sent.hidden = false;
+      sent.focus();
+    };
+
+    sent.querySelector('[data-again]')?.addEventListener('click', () => {
+      form.reset();
+      for (const el of [url, email]) {
+        touched.delete(el);
+        edited.delete(el);
+        el.setCustomValidity('');
+        sync(el);
+      }
+      started.value = String(Date.now());
+      root.dataset.state = 'draft';
+      sent.hidden = true;
+      form.hidden = false;
+      render();
+      url.focus();
+    });
+  }
+</script>

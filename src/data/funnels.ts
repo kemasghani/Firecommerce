@@ -1,6 +1,6 @@
 /**
- * Copy and form definitions for the conversion funnels: /contact, /get-proposal, /diagnostic and the
- * ROI calculator. Forms are described as data so the markup (and its native validation) comes from
+ * Copy and form definitions for the conversion funnels: /get-proposal, /diagnostic and the
+ * ROI calculator (/contact has its own module, src/data/contact.ts). Forms are described as data so the markup (and its native validation) comes from
  * one renderer: `src/components/funnels/FormField.astro`.
  */
 import type { Faq } from '@/data/home';
@@ -47,25 +47,6 @@ const revenueChoices: Choice[] = [
   { label: '$25M – $50M', value: '25m-50m' },
   { label: '$50M+', value: '50m-plus' },
 ];
-
-/* -------------------------------------------------------------------------- */
-/* /contact                                                                   */
-/* -------------------------------------------------------------------------- */
-
-/** /contact: no form and no backend, just our address and what to send. */
-export const contactPage = {
-  title: 'Contact | FireCommerce',
-  description: 'Send us one Shopify product page. We reply with where it loses shoppers and what we would change first.',
-  eyebrow: 'Contact',
-  heading: 'Send us one product page',
-  body: 'Email us the link to the product page that matters most: your best seller, or the one your ads point to. We reply with where it loses shoppers and what we would change first. We work with Shopify brands in the UAE, Australia, the Philippines and Malaysia.',
-  send: [
-    'The product page link',
-    'Which traffic lands on it (ads, email, search)',
-    'Anything you already tried on it',
-  ],
-  mailSubject: 'Product page review',
-};
 
 /* -------------------------------------------------------------------------- */
 /* /get-proposal (multi-step, like the original's Typeform)                   */

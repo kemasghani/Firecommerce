@@ -186,11 +186,11 @@ export const careers = {
 export const privacy = {
   seo: {
     title: 'Privacy Policy | FireCommerce',
-    description: 'What fireecommerce.com collects when you visit (very little), who hosts it, and how to reach us about your data.',
+    description: 'What fireecommerce.com collects when you visit or use the contact form (very little), who hosts it, and how to reach us about your data.',
   } satisfies Seo,
   eyebrow: 'Legal',
   title: 'Privacy Policy',
-  intro: 'This is a static website: no accounts, no forms, no advertising or analytics trackers. Here is the short version of what that means for your data.',
+  intro: 'This is a static website with one form, on the contact page: no accounts, no advertising or analytics trackers. Here is the short version of what that means for your data.',
   updated: 'Latest update: December 8, 2026',
   sections: [
     {
@@ -202,12 +202,23 @@ export const privacy = {
       id: 'data-collected',
       title: 'What we collect',
       blocks: [
-        { type: 'p', text: 'We do not set cookies, run analytics or advertising trackers, or ask you for personal data on this site.' },
+        { type: 'p', text: 'We do not set cookies or run analytics or advertising trackers. The only personal data the site asks for is in the contact form, described below.' },
         {
           type: 'p',
           text: 'The site is hosted on Cloudflare. Like any web host, Cloudflare processes technical request data (such as your IP address and browser type) to deliver pages and protect the site from abuse. See the [Cloudflare privacy policy](https://www.cloudflare.com/privacypolicy/).',
         },
         { type: 'p', text: 'Your browser may keep a copy of pages and images (a service worker cache) so repeat visits load faster. That copy stays on your device; you can clear it in your browser settings.' },
+      ],
+    },
+    {
+      id: 'contact-form',
+      title: 'When you use the contact form',
+      blocks: [
+        {
+          type: 'p',
+          text: 'The form sends us what you type (the product page link, where its traffic comes from, what you tried, your name if you give it, and your email address) as one email, through Cloudflare\'s email service. The website does not keep a copy. To limit abuse, Cloudflare counts how often each IP address sends the form; that count is not stored with what you sent.',
+        },
+        { type: 'p', text: 'We use what you send only to reply and to discuss the work you asked about, the same as an email you write to us yourself.' },
       ],
     },
     {

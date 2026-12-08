@@ -1,0 +1,24 @@
+---
+/** Where the contact form lands without JavaScript once the email has gone (with JavaScript it says so in place). */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import { contactForm as f } from '@/data/contact';
+---
+
+<BaseLayout title={`${f.sent.heading} | FireCommerce`} description={f.note} noindex>
+  <section class="container sent">
+    <p class="eyebrow">{f.label}</p>
+    <h1 class="h2">{f.sent.heading}</h1>
+    <p class="lead">{f.sent.plain}</p>
+    <Button href="/" variant="outline">{f.sent.home}</Button>
+  </section>
+</BaseLayout>
+
+<style>
+  .sent {
+    display: grid;
+    justify-items: start;
+    gap: 1.1rem;
+    padding-block: clamp(3rem, 2rem + 4vw, 6rem) var(--section-y);
+  }
+</style>

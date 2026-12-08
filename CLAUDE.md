@@ -15,7 +15,10 @@ splitbase.com.
   and every `/pdp-revamp/<slug>/` page opens with the concept bar ("Not the official … store") above the store header.
 - No testimonials, client logos, revenue or conversion claims until they are real.
 - Never state how many stores or product pages we redesigned (no "20 stores", "1 / 20", "#2 of 20"), in copy, meta, counters or the film. Counts of changes, industries and countries are fine.
-- The site has no backend: no forms on published pages; contact is an email (`site.email`).
+- The one backend is the contact form: `worker/index.ts` (a Cloudflare Worker that runs only for `/api/*`) emails each
+  `/contact` request to us through the `send_email` binding. The recipient is the `CONTACT_TO` Worker secret, never in
+  the repo. Nothing is stored. Any other form on a published page needs the same: a real endpoint, honest copy, and the
+  privacy policy updated.
 
 ## Rules for every coding task in this repo (required)
 
@@ -75,7 +78,10 @@ splitbase.com.
     - Images and screenshots live in `src/assets/pdp/<slug>/`. Product images are numbered `img-N`: 1–99 for this product's photos, 101+ for the store's other products (cross-sell, UGC), and 201+ for graphics we designed from the store's own photos and data (`designed: true`). Screenshots are `before-*`/`after-*.jpg`. No placeholders: the types require a real image everywhere.
     - Honesty rule: shopper-facing claims are `Fact`s with `verified`; reviews are always labelled samples; `rating` appears only when the live store shows one.
     - Routes: `/pdp-revamp/` (overview) and `/pdp-revamp/<slug>/compare/` use BaseLayout. `/pdp-revamp/<slug>/` is the branded live redesign: noindex, and excluded from the sitemap.
-- Forms (only on the unpublished pages) are demos: there's no backend, and success messages say so. Each form script owns a unique `data-*` hook, so never reuse another form's hook.
+- `/contact` (`ContactForm.astro`, rules in `src/components/funnels/contact.ts`, shared with the Worker and tested with
+  `node --test src/components/funnels/contact.test.ts`) is the one real form. The forms on the unpublished pages are
+  demos: no backend, and their success messages say so. Each form script owns a unique `data-*` hook, so never reuse
+  another form's hook.
 - Structured data goes through `jsonLd()` from `src/lib/text.ts`, never a raw `JSON.stringify` inside `set:html`.
 - `src/components/layout/Head.astro`: the only place that owns `<head>` markup (SEO, fonts, JSON-LD). Both layouts (`BaseLayout`, `PdpLayout`) render it and load `@/scripts/perf` (vitals, service worker).
 - `src/styles/global.css`: design tokens and base styles. Use the tokens and don't hard-code colors. One action colour (`--c-action`, near-black ink) and one accent (ember: `--c-ember` on night, `--c-ember-text` on light). Dark chapters use `.band-night`; buttons on night use `variant="light"`.
@@ -87,4 +93,4 @@ and CSS (`:has()`, scroll-driven animations) before you reach for JS.
 
 - `npm run dev`: dev server
 - `npm run build`: `astro check` followed by the static build into `dist/`
-- `npm run preview`: serve `dist/`
+- `npm run preview`: serve `dist/` (static only; `npx wrangler dev` serves it with the Worker, for the contact form)

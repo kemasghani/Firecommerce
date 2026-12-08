@@ -1,9 +1,22 @@
-// Cloudflare Workers, static assets only (no Worker script): serves the Astro build in ./dist on fireecommerce.com.
-// Deploy: npm run build && npx wrangler deploy
+// Cloudflare Workers on fireecommerce.com: the Astro build in ./dist as static assets, plus one small Worker
+// (worker/index.ts) that runs first only for /api/* and emails the /contact form to us.
+// Deploy: npm run build && npx wrangler deploy (GitHub Actions does this on every push to master).
+// The recipient is a secret, set once with: npx wrangler secret put CONTACT_TO
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "firecommerce",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-12-08",
-  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // Free plan: sends only to verified Email Routing destinations, which is all we need
+  "send_email": [{ "name": "MAIL" }],
+  // 5 form posts a minute per visitor IP (per Cloudflare location)
+  "ratelimits": [{ "name": "CONTACT_LIMIT", "namespace_id": "4201", "simple": { "limit": 5, "period": 60 } }],
+  "observability": { "enabled": true },
   "routes": [{ "pattern": "fireecommerce.com", "custom_domain": true }]
 }

@@ -9,9 +9,10 @@ on:
     branches: [master]
   workflow_dispatch:
 
+# queue, never cancel: a run that is filling the image cache should finish
 concurrency:
   group: deploy
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read

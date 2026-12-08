@@ -14,3 +14,7 @@ npm-debug.log*
 
 # macOS
 .DS_Store
+
+# wrangler local dev state
+.wrangler/
+.dev.vars
