@@ -153,8 +153,8 @@ h4 {
 p {
   text-wrap: pretty;
 }
-ul[role='list'],
-ol[role='list'] {
+/* zero specificity, so any component class that sets its own padding (e.g. .pdp-rail's gutter) wins */
+:where(ul[role='list'], ol[role='list']) {
   list-style: none;
   padding: 0;
 }

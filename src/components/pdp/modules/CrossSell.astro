@@ -133,7 +133,17 @@ const total0 = main.price + priced.reduce((n, it) => n + (it.price ?? 0), 0);
     left: 0.6rem;
     top: 0.6rem;
   }
+  .xs__body {
+    display: grid;
+    gap: 0.2rem;
+    padding-inline: 0.15rem;
+  }
   .xs__body h3 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
     font-family: var(--pdp-font-b);
     font-size: 0.98rem;
     font-weight: 600;
