@@ -222,6 +222,17 @@ export const privacy = {
       ],
     },
     {
+      id: 'purchase',
+      title: 'When you buy the Claude skills and course',
+      blocks: [
+        {
+          type: 'p',
+          text: 'The checkout is run by Polar (polar.sh), which takes the payment. We never see your card details. Polar shares your name, email address and what you bought with us so we can give you the files and the course, and it keeps its own records under its own privacy policy.',
+        },
+        { type: 'p', text: 'We use those details only to deliver what you bought, answer your questions about it and handle refunds.' },
+      ],
+    },
+    {
       id: 'email',
       title: 'When you email us',
       blocks: [
