@@ -1,6 +1,21 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { satteri } from '@astrojs/markdown-satteri';
+import { readdirSync, readFileSync } from 'node:fs';
+import { blogMarkup } from './src/lib/markdown.mjs';
+
+/** Blog post URL → last modified (updatedDate, else pubDate), read from each post's frontmatter for the sitemap. */
+const blogDir = new URL('./src/content/blog/', import.meta.url);
+const blogLastmod = new Map(
+  readdirSync(blogDir)
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => {
+      const fm = readFileSync(new URL(f, blogDir), 'utf8').split(/^---$/m)[1] ?? '';
+      const date = fm.match(/^updatedDate:\s*(\S+)/m)?.[1] ?? fm.match(/^pubDate:\s*(\S+)/m)?.[1];
+      return [`https://fireecommerce.com/blog/${f.slice(0, -3)}/`, date ? new Date(date).toISOString() : undefined];
+    }),
+);
 
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
@@ -72,6 +87,19 @@ export default defineConfig({
     })),
   ],
 
+  // Blog posts are Markdown; the one hast plugin wraps tables for sideways scrolling and marks outbound links.
+  markdown: { processor: satteri({ hastPlugins: [blogMarkup] }) },
+
   // The PDP revamp pages are private pitch mockups of other brands: keep them out of the sitemap (and noindex).
-  integrations: [sitemap({ filter: (page) => !page.includes('/pdp-revamp') })],
+  // Blog posts carry their last-modified date so crawlers can see when a guide was substantively updated.
+  integrations: [
+    sitemap({
+      filter: (page) => !page.includes('/pdp-revamp'),
+      serialize(item) {
+        const lastmod = blogLastmod.get(item.url);
+        if (lastmod) item.lastmod = lastmod;
+        return item;
+      },
+    }),
+  ],
 });

@@ -1,0 +1,162 @@
+---
+/**
+ * A topic page (one cluster): its pillar guide first, then every other guide in the topic, then the other topics.
+ * These are the hub pages of the pillar-and-cluster model: each post links up to its topic through the breadcrumb.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/content/Breadcrumbs.astro';
+import PostCard from '@/components/blog/PostCard.astro';
+import ClusterMark from '@/components/blog/ClusterMark.astro';
+import { getPosts, postsIn, pillarOf, clusterHref, postHref } from '@/components/content/queries';
+import { breadcrumbJsonLd } from '@/components/content/utils';
+import { blogHub, clusters, clusterIds, type ClusterId } from '@/data/blog';
+import { site } from '@/data/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return clusterIds.filter((id) => posts.some((p) => p.data.cluster === id)).map((id) => ({ params: { cluster: id }, props: { id, posts } }));
+}
+
+interface Props {
+  id: ClusterId;
+  posts: Awaited<ReturnType<typeof getPosts>>;
+}
+
+const { id, posts } = Astro.props;
+const c = clusters[id];
+const mine = postsIn(posts, id);
+const pillar = pillarOf(posts, id);
+const rest = mine.filter((p) => p.id !== pillar?.id);
+const others = clusterIds.filter((o) => o !== id && posts.some((p) => p.data.cluster === o)).map((o) => clusters[o]);
+const path = clusterHref(id);
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Blog', href: blogHub.path },
+  { label: c.label, href: path },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: c.heading,
+    description: c.description,
+    url: new URL(path, site.url).href,
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: mine.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(postHref(p), site.url).href, name: p.data.title })),
+    },
+  },
+  breadcrumbJsonLd(crumbs),
+];
+---
+
+<BaseLayout title={c.seoTitle} description={c.description} jsonLd={jsonLd}>
+  <link slot="head" rel="alternate" type="application/rss+xml" title="FireCommerce blog" href="/blog/rss.xml" />
+
+  <header class="container tp" style={{ '--hue': c.hue }}>
+    <Breadcrumbs crumbs={crumbs} />
+    <ClusterMark cluster={c} />
+    <h1 class="h1 tp__title">{c.heading}</h1>
+    <p class="lead tp__intro">{c.intro}</p>
+    <p class="tp__count">{mine.length} guides</p>
+  </header>
+
+  <section class="container tp__list" aria-label={`${c.label} guides`}>
+    {
+      pillar && (
+        <div class="tp__pillar">
+          <PostCard post={pillar} variant="feature" as="h2" hideTopic />
+        </div>
+      )
+    }
+    <ul role="list" class="tp__grid">
+      {
+        rest.map((p) => (
+          <li>
+            <PostCard post={p} as="h2" hideTopic />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <nav class="container tp__others" aria-labelledby="others-title">
+    <h2 id="others-title" class="tp__others-title">Other topics</h2>
+    <ul role="list">
+      {
+        others.map((o) => (
+          <li>
+            <ClusterMark cluster={o} href={clusterHref(o.id)} />
+          </li>
+        ))
+      }
+      <li><a class="tp__hub" href={blogHub.path}>All guides</a></li>
+    </ul>
+  </nav>
+</BaseLayout>
+
+<style>
+  .tp {
+    display: grid;
+    justify-items: start;
+    gap: 1.1rem;
+    padding-top: clamp(1.75rem, 1rem + 2vw, 3rem);
+    padding-bottom: clamp(2rem, 1rem + 3vw, 3rem);
+  }
+  .tp__title {
+    max-width: 18ch;
+  }
+  .tp__intro {
+    max-width: 44rem;
+  }
+  .tp__count {
+    color: var(--c-subtle);
+    font-size: var(--fs-small);
+    font-weight: 500;
+  }
+  .tp__list {
+    display: grid;
+    gap: 1rem;
+  }
+  .tp__grid {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 40em) {
+    .tp__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64em) {
+    .tp__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .tp__others {
+    padding-block: var(--section-y);
+  }
+  .tp__others-title {
+    margin-bottom: 1rem;
+    color: var(--c-ink-strong);
+    font-size: 1.25rem;
+    letter-spacing: -0.015em;
+  }
+  .tp__others ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .tp__hub {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+    color: var(--c-ink-strong);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--c-ember);
+    text-underline-offset: 0.3em;
+  }
+</style>

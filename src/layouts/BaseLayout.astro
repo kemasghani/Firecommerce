@@ -19,15 +19,17 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** Hide the scrolling top bar (e.g. focused funnels like forms). */
   hideTopBar?: boolean;
+  /** Open Graph article metadata, for blog posts. */
+  article?: { published: string; modified?: string; section?: string };
 }
 
-const { title, description, image, noindex = false, jsonLd, hideTopBar = false } = Astro.props;
+const { title, description, image, noindex = false, jsonLd, hideTopBar = false, article } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <Head {title} {description} {image} {noindex} {jsonLd} />
+    <Head {title} {description} {image} {noindex} {jsonLd} {article} />
     <slot name="head" />
   </head>
   <body>

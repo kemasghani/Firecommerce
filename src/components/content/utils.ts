@@ -28,12 +28,7 @@ export function isoDate(date: Date): string {
 
 /** Minutes to read a Markdown body at ~225 wpm (markup and frontmatter-free text is close enough). */
 export function readingTime(markdown = ''): number {
-  const words = markdown
-    .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/[#>*_`[\]()-]/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean).length;
-  return Math.max(1, Math.round(words / 225));
+  return Math.max(1, Math.round(wordCount(markdown) / 225));
 }
 
 export interface Crumb {
@@ -61,21 +56,42 @@ export function articleJsonLd(a: {
   headline: string;
   description: string;
   path: string;
+  /** A person's name; without it the studio (Organization) is the author. */
   author?: string;
   published?: Date;
   modified?: Date;
   section?: string[];
+  /** Root-relative or absolute image. */
+  image?: string;
+  keywords?: string[];
+  wordCount?: number;
 }) {
+  const org = { '@type': 'Organization', name: site.name, url: site.url };
   return {
     '@context': 'https://schema.org',
     '@type': a.type ?? 'Article',
     headline: a.headline,
     description: a.description,
     mainEntityOfPage: abs(a.path),
-    ...(a.author && { author: { '@type': 'Person', name: a.author } }),
-    publisher: { '@type': 'Organization', name: site.name, url: site.url },
+    url: abs(a.path),
+    inLanguage: 'en',
+    author: a.author ? { '@type': 'Person', name: a.author } : org,
+    publisher: { ...org, logo: { '@type': 'ImageObject', url: abs('/favicon.svg') } },
+    ...(a.image && { image: abs(a.image) }),
     ...(a.published && { datePublished: isoDate(a.published) }),
     ...((a.modified ?? a.published) && { dateModified: isoDate((a.modified ?? a.published)!) }),
     ...(a.section && { articleSection: a.section }),
+    ...(a.keywords?.length && { keywords: a.keywords.join(', ') }),
+    ...(a.wordCount && { wordCount: a.wordCount }),
   };
+}
+
+/** Words in a Markdown body (code blocks, link targets and markup left out). */
+export function wordCount(markdown = ''): number {
+  return markdown
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/\]\([^)]*\)/g, ']')
+    .replace(/[#>*_`[\]|-]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean).length;
 }

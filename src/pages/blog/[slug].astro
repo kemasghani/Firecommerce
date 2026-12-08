@@ -1,0 +1,684 @@
+---
+/**
+ * A blog post. Order follows the reader's intent: the answer first (short answer + takeaways under the H1), then
+ * the guide with its table of contents, then FAQ, sources, who wrote it, a next step, and related reading.
+ * Structured data: BlogPosting, BreadcrumbList and FAQPage. The OG image is drawn per post at build time.
+ */
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import Breadcrumbs from '@/components/content/Breadcrumbs.astro';
+import ClusterMark from '@/components/blog/ClusterMark.astro';
+import PostCard from '@/components/blog/PostCard.astro';
+import Toc from '@/components/blog/Toc.astro';
+import { getPosts, postHref, clusterHref, relatedPosts, type Post } from '@/components/content/queries';
+import { articleJsonLd, breadcrumbJsonLd, formatDate, isoDate, readingTime, wordCount } from '@/components/content/utils';
+import { blogAuthor, blogHub, clusters, postCta } from '@/data/blog';
+import { inline } from '@/lib/text';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, posts } }));
+}
+
+interface Props {
+  post: Post;
+  posts: Post[];
+}
+
+const { post, posts } = Astro.props;
+const d = post.data;
+const cluster = clusters[d.cluster];
+const { Content, headings } = await render(post);
+const path = postHref(post);
+const minutes = readingTime(post.body);
+const related = relatedPosts(posts, post);
+const updated = d.updatedDate && d.updatedDate > d.pubDate ? d.updatedDate : undefined;
+const ogImage = `/og/blog/${post.id}.png`;
+
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Blog', href: blogHub.path },
+  { label: cluster.label, href: clusterHref(cluster.id) },
+  { label: d.title, href: path },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/\*\*/g, '') } })),
+};
+const structured = [
+  articleJsonLd({
+    type: 'BlogPosting',
+    headline: d.title,
+    description: d.description,
+    path,
+    published: d.pubDate,
+    modified: updated,
+    section: [cluster.label],
+    image: ogImage,
+    keywords: [d.primaryKeyword, ...d.keywords],
+    wordCount: wordCount(post.body),
+  }),
+  breadcrumbJsonLd(crumbs),
+  faqLd,
+];
+---
+
+<BaseLayout
+  title={d.seoTitle}
+  description={d.description}
+  image={ogImage}
+  jsonLd={structured}
+  article={{ published: isoDate(d.pubDate), modified: updated && isoDate(updated), section: cluster.label }}
+>
+  <link slot="head" rel="alternate" type="application/rss+xml" title="FireCommerce blog" href="/blog/rss.xml" />
+
+  <div class="post-progress" aria-hidden="true"></div>
+
+  <article class="container post" style={{ '--hue': cluster.hue }}>
+    <header class="post__head">
+      <Breadcrumbs crumbs={crumbs} />
+      <ClusterMark cluster={cluster} href={clusterHref(cluster.id)} />
+      <h1 class="post__title">{d.title}</h1>
+      <p class="post__dek">{d.description}</p>
+      <p class="post__meta">
+        <span>By <a href="#author">{blogAuthor.name}</a></span>
+        <span aria-hidden="true">·</span>
+        <span>Published <time datetime={isoDate(d.pubDate)}>{formatDate(d.pubDate)}</time></span>
+        {
+          updated && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                Updated <time datetime={isoDate(updated)}>{formatDate(updated)}</time>
+              </span>
+            </>
+          )
+        }
+        <span aria-hidden="true">·</span>
+        <span>{minutes} min read</span>
+      </p>
+    </header>
+
+    <div class="post__summary">
+      <section class="sum" aria-labelledby="sum-answer">
+        <div class="sum__answer">
+          <h2 id="sum-answer" class="sum__label">Short answer</h2>
+          <p>{d.answer}</p>
+        </div>
+        <div class="sum__take">
+          <h2 class="sum__label">Key takeaways</h2>
+          <ul role="list">
+            {d.takeaways.map((t) => <li>{t}</li>)}
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <aside class="post__aside">
+      <Toc headings={headings} />
+    </aside>
+
+      <div class="post__main">
+        <div class="prose post__body">
+          <Content />
+        </div>
+
+        <section class="post__faq" aria-labelledby="faq">
+          <h2 id="faq" class="post__h2">Frequently asked questions</h2>
+          <dl>
+            {
+              d.faq.map((f) => (
+                <div class="faq__item">
+                  <dt>{f.q}</dt>
+                  <dd set:html={inline(f.a)} />
+                </div>
+              ))
+            }
+          </dl>
+        </section>
+
+        <section class="post__sources" aria-labelledby="sources">
+          <h2 id="sources" class="post__h2">Sources</h2>
+          <ol>
+            {
+              d.sources.map((s) => (
+                <li>
+                  <a href={s.url} rel="noopener">
+                    {s.title}
+                  </a>
+                  <span class="src__pub">{s.publisher}</span>
+                </li>
+              ))
+            }
+          </ol>
+          <p class="src__note">
+            Figures are quoted from the sources above as published. Numbers labelled as ours come from our own product page audits and lab tests.
+          </p>
+        </section>
+
+        <section id="author" class="author" aria-labelledby="author-name">
+          <svg class="author__mark" viewBox="0 0 32 36" width="44" height="50" aria-hidden="true">
+            <path
+              fill="#d9733f"
+              d="M17.2 8.4C20.6 11 26.6 14.2 27.6 20.8 28.6 27.6 23.6 33.6 16 33.6S3.4 27.6 4.4 20.8C5 16.6 7.6 13.8 10 12.2 9.9 14.2 10.6 15.6 11.8 16.2 12 12.6 14.2 9.8 17.2 8.4Z"
+            ></path>
+            <path fill="#e07b42" d="M16.4 1.2C15 4.6 15.3 8 17.4 10.8 15 10.2 12.4 11 11 12.6 12 8 13.6 4.4 16.4 1.2Z"></path>
+            <ellipse cx="16" cy="25.4" rx="8" ry="6.6" fill="#ffe3bd"></ellipse>
+            <circle cx="12.6" cy="23" r="1.4" fill="#2c2d36"></circle><circle cx="19.4" cy="23" r="1.4" fill="#2c2d36"></circle>
+          </svg>
+          <div>
+            <p class="author__by">Written by</p>
+            <p id="author-name" class="author__name">{blogAuthor.name}</p>
+            <p class="author__bio">{blogAuthor.bio}</p>
+            <p class="author__links">
+              {blogAuthor.links.map((l) => <a href={l.href}>{l.label}</a>)}
+            </p>
+          </div>
+        </section>
+      </div>
+  </article>
+
+  <section class="section cta" aria-labelledby="cta-title">
+    <div class="container">
+      <div class="cta__panel band-night">
+        <h2 id="cta-title" class="h2 cta__title">{postCta.title}</h2>
+        <p class="cta__body">{postCta.body}</p>
+        <Button href={postCta.cta.href} variant="light" size="lg">{postCta.cta.label}</Button>
+      </div>
+    </div>
+  </section>
+
+  {
+    related.length > 0 && (
+      <section class="section section--flush-top" aria-labelledby="more-title">
+        <div class="container">
+          <div class="more__head">
+            <h2 id="more-title" class="h2">Keep reading</h2>
+            <a class="more__all" href={blogHub.path}>
+              All guides
+            </a>
+          </div>
+          <ul role="list" class="more__grid">
+            {related.map((p) => (
+              <li>
+                <PostCard post={p} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  /* reading progress: scroll-driven, no script; absent where unsupported or under reduced motion */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      /* :global because the scoping pass does not see selectors nested in @media + @supports */
+      :global(.post-progress) {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 60;
+        height: 3px;
+        background: var(--c-ember);
+        transform-origin: 0 50%;
+        animation: post-progress linear both;
+      }
+      /* a separate, more specific rule: the minifier would otherwise fold the timeline into the shorthand,
+         which browsers reject (animation-timeline is reset-only in \`animation\`) */
+      :global(div.post-progress) {
+        animation-timeline: scroll(root);
+      }
+      @keyframes post-progress {
+        from {
+          scale: 0 1;
+        }
+        to {
+          scale: 1 1;
+        }
+      }
+    }
+  }
+
+  /* one grid for the whole post: on desktop the table of contents sits left and everything else in the text column */
+  .post {
+    display: grid;
+    grid-template-areas: 'head' 'sum' 'aside' 'main';
+    row-gap: 1.5rem;
+  }
+  .post__head {
+    grid-area: head;
+    display: grid;
+    justify-items: start;
+    gap: 1.1rem;
+    padding-top: clamp(1.75rem, 1rem + 2vw, 3rem);
+  }
+  .post__summary {
+    grid-area: sum;
+    margin-top: 0.5rem;
+  }
+  .post__aside {
+    grid-area: aside;
+  }
+  .post__main {
+    grid-area: main;
+    min-width: 0;
+  }
+  @media (min-width: 64em) {
+    .post {
+      grid-template-columns: 14rem minmax(0, 44rem);
+      grid-template-areas: 'head head' 'sum sum' 'aside main';
+      justify-content: center;
+      column-gap: clamp(2.5rem, 1rem + 3vw, 4.5rem);
+      row-gap: 2.25rem;
+    }
+    .post__main {
+      padding-top: 0.5rem;
+    }
+    .post__head,
+    .post__summary {
+      max-width: 60rem;
+    }
+  }
+  .post__title {
+    color: var(--c-ink-strong);
+    font-size: clamp(2.1rem, 1.3rem + 3vw, 3.6rem);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .post__dek {
+    max-width: 44rem;
+    color: var(--c-body);
+    font-size: var(--fs-lead);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .post__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.6rem;
+    color: var(--c-subtle);
+    font-size: var(--fs-small);
+  }
+  .post__meta a {
+    color: var(--c-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--c-line);
+    text-underline-offset: 0.2em;
+  }
+
+  /* the answer first */
+  .sum {
+    display: grid;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--c-bg-soft);
+    box-shadow: 0 0 0 1px var(--c-line-soft);
+  }
+  .sum > div {
+    padding: clamp(1.25rem, 1rem + 1.2vw, 1.9rem);
+  }
+  .sum__answer {
+    position: relative;
+    background:
+      linear-gradient(90deg, var(--c-ember) 0 3px, transparent 3px),
+      var(--c-white);
+  }
+  .sum__answer p {
+    color: var(--c-ink);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  .sum__label {
+    margin-bottom: 0.6rem;
+    color: var(--c-ember-text);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .sum__take ul {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .sum__take li {
+    position: relative;
+    padding-left: 1.6rem;
+    color: var(--c-ink);
+    font-size: 0.9688rem;
+    line-height: 1.5;
+  }
+  .sum__take li::before {
+    content: '';
+    position: absolute;
+    left: 0.1rem;
+    top: 0.3em;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2 7 10.6l4.5-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+        center / 100% no-repeat,
+      var(--c-ember-text);
+  }
+  @media (min-width: 52em) {
+    .sum {
+      grid-template-columns: 1.1fr 1fr;
+    }
+  }
+
+  /* prose additions for posts: callouts, tables, figures, code, outbound links */
+  .post__body :global(:is(h2, h3)) {
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+    color: var(--c-ink-strong);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .post__body :global(h2) {
+    font-size: clamp(1.6rem, 1.3rem + 1.1vw, 2.1rem);
+    line-height: 1.15;
+  }
+  .post__body :global(h3) {
+    font-size: 1.3rem;
+    line-height: 1.3;
+  }
+  .post__body :global(:is(h2, h3):focus) {
+    outline: none;
+  }
+  .post__body :global(blockquote) {
+    padding: 1.1rem 1.25rem;
+    border-left: 0;
+    border-radius: var(--radius-sm);
+    background:
+      linear-gradient(90deg, oklch(0.62 0.1 var(--hue)) 0 3px, transparent 3px),
+      oklch(0.96 0.02 var(--hue));
+    color: var(--c-ink);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .post__body :global(blockquote > * + *) {
+    margin-top: 0.6em;
+  }
+  .post__body :global(blockquote p:first-child > strong:first-child) {
+    display: block;
+    margin-bottom: 0.2rem;
+    color: oklch(0.4 0.09 var(--hue));
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .post__body :global(.table-wrap) {
+    overflow-x: auto;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 0 0 1px var(--c-line-soft);
+    background: var(--c-white);
+  }
+  .post__body :global(.table-wrap:focus-visible) {
+    outline: 2px solid var(--c-action);
+    outline-offset: 2px;
+  }
+  .post__body :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .post__body :global(th) {
+    position: sticky;
+    top: 0;
+    padding: 0.75rem 0.9rem;
+    background: var(--c-tan-300);
+    color: var(--c-ink-strong);
+    font-weight: 600;
+    text-align: left;
+    vertical-align: bottom;
+  }
+  .post__body :global(:is(th, td)) {
+    min-width: 6.5rem;
+  }
+  .post__body :global(:is(th, td):last-child:not(:first-child)) {
+    min-width: 0;
+  }
+  .post__body :global(td) {
+    padding: 0.7rem 0.9rem;
+    border-top: 1px solid var(--c-line-soft);
+    vertical-align: top;
+  }
+  .post__body :global(tbody tr:nth-child(even)) {
+    background: var(--c-bg-soft);
+  }
+  /* screenshots are tall phone captures: cap the height so one never fills more than a screen */
+  .post__body :global(img) {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: min(34rem, 75svh);
+    height: auto;
+    margin-inline: auto;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 0 0 1px var(--c-line-soft);
+    background: var(--c-tan-300);
+  }
+  /* a figure in Markdown: the image, then an italic caption on the next line (one paragraph), or in the next one */
+  .post__body :global(p:has(> img)) {
+    text-align: center;
+  }
+  .post__body :global(:is(p:has(> img) > em, p:has(> img:only-child) + p:has(> em:only-child))) {
+    display: block;
+    max-width: 34rem;
+    margin: 0.75rem auto 0;
+    color: var(--c-subtle);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .post__body :global(:not(pre) > code) {
+    padding: 0.1em 0.35em;
+    border-radius: 0.3em;
+    background: var(--c-tan-300);
+    color: var(--c-ink-strong);
+    font-size: 0.88em;
+  }
+  .post__body :global(pre) {
+    overflow-x: auto;
+    padding: 1rem 1.1rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+  .post__body :global(a[data-ext]::after) {
+    content: '↗';
+    display: inline-block;
+    margin-left: 0.15em;
+    font-size: 0.8em;
+    text-decoration: none;
+  }
+  .post__body :global(hr) {
+    border: 0;
+    border-top: 1px solid var(--c-line-soft);
+    margin-block: 2.5rem;
+  }
+  .post__body :global(li::marker) {
+    color: var(--c-sienna);
+  }
+
+  /* FAQ, sources, author */
+  .post__h2 {
+    margin-bottom: 1.25rem;
+    color: var(--c-ink-strong);
+    font-size: clamp(1.6rem, 1.3rem + 1.1vw, 2.1rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+  .post__faq {
+    margin-top: 3.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--c-line-soft);
+  }
+  .post__faq dl {
+    display: grid;
+  }
+  .faq__item {
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--c-line-soft);
+  }
+  .faq__item:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .faq__item dt {
+    color: var(--c-ink-strong);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .faq__item dd {
+    margin-top: 0.45rem;
+    color: var(--c-body);
+    line-height: 1.65;
+  }
+  .post__sources {
+    margin-top: 3rem;
+  }
+  .post__sources ol {
+    display: grid;
+    gap: 0.6rem;
+    padding-left: 1.25rem;
+    color: var(--c-subtle);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .post__sources a {
+    color: var(--c-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--c-line);
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+  }
+  .post__sources a:hover {
+    text-decoration-color: var(--c-ember);
+  }
+  .src__pub::before {
+    content: ' · ';
+  }
+  .src__note {
+    margin-top: 1rem;
+    color: var(--c-subtle);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+  .author {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+    margin-top: 3rem;
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    background: var(--c-bg-soft);
+    box-shadow: 0 0 0 1px var(--c-line-soft);
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+  }
+  .author__by {
+    color: var(--c-subtle);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .author__name {
+    margin-top: 0.15rem;
+    color: var(--c-ink-strong);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .author__bio {
+    margin-top: 0.5rem;
+    color: var(--c-body);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .author__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin-top: 0.6rem;
+  }
+  .author__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--c-ink-strong);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--c-ember);
+    text-underline-offset: 0.25em;
+  }
+
+  /* next step */
+  .cta {
+    padding-bottom: clamp(3rem, 2rem + 3vw, 5rem);
+  }
+  .cta__panel {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    padding: clamp(2rem, 1rem + 4vw, 4rem);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(60% 120% at 100% 0%, rgb(217 115 63 / 0.22), transparent 65%),
+      var(--c-night);
+  }
+  .cta__title {
+    max-width: 20ch;
+  }
+  .cta__body {
+    max-width: 46ch;
+    margin-bottom: 0.5rem;
+    color: var(--c-night-muted);
+    font-size: var(--fs-lead);
+    line-height: 1.5;
+  }
+
+  /* related */
+  .more__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+  .more__all {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--c-ink-strong);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--c-ember);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+  .more__grid {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 40em) {
+    .more__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64em) {
+    .more__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

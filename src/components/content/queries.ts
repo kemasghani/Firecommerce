@@ -4,13 +4,19 @@
  * Case studies are our PDP redesigns and come from src/data/work.ts, not from a collection.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { clusterIds, clusters, type ClusterId } from '@/data/blog';
 
 export type Post = CollectionEntry<'blog'>;
 export type Episode = CollectionEntry<'podcast'>;
 
-/** Posts, newest first. */
+/**
+ * Published posts in reading order: by cluster (in the order of `clusterIds`), each cluster's pillar first,
+ * then newest first. Drafts never ship.
+ */
 export async function getPosts(): Promise<Post[]> {
-  return (await getCollection('blog')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  const all = await getCollection('blog', (p) => !p.data.draft);
+  const rank = (p: Post) => clusterIds.indexOf(p.data.cluster) * 2 + (clusters[p.data.cluster].pillar === p.id ? 0 : 1);
+  return all.sort((a, b) => rank(a) - rank(b) || b.data.pubDate.valueOf() - a.data.pubDate.valueOf() || a.data.title.localeCompare(b.data.title));
 }
 
 /** Episodes, newest (highest number) first. */
@@ -18,15 +24,27 @@ export async function getEpisodes(): Promise<Episode[]> {
   return (await getCollection('podcast')).sort((a, b) => b.data.number - a.data.number);
 }
 
-export const postHref = (p: Post) => `/blog/${p.id}`;
+export const postHref = (p: Post | string) => `/blog/${typeof p === 'string' ? p : p.id}/`;
+export const clusterHref = (id: ClusterId) => `/blog/topic/${id}/`;
 
-/** Posts sharing the most categories with `current`, newest first as a tie-break. */
+/** Posts of one cluster, in reading order. */
+export const postsIn = (all: Post[], id: ClusterId) => all.filter((p) => p.data.cluster === id);
+
+/** The cluster's pillar post, if it is published. */
+export const pillarOf = (all: Post[], id: ClusterId) => all.find((p) => p.id === clusters[id].pillar);
+
+/**
+ * Related reading for `current`: posts it links to in its body come first (the author already chose them),
+ * then the rest of its cluster, then the other clusters' pillars.
+ */
 export function relatedPosts(all: Post[], current: Post, count = 3): Post[] {
-  const mine = new Set(current.data.categories);
+  const linked = new Set([...(current.body ?? '').matchAll(/\]\(\/blog\/([a-z0-9-]+)\/?\)/g)].map((m) => m[1]));
+  const score = (p: Post) =>
+    (linked.has(p.id) ? 4 : 0) + (p.data.cluster === current.data.cluster ? 2 : 0) + (clusters[p.data.cluster].pillar === p.id ? 1 : 0);
   return all
     .filter((p) => p.id !== current.id)
-    .map((p, recency) => ({ p, recency, shared: p.data.categories.filter((c) => mine.has(c)).length }))
-    .sort((a, b) => b.shared - a.shared || a.recency - b.recency)
+    .map((p, order) => ({ p, order, s: score(p) }))
+    .sort((a, b) => b.s - a.s || a.order - b.order)
     .slice(0, count)
     .map(({ p }) => p);
 }

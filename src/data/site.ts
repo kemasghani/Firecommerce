@@ -37,6 +37,7 @@ export const topBarMessage = { text: `Product page CRO for Shopify brands in ${m
 export const mainNav: Link[] = [
   { label: 'Before & afters', href: '/case-studies' },
   { label: 'How it works', href: '/#how-it-works' },
+  { label: 'Blog', href: '/blog/' },
   { label: 'Contact', href: '/contact' },
 ];
 
@@ -53,6 +54,16 @@ export const footerColumns: { title: string; links: Link[] }[] = [
       { label: 'All before & afters', href: '/case-studies' },
       { label: 'How it works', href: '/#how-it-works' },
       { label: 'Contact', href: '/contact' },
+    ],
+  },
+  {
+    title: 'Guides',
+    links: [
+      { label: 'All guides', href: '/blog/' },
+      { label: 'Product page CRO', href: '/blog/shopify-product-page-cro/' },
+      { label: 'Shopify CRO checklist', href: '/blog/shopify-cro-checklist/' },
+      { label: 'Shopify page speed', href: '/blog/shopify-page-speed/' },
+      { label: 'Agentic storefronts', href: '/blog/shopify-agentic-storefronts/' },
     ],
   },
 ];

@@ -1,0 +1,194 @@
+---
+/**
+ * One post on the blog hub, a topic page or under "Keep reading". Typographic, no image: the topic mark carries
+ * the color, so the grid stays light and loads nothing. The title's link stretches over the whole card.
+ * `feature` is the large night card used for a topic's pillar guide.
+ */
+import { clusters } from '@/data/blog';
+import { postHref, type Post } from '@/components/content/queries';
+import { readingTime } from '@/components/content/utils';
+import ClusterMark from './ClusterMark.astro';
+
+interface Props {
+  post: Post;
+  variant?: 'default' | 'feature';
+  /** Heading level inside its section. */
+  as?: 'h2' | 'h3';
+  /** Hide the topic mark (on a topic page every card shares it). */
+  hideTopic?: boolean;
+}
+
+const { post, variant = 'default', as: Tag = 'h3', hideTopic = false } = Astro.props;
+const c = clusters[post.data.cluster];
+const isPillar = c.pillar === post.id;
+---
+
+<article class:list={['pcard', `pcard--${variant}`]} style={{ '--hue': c.hue }}>
+  {
+    (!hideTopic || isPillar) && (
+      <div class="pcard__top">
+        {!hideTopic && <ClusterMark cluster={c} tone={variant === 'feature' ? 'night' : 'light'} />}
+        {isPillar && <span class="pcard__pillar">Start here</span>}
+      </div>
+    )
+  }
+  <Tag class="pcard__title">
+    <a class="pcard__link" href={postHref(post)}>{post.data.title}</a>
+  </Tag>
+  <p class="pcard__desc">{post.data.description}</p>
+  <p class="pcard__meta">
+    <span>{readingTime(post.body)} min read</span>
+    <span class="pcard__go" aria-hidden="true">
+      <svg viewBox="0 0 20 20" width="18" height="18"><path d="M5 10h10m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </span>
+  </p>
+</article>
+
+<style>
+  .pcard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    height: 100%;
+    padding: 1.5rem 1.5rem 1.25rem;
+    border-radius: var(--radius);
+    background: var(--c-bg-soft);
+    box-shadow: 0 0 0 1px var(--c-line-soft);
+    transition:
+      box-shadow 0.3s var(--ease-out),
+      translate 0.3s var(--ease-out);
+  }
+  .pcard:hover {
+    box-shadow:
+      0 0 0 1px var(--c-line),
+      0 1.5rem 2.5rem -1.75rem rgb(68 52 40 / 0.4);
+  }
+  .pcard:has(.pcard__link:focus-visible) {
+    outline: 2px solid var(--c-action);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pcard:hover {
+      translate: 0 -2px;
+    }
+  }
+  .pcard__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.75rem;
+  }
+  .pcard__pillar {
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-night);
+    color: var(--c-night-ink);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .pcard__title {
+    color: var(--c-ink-strong);
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .pcard__link {
+    color: inherit;
+    text-decoration: none;
+  }
+  .pcard__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .pcard__link:focus-visible {
+    outline: none;
+  }
+  .pcard__desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    color: var(--c-muted);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .pcard__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--c-line-soft);
+    color: var(--c-subtle);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .pcard__go {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--c-night);
+    color: var(--c-night-ink);
+    transition:
+      background-color 0.3s var(--ease-out),
+      rotate 0.3s var(--ease-out);
+  }
+  .pcard:hover .pcard__go {
+    background: var(--c-ember-text);
+    rotate: -45deg;
+  }
+
+  /* the pillar guide of a topic: big, on night */
+  .pcard--feature {
+    gap: 1rem;
+    padding: clamp(1.75rem, 1rem + 3vw, 3rem);
+    background:
+      radial-gradient(70% 90% at 100% 0%, oklch(0.42 0.1 var(--hue) / 0.55), transparent 70%),
+      linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px) 0 0 / 100% 2.5rem,
+      var(--c-night);
+    box-shadow: none;
+    color: var(--c-night-ink);
+  }
+  .pcard--feature:hover {
+    box-shadow: 0 2rem 3.5rem -2rem rgb(0 0 0 / 0.55);
+  }
+  .pcard--feature .pcard__pillar {
+    background: var(--c-ember);
+    color: var(--c-night);
+  }
+  .pcard--feature .pcard__title {
+    color: var(--c-night-ink);
+    font-size: clamp(1.6rem, 1.1rem + 1.8vw, 2.4rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    max-width: 22ch;
+  }
+  .pcard--feature .pcard__desc {
+    color: var(--c-night-muted);
+    font-size: 1.0625rem;
+    max-width: 48ch;
+  }
+  .pcard--feature .pcard__meta {
+    border-top-color: var(--c-night-line);
+    color: var(--c-night-muted);
+  }
+  .pcard--feature .pcard__go {
+    background: var(--c-night-ink);
+    color: var(--c-night);
+  }
+  .pcard--feature:hover .pcard__go {
+    background: var(--c-ember);
+    color: var(--c-night);
+  }
+</style>

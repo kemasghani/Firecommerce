@@ -1,0 +1,127 @@
+/**
+ * The blog's topic clusters and page copy. Every post belongs to exactly one cluster (its frontmatter `cluster`);
+ * the hub, the topic pages, the breadcrumbs and the related-posts logic all read the clusters from here.
+ * `pillar` is the cluster's most complete guide, linked first from its topic page.
+ */
+import { site, marketsLine } from './site';
+
+export const clusterIds = ['cro', 'ai-commerce', 'cart-recovery', 'customer-experience', 'speed', 'development'] as const;
+export type ClusterId = (typeof clusterIds)[number];
+
+export interface Cluster {
+  id: ClusterId;
+  /** Short label for chips and breadcrumbs. */
+  label: string;
+  /** H1 of the topic page; carries the topic's head keyword. */
+  heading: string;
+  seoTitle: string;
+  description: string;
+  /** One paragraph under the topic page heading. */
+  intro: string;
+  pillar: string;
+  /** Hue for the cluster's mark on cards (OKLCH hue angle; lightness and chroma are fixed in CSS). */
+  hue: number;
+}
+
+export const clusters: Record<ClusterId, Cluster> = {
+  cro: {
+    id: 'cro',
+    label: 'CRO & product pages',
+    heading: 'Shopify conversion rate optimization',
+    seoTitle: 'Shopify CRO Guides: Product Pages, AOV and Testing',
+    description:
+      'Shopify CRO guides from product page specialists: the anatomy of a converting product page, a 50-point checklist, AOV, bundles, BNPL and mobile.',
+    intro:
+      'Where the sale is won or lost: the product page, the buy box and the offer. Each guide comes from the same work we do on every product page audit, written down with its sources.',
+    pillar: 'shopify-product-page-cro',
+    hue: 45,
+  },
+  'ai-commerce': {
+    id: 'ai-commerce',
+    label: 'AI & agentic commerce',
+    heading: 'AI and agentic commerce for Shopify',
+    seoTitle: 'AI Commerce for Shopify: Agents, GEO and Sidekick',
+    description:
+      'How AI shopping agents, ChatGPT, Gemini and Copilot find and sell Shopify products, and what to fix in your store and product data first.',
+    intro:
+      'Shoppers now ask an assistant before they open a store. These guides cover what Shopify has shipped for AI agents, how AI search picks its sources, and where AI writing helps or hurts a product page.',
+    pillar: 'shopify-agentic-storefronts',
+    hue: 290,
+  },
+  'cart-recovery': {
+    id: 'cart-recovery',
+    label: 'Cart recovery',
+    heading: 'Abandoned cart and checkout recovery',
+    seoTitle: 'Abandoned Cart Recovery Guides for Shopify (2026)',
+    description:
+      'Abandoned cart emails, flows, SMS and WhatsApp recovery, and the checkout fixes that stop shoppers leaving in the first place, for Shopify stores.',
+    intro:
+      'Most carts are left behind. Recovery messages win some back; fixing the reasons people leave wins more. These guides cover both, with the consent rules for our markets.',
+    pillar: 'shopify-checkout-abandonment',
+    hue: 15,
+  },
+  'customer-experience': {
+    id: 'customer-experience',
+    label: 'Customer experience',
+    heading: 'Shopify customer experience',
+    seoTitle: 'Shopify Customer Experience: Trust, Search, Accounts',
+    description:
+      'Trust signals, site search and filters, customer accounts and the post-purchase experience: the Shopify CX upgrades that lift conversion and repeat orders.',
+    intro:
+      'Conversion does not end at the buy button. Trust before the order, search while browsing, and a clear experience after it decide whether a first order becomes a customer.',
+    pillar: 'ecommerce-trust-signals',
+    hue: 160,
+  },
+  speed: {
+    id: 'speed',
+    label: 'Site speed',
+    heading: 'Shopify speed and Core Web Vitals',
+    seoTitle: 'Shopify Page Speed and Core Web Vitals Guides',
+    description:
+      'Core Web Vitals explained for Shopify, fixes ranked by impact, app audits and what the research says speed is worth in conversions.',
+    intro:
+      'A fast product page is a calmer one to buy from. These guides explain the metrics, rank the fixes by impact, and stay honest about what speed data can and cannot prove.',
+    pillar: 'shopify-page-speed',
+    hue: 230,
+  },
+  development: {
+    id: 'development',
+    label: 'Development',
+    heading: 'Shopify theme development and architecture',
+    seoTitle: 'Shopify Theme Development Guides: Horizon to Hydrogen',
+    description:
+      'Shopify theme development in 2026: CLI and Git workflow, Horizon, custom vs premium themes, Scripts to Functions, Hydrogen vs Liquid and migrations.',
+    intro:
+      'The build decisions behind a store: how to work on a theme, what to build on, when custom or headless pays off, and what moving platform really involves.',
+    pillar: 'shopify-theme-development',
+    hue: 95,
+  },
+};
+
+export const blogHub = {
+  path: '/blog/',
+  eyebrow: 'Blog',
+  heading: 'The Shopify CRO blog',
+  seoTitle: 'Shopify CRO Blog: Product Pages, Speed and AI Commerce',
+  description:
+    'Practical Shopify CRO guides: product pages, checkout and cart recovery, speed, AI commerce and theme development. Sourced numbers, no fluff.',
+  body: `Practical guides on product pages, checkout, cart recovery, speed and AI commerce, for Shopify brands in ${marketsLine}. Every number links to its source; every opinion comes from the product pages we audit and rebuild.`,
+  topicsHeading: 'Browse by topic',
+  startHeading: 'Start here',
+};
+
+/** Who writes. No named author yet: the studio signs its work, and the JSON-LD author is the Organization. */
+export const blogAuthor = {
+  name: `The ${site.name} team`,
+  bio: 'We audit and redesign Shopify product pages for conversion. Every change we make is written down with what was there, what we changed and why, and these guides come from the same notes.',
+  links: [
+    { label: 'See our before and afters', href: '/case-studies' },
+    { label: 'Send us a product page', href: '/contact' },
+  ],
+};
+
+export const postCta = {
+  title: 'Want a second pair of eyes on your product page?',
+  body: 'Send us the link. We read it the way a first-time buyer does, on a phone, and tell you where it leaks.',
+  cta: { label: 'Send us a product page', href: '/contact' },
+};

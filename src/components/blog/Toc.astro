@@ -1,0 +1,200 @@
+---
+/**
+ * "In this guide": the post's H2s as jump links. On phones a closed <details> above the text; from 64em a sticky
+ * list beside it that marks the section in view. Marking is CSS where the browser supports scroll-target-group
+ * (:target-current), with the state mirrored to aria-current when scrolling ends; elsewhere an
+ * IntersectionObserver does both (toc.ts). Links are plain anchors and work with no script at all.
+ */
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const items = Astro.props.headings.filter((h) => h.depth === 2);
+---
+
+{
+  items.length >= 3 && (
+    <>
+      <details class="toc-m">
+        <summary>
+          <span>In this guide</span>
+          <span class="toc-m__count">{items.length} sections</span>
+        </summary>
+        <ol role="list">
+          {items.map((h, i) => (
+            <li>
+              <a href={`#${h.slug}`}>
+                <span class="toc__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </details>
+
+      <nav class="toc-d" aria-labelledby="toc-d-title" data-toc>
+        <p id="toc-d-title" class="toc-d__title">In this guide</p>
+        <ol role="list">
+          {items.map((h, i) => (
+            <li>
+              <a href={`#${h.slug}`}>
+                <span class="toc__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span>{h.text}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </>
+  )
+}
+
+<script>
+  import './toc';
+</script>
+
+<style>
+  .toc__n {
+    flex: none;
+    min-width: 1.6rem;
+    color: var(--c-subtle);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.15em;
+  }
+
+  /* phones: a collapsed list above the text */
+  .toc-m {
+    border-radius: var(--radius-sm);
+    background: var(--c-bg-soft);
+    box-shadow: 0 0 0 1px var(--c-line-soft);
+  }
+  .toc-m summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3rem;
+    padding: 0 1.1rem;
+    color: var(--c-ink-strong);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .toc-m summary::-webkit-details-marker {
+    display: none;
+  }
+  .toc-m summary::after {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    rotate: 45deg;
+    translate: 0 -0.15rem;
+    transition: rotate 0.2s;
+  }
+  .toc-m[open] summary::after {
+    rotate: 225deg;
+    translate: 0 0.15rem;
+  }
+  .toc-m__count {
+    margin-left: auto;
+    color: var(--c-subtle);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .toc-m ol {
+    display: grid;
+    padding: 0 0.6rem 0.75rem;
+  }
+  .toc-m a {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.6rem 0.5rem;
+    border-radius: 0.5rem;
+    color: var(--c-ink);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+  .toc-m a:hover {
+    background: var(--c-tan-300);
+  }
+
+  /* desktop: sticky beside the text */
+  .toc-d {
+    display: none;
+  }
+  @media (min-width: 64em) {
+    .toc-m {
+      display: none;
+    }
+    .toc-d {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+      display: block;
+      max-height: calc(100dvh - var(--header-h) - 4rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+  }
+  .toc-d__title {
+    margin-bottom: 0.75rem;
+    color: var(--c-subtle);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .toc-d ol {
+    scroll-target-group: auto;
+    display: grid;
+    gap: 0.1rem;
+    border-left: 1px solid var(--c-line-soft);
+  }
+  .toc-d a {
+    position: relative;
+    display: flex;
+    gap: 0.35rem;
+    padding: 0.45rem 0.5rem 0.45rem 0.9rem;
+    color: var(--c-muted);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .toc-d a::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 0.4rem;
+    bottom: 0.4rem;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--c-ember);
+    scale: 1 0;
+    transition: scale 0.25s var(--ease-out);
+  }
+  .toc-d a:hover {
+    color: var(--c-ink-strong);
+  }
+  /* the section in view: weight and a bar, not color alone */
+  .toc-d:not([data-native]) a[aria-current='true'],
+  .toc-d[data-native] a:target-current {
+    color: var(--c-ink-strong);
+    font-weight: 600;
+  }
+  .toc-d:not([data-native]) a[aria-current='true']::before,
+  .toc-d[data-native] a:target-current::before {
+    scale: 1 1;
+  }
+  .toc-d:not([data-native]) a[aria-current='true'] .toc__n,
+  .toc-d[data-native] a:target-current .toc__n {
+    color: var(--c-ember-text);
+  }
+</style>

@@ -1,42 +1,8 @@
 /**
- * Copy and taxonomies for the content-driven routes: case studies, blog, podcast and swipe files.
- * The collection schemas in src/content.config.ts import the taxonomies from here, so a category
- * added here is immediately valid in frontmatter and shows up as a filter.
+ * Copy for the content-driven routes: case studies, podcast and swipe files.
+ * The blog's copy and topic clusters live in src/data/blog.ts.
  */
 import type { Link } from './site';
-
-/* ---------------------------------------------------------------- blog */
-
-export const blogCategories = [
-  'User Experience & Web Design',
-  'Research',
-  'Landing Pages',
-  'Ecommerce Growth Minutes',
-  'CRO & A/B Testing',
-  'Case Studies',
-] as const;
-export type BlogCategory = (typeof blogCategories)[number];
-
-export const authors = {
-  'Raphael Paulin-Daigle': { role: 'Founder and CEO of SplitBase' },
-} as const satisfies Record<string, { role: string }>;
-export type AuthorName = keyof typeof authors;
-export const authorNames = Object.keys(authors) as [AuthorName, ...AuthorName[]];
-
-export const blogPage = {
-  title: 'Conversion optimization blog',
-  description:
-    'Conversion optimization, landing pages, A/B testing, copywriting and user experience strategies and processes to increase ecommerce conversions of DTC brands.',
-  heading: 'Find out how we create CRO wins for ecommerce businesses, like clockwork.',
-  body: 'Sign up below to get our newsletter and new blog posts in your inbox.',
-  newsletterSuccess: 'Thanks! This is a demo clone, so you haven’t been subscribed to anything.',
-  relatedHeading: 'Other posts you may like',
-  postCta: {
-    title: 'Want results like these on your site?',
-    body: 'Get a research-backed plan for your store, built by the team that has run thousands of ecommerce experiments.',
-    cta: { label: 'Send us a product page', href: '/contact' } satisfies Link,
-  },
-};
 
 /* --------------------------------------------------------- case studies */
 
