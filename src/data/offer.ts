@@ -10,7 +10,7 @@ export const offer = {
   body: 'Claude skill files for auditing and redesigning Shopify product pages, plus the full course on how to use them.',
   includes: [
     { kind: 'file', title: 'Claude skill files', body: '.md files to load into Claude' },
-    { kind: 'course', title: 'The full course', body: 'Unlocked with your purchase' },
+    { kind: 'course', title: 'The full course', body: 'Unlocked when you buy' },
   ],
   label: 'What you get',
   price: {
