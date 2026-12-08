@@ -69,9 +69,16 @@
   --shadow-soft: 0 10px 30px -12px rgb(68 52 40 / 0.25);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* a soft spring (about 10% overshoot) for small pops; plain ease-out where linear() is missing */
+  --ease-spring: var(--ease-out);
   --header-h: 4.75rem;
 
   color-scheme: light;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(0, 0.13 3%, 0.46 9%, 0.81 17%, 1.02 25%, 1.09 31%, 1.1 35%, 1.07 42%, 1.02 50%, 0.995 60%, 0.99 68%, 1 80%, 1);
+  }
 }
 
 /* ==========================================================================
