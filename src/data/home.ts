@@ -25,7 +25,7 @@ export interface Faq {
 export const hero = {
   eyebrow: 'Product page CRO for Shopify brands',
   title: 'Product pages that turn paid clicks into revenue',
-  body: 'Your ads bring the traffic. The product page decides whether it buys. We audit, redesign and measure Shopify product pages around one job: more visitors reaching checkout. Here are real before & afters.',
+  body: 'Your ads bring the traffic. The product page decides whether it buys. We audit, redesign and measure Shopify product pages around one job: more visitors reaching checkout. For Shopify brands in the UAE, Australia, the Philippines and Malaysia.',
 };
 
 /* ------------------------------------------------ PDP showcase: hero film, before/afters, data board, steps */

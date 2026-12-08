@@ -58,7 +58,7 @@ export const contactPage = {
   description: 'Send us one Shopify product page. We reply with where it loses shoppers and what we would change first.',
   eyebrow: 'Contact',
   heading: 'Send us one product page',
-  body: 'Email us the link to the product page that matters most: your best seller, or the one your ads point to. We reply with where it loses shoppers and what we would change first.',
+  body: 'Email us the link to the product page that matters most: your best seller, or the one your ads point to. We reply with where it loses shoppers and what we would change first. We work with Shopify brands in the UAE, Australia, the Philippines and Malaysia.',
   send: [
     'The product page link',
     'Which traffic lands on it (ads, email, search)',

@@ -1,7 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import Button from '@/components/ui/Button.astro';
-import { footerColumns, legalLinks, ctas, site, workDisclaimer } from '@/data/site';
+import { footerColumns, legalLinks, ctas, site, workDisclaimer, marketsLine } from '@/data/site';
 
 const year = new Date().getFullYear();
 ---
@@ -10,7 +10,10 @@ const year = new Date().getFullYear();
   <div class="container">
     <div class="footer__grid">
       <div class="footer__brand">
-        <Logo />
+        <div class="footer__id">
+          <Logo />
+          <p class="footer__markets">Product page CRO for Shopify brands in {marketsLine}.</p>
+        </div>
         <div class="footer__contact">
           <p>Questions?</p>
           <Button href={ctas.contact.href}>{ctas.contact.label}</Button>
@@ -62,6 +65,16 @@ const year = new Date().getFullYear();
     flex-direction: column;
     justify-content: space-between;
     gap: 3rem;
+  }
+  .footer__id {
+    display: grid;
+    gap: 1rem;
+  }
+  .footer__markets {
+    max-width: 20rem;
+    color: var(--c-muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
   }
   .footer__contact {
     display: grid;

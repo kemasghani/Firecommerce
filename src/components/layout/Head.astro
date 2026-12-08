@@ -5,7 +5,7 @@
  */
 import { Font } from 'astro:assets';
 import { jsonLd as serializeJsonLd } from '@/lib/text';
-import { site } from '@/data/site';
+import { site, markets } from '@/data/site';
 import type { FontPreload, FontVar } from '@/lib/fonts';
 
 interface Props {
@@ -44,6 +44,7 @@ const org = {
   name: site.name,
   url: site.url,
   description: site.defaultDescription,
+  areaServed: markets.map((m) => ({ '@type': 'Country', name: m.name, identifier: m.code })),
 };
 const extra = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const structured = organization ? [org, ...extra] : extra;

@@ -13,17 +13,26 @@ export const site = {
   url: 'https://fireecommerce.com',
   defaultTitle: 'Shopify Product Page Redesign for Conversion | FireCommerce',
   defaultDescription:
-    'FireCommerce redesigns Shopify product pages for conversion: we audit the live page, rebuild the buy box and measure both in the same Lighthouse lab. See the before & afters.',
+    'Shopify product page redesign for conversion, for brands in the UAE, Australia, the Philippines and Malaysia. We audit the live page, rebuild the buy box and explain every change.',
   email: 'hello@fireecommerce.com',
   /** Only read by the unpublished pages in src/pages/_*. */
   foundingYear: 2026,
 } as const;
 
+/** The markets we sell to. Copy reads `marketsLine`; the Organization JSON-LD lists them as areaServed. */
+export const markets = [
+  { name: 'United Arab Emirates', code: 'AE' },
+  { name: 'Australia', code: 'AU' },
+  { name: 'Philippines', code: 'PH' },
+  { name: 'Malaysia', code: 'MY' },
+] as const;
+export const marketsLine = 'the UAE, Australia, the Philippines and Malaysia';
+
 /** Every redesign shown on this site is a concept built from a public product page, not client work. */
 export const workDisclaimer =
   'The brands shown are not FireCommerce clients and did not commission or endorse this work. Each redesign is an independent concept built from the store’s public product page; product names, photos and logos belong to their owners.';
 
-export const topBarMessage = { text: 'Real Shopify product pages, rebuilt around the buy. Every change explained.', link: { label: 'See them all', href: '/case-studies' } };
+export const topBarMessage = { text: `Product page CRO for Shopify brands in ${marketsLine}.`, link: { label: 'See them all', href: '/case-studies' } };
 
 export const mainNav: Link[] = [
   { label: 'Before & afters', href: '/case-studies' },
