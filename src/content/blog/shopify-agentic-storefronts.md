@@ -197,6 +197,6 @@ Opt out selectively when you have a reason. To do it, open **Sales channels > Ag
 
 ## Bottom line
 
-Shopify agentic storefronts are already running for most eligible stores. The work is not switching them on; it is making sure agents read accurate, complete product data and that the page they send shoppers to answers every buying question at a glance. Start with the Listing completeness checklist, your policies and your knowledge base, then look hard at your mobile product page.
+Shopify agentic storefronts are already running for most eligible stores. The work is not switching them on; it is making sure agents read accurate, complete product data and that the page they send shoppers to answers every buying question at a glance. Start with the Listing completeness checklist, your policies and your knowledge base, then look hard at your mobile product page. Shopify's own assistant can help with that review: our [Sidekick prompts for CRO](/blog/shopify-sidekick-cro-prompts/) are a quick way in.
 
 If you want a second pair of eyes on what an AI-referred shopper sees when they land on your product page, [email us for a product page review](/contact/).

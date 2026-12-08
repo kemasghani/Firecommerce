@@ -2,7 +2,7 @@
  * Pure helpers for the content routes: filter keys, dates, reading time and structured data.
  * No Astro imports, so everything here is trivially testable.
  */
-import { site } from '@/data/site';
+import { site, absUrl } from '@/data/site';
 
 /** "CRO & A/B Testing" → "cro-a-b-testing". Used for filter values on both the controls and the items. */
 export function slug(input: string): string {
@@ -36,7 +36,6 @@ export interface Crumb {
   href: string;
 }
 
-const abs = (path: string) => new URL(path, site.url).href;
 
 export function breadcrumbJsonLd(crumbs: Crumb[]) {
   return {
@@ -46,7 +45,7 @@ export function breadcrumbJsonLd(crumbs: Crumb[]) {
       '@type': 'ListItem',
       position: i + 1,
       name: c.label,
-      item: abs(c.href),
+      item: absUrl(c.href),
     })),
   };
 }
@@ -66,23 +65,34 @@ export function articleJsonLd(a: {
   keywords?: string[];
   wordCount?: number;
 }) {
-  const org = { '@type': 'Organization', name: site.name, url: site.url };
+  const org = publisherJsonLd();
   return {
     '@context': 'https://schema.org',
     '@type': a.type ?? 'Article',
     headline: a.headline,
     description: a.description,
-    mainEntityOfPage: abs(a.path),
-    url: abs(a.path),
+    mainEntityOfPage: absUrl(a.path),
+    url: absUrl(a.path),
     inLanguage: 'en',
     author: a.author ? { '@type': 'Person', name: a.author } : org,
-    publisher: { ...org, logo: { '@type': 'ImageObject', url: abs('/favicon.svg') } },
-    ...(a.image && { image: abs(a.image) }),
+    publisher: org,
+    ...(a.image && { image: absUrl(a.image) }),
     ...(a.published && { datePublished: isoDate(a.published) }),
     ...((a.modified ?? a.published) && { dateModified: isoDate((a.modified ?? a.published)!) }),
     ...(a.section && { articleSection: a.section }),
     ...(a.keywords?.length && { keywords: a.keywords.join(', ') }),
     ...(a.wordCount && { wordCount: a.wordCount }),
+  };
+}
+
+/** The studio as a schema.org Organization, with its raster logo (/logo.png, drawn at build time). */
+export function publisherJsonLd() {
+  return {
+    '@type': 'Organization',
+    name: site.name,
+    url: site.url,
+    email: site.email,
+    logo: { '@type': 'ImageObject', url: absUrl('/logo.png'), width: 512, height: 512 },
   };
 }
 

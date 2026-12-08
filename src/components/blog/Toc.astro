@@ -6,6 +6,7 @@
  * IntersectionObserver does both (toc.ts). Links are plain anchors and work with no script at all.
  */
 import type { MarkdownHeading } from 'astro';
+import { blogUi } from '@/data/blog';
 
 interface Props {
   headings: MarkdownHeading[];
@@ -19,8 +20,8 @@ const items = Astro.props.headings.filter((h) => h.depth === 2);
     <>
       <details class="toc-m">
         <summary>
-          <span>In this guide</span>
-          <span class="toc-m__count">{items.length} sections</span>
+          <span>{blogUi.toc}</span>
+          <span class="toc-m__count">{blogUi.tocCount(items.length)}</span>
         </summary>
         <ol role="list">
           {items.map((h, i) => (
@@ -35,7 +36,7 @@ const items = Astro.props.headings.filter((h) => h.depth === 2);
       </details>
 
       <nav class="toc-d" aria-labelledby="toc-d-title" data-toc>
-        <p id="toc-d-title" class="toc-d__title">In this guide</p>
+        <p id="toc-d-title" class="eyebrow toc-d__title">{blogUi.toc}</p>
         <ol role="list">
           {items.map((h, i) => (
             <li>
@@ -145,11 +146,6 @@ const items = Astro.props.headings.filter((h) => h.depth === 2);
   }
   .toc-d__title {
     margin-bottom: 0.75rem;
-    color: var(--c-subtle);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
   }
   .toc-d ol {
     scroll-target-group: auto;

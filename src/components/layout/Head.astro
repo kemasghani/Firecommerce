@@ -6,7 +6,16 @@
 import { Font } from 'astro:assets';
 import { jsonLd as serializeJsonLd } from '@/lib/text';
 import { site, markets } from '@/data/site';
+import { blogHub } from '@/data/blog';
+import { publisherJsonLd } from '@/components/content/utils';
 import type { FontPreload, FontVar } from '@/lib/fonts';
+
+/** Open Graph article metadata (blog posts). ISO dates. */
+export interface ArticleMeta {
+  published: string;
+  modified?: string;
+  section?: string;
+}
 
 interface Props {
   title?: string;
@@ -24,7 +33,7 @@ interface Props {
   preload?: FontPreload;
   themeColor?: string;
   /** Open Graph article metadata (blog posts); without it the page is og:type website. */
-  article?: { published: string; modified?: string; section?: string };
+  article?: ArticleMeta;
 }
 
 const {
@@ -42,9 +51,7 @@ const ogImage = new URL(image, Astro.site ?? site.url).href;
 
 const org = {
   '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: site.name,
-  url: site.url,
+  ...publisherJsonLd(),
   description: site.defaultDescription,
   areaServed: markets.map((m) => ({ '@type': 'Country', name: m.name, identifier: m.code })),
 };
@@ -57,6 +64,7 @@ const structured = organization ? [org, ...extra] : extra;
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
+{organization && <link rel="alternate" type="application/rss+xml" title={blogHub.feedTitle} href={blogHub.feedPath} />}
 {noindex && <meta name="robots" content="noindex, nofollow" />}
 
 {fonts.map((v, i) => <Font cssVariable={v} preload={i === 0 ? preload : false} />)}

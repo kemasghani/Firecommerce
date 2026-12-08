@@ -171,7 +171,7 @@ Reviews are customer ratings and written feedback shown on the product page. Bay
 
 ### 9. Cross-sell
 
-A cross-sell is a suggestion for a related product that adds to this purchase: a protector for boots, a second flavor, a matching accessory. Place it below the buy box and keep it relevant. A "complete the look" row showing unrelated sale items distracts more than it sells. Our guide to [bundles, upsells and cross-sells on Shopify](/blog/shopify-bundles-upsells-cross-sells/) covers which formats lift order value.
+A cross-sell is a suggestion for a related product that adds to this purchase: a protector for boots, a second flavor, a matching accessory. Place it below the buy box and keep it relevant. A "complete the look" row showing unrelated sale items distracts more than it sells. Our guide to [bundles, upsells and cross-sells on Shopify](/blog/shopify-bundles-upsells-cross-sells/) covers which formats lift order value, and our guide to [increasing average order value on Shopify](/blog/increase-aov-shopify/) covers thresholds, quantity breaks and gifts.
 
 ### 10. Sticky buy bar
 

@@ -181,4 +181,4 @@ Some shoppers will still leave. A short [abandoned cart flow](/blog/abandoned-ca
 
 ## Bottom line
 
-Most Shopify checkout abandonment is decided before the shopper reaches checkout: the total cost, the delivery date and the returns terms were missing or unclear on the product page. Fix those first, then work through the checkout settings (accelerated checkout, guest checkout, fewer fields, one page, autocomplete), and finish with a recovery flow. If you want to know which of these your product page gets wrong, [email us](/contact/) and we will take a look.
+Most Shopify checkout abandonment is decided before the shopper reaches checkout: the total cost, the delivery date and the returns terms were missing or unclear on the product page. Fix those first, then work through the checkout settings (accelerated checkout, guest checkout, fewer fields, one page, autocomplete), and finish with a recovery flow, by email first and then by [SMS, WhatsApp, push or retargeting](/blog/abandoned-cart-recovery-sms-whatsapp/) where your customers have agreed to it. If you want to know which of these your product page gets wrong, [email us](/contact/) and we will take a look.

@@ -107,7 +107,7 @@ Two points from that guide deserve attention:
 
 Shopify also points out that a Liquid theme reports Core Web Vitals to the Web Performance dashboard without setup, while a Hydrogen storefront needs the `ShopifyScripts` component and consent handling first. Without field data, you cannot tell whether the rebuild helped.
 
-> **From our audits:** the speed problems we see on Shopify product pages are mostly a slow first product image on mobile and several apps each injecting floating widgets. In our lab tests (Lighthouse, mobile), the main image appeared after 4.9 s on the live pages on average and 1.2 s on our rebuilt concept pages. Our rebuilds are static pages, not Hydrogen, and the lesson is the same either way: images and scripts decide speed. Both can be fixed on a Liquid theme. See [Shopify page speed: 15 fixes ranked by impact](/blog/shopify-page-speed/) and [Core Web Vitals for Shopify](/blog/core-web-vitals-shopify/).
+> **From our audits:** the speed problems we see on Shopify product pages are mostly a slow first product image on mobile and several apps each injecting floating widgets. In our lab tests (Lighthouse, mobile), the main image appeared after 4.9 s on the live pages on average and 1.2 s on our rebuilt concept pages. Our rebuilds are static pages, not Hydrogen, and the lesson is the same either way: images and scripts decide speed. Both can be fixed on a Liquid theme, with the workflow in our guide to [Shopify theme development](/blog/shopify-theme-development/). See [Shopify page speed: 15 fixes ranked by impact](/blog/shopify-page-speed/) and [Core Web Vitals for Shopify](/blog/core-web-vitals-shopify/).
 
 ## What does headless Shopify really cost?
 

@@ -1,0 +1,27 @@
+---
+/** The flame character, still and decorative (the blog's author box). The animated one is the header logo. */
+import { flame } from '@/lib/flame';
+
+interface Props {
+  size?: number;
+  class?: string;
+}
+const { size = 44, class: className } = Astro.props;
+const id = `fm${Math.random().toString(36).slice(2, 8)}`;
+const [deep, mid, light] = flame.fire;
+---
+
+<svg class={className} viewBox={flame.viewBox} width={size} height={Math.round((size * 36) / 32)} aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id={id} x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color={deep}></stop>
+      <stop offset="0.5" stop-color={mid}></stop>
+      <stop offset="1" stop-color={light}></stop>
+    </linearGradient>
+  </defs>
+  <path fill={`url(#${id})`} d={flame.tip}></path>
+  <path fill={`url(#${id})`} d={flame.body}></path>
+  <ellipse cx="16" cy="25.4" rx="8.4" ry="7" fill={flame.face}></ellipse>
+  <circle cx="12.4" cy="22.8" r="1.6" fill={flame.eye}></circle>
+  <circle cx="19.6" cy="22.8" r="1.6" fill={flame.eye}></circle>
+</svg>

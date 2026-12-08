@@ -30,6 +30,12 @@ export const clusterHref = (id: ClusterId) => `/blog/topic/${id}/`;
 /** Posts of one cluster, in reading order. */
 export const postsIn = (all: Post[], id: ClusterId) => all.filter((p) => p.data.cluster === id);
 
+/** Clusters that have at least one published post, in cluster order. */
+export const topicsOf = (all: Post[]): ClusterId[] => clusterIds.filter((id) => all.some((p) => p.data.cluster === id));
+
+/** Posts newest first (feeds). */
+export const newestFirst = (all: Post[]) => all.toSorted((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
 /** The cluster's pillar post, if it is published. */
 export const pillarOf = (all: Post[], id: ClusterId) => all.find((p) => p.id === clusters[id].pillar);
 

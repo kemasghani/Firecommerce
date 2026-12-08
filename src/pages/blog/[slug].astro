@@ -11,10 +11,12 @@ import Breadcrumbs from '@/components/content/Breadcrumbs.astro';
 import ClusterMark from '@/components/blog/ClusterMark.astro';
 import PostCard from '@/components/blog/PostCard.astro';
 import Toc from '@/components/blog/Toc.astro';
+import FlameMark from '@/components/blog/FlameMark.astro';
 import { getPosts, postHref, clusterHref, relatedPosts, type Post } from '@/components/content/queries';
 import { articleJsonLd, breadcrumbJsonLd, formatDate, isoDate, readingTime, wordCount } from '@/components/content/utils';
-import { blogAuthor, blogHub, clusters, postCta } from '@/data/blog';
-import { inline } from '@/lib/text';
+import { blogAuthor, blogHub, blogUi, clusters, postCta } from '@/data/blog';
+import { workDisclaimer } from '@/data/site';
+import { inline, plain } from '@/lib/text';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -35,6 +37,14 @@ const minutes = readingTime(post.body);
 const related = relatedPosts(posts, post);
 const updated = d.updatedDate && d.updatedDate > d.pubDate ? d.updatedDate : undefined;
 const ogImage = `/og/blog/${post.id}.png`;
+/** Screenshots of prospect stores' pages appear in some guides; those pages carry the site's work disclaimer. */
+const showsBrands = (post.body ?? '').includes('/assets/pdp/');
+/** The TOC lists the guide's own sections, then the FAQ and sources the page adds. */
+const tocHeadings = [
+  ...headings,
+  { depth: 2, slug: 'faq', text: blogUi.faq },
+  { depth: 2, slug: 'sources', text: blogUi.sources },
+];
 
 const crumbs = [
   { label: 'Home', href: '/' },
@@ -46,7 +56,7 @@ const crumbs = [
 const faqLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/\*\*/g, '') } })),
+  mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: plain(f.a) } })),
 };
 const structured = [
   articleJsonLd({
@@ -73,8 +83,6 @@ const structured = [
   jsonLd={structured}
   article={{ published: isoDate(d.pubDate), modified: updated && isoDate(updated), section: cluster.label }}
 >
-  <link slot="head" rel="alternate" type="application/rss+xml" title="FireCommerce blog" href="/blog/rss.xml" />
-
   <div class="post-progress" aria-hidden="true"></div>
 
   <article class="container post" style={{ '--hue': cluster.hue }}>
@@ -84,32 +92,32 @@ const structured = [
       <h1 class="post__title">{d.title}</h1>
       <p class="post__dek">{d.description}</p>
       <p class="post__meta">
-        <span>By <a href="#author">{blogAuthor.name}</a></span>
+        <span>{blogUi.byline} <a href="#author">{blogAuthor.name}</a></span>
         <span aria-hidden="true">·</span>
-        <span>Published <time datetime={isoDate(d.pubDate)}>{formatDate(d.pubDate)}</time></span>
+        <span>{blogUi.published} <time datetime={isoDate(d.pubDate)}>{formatDate(d.pubDate)}</time></span>
         {
           updated && (
             <>
               <span aria-hidden="true">·</span>
               <span>
-                Updated <time datetime={isoDate(updated)}>{formatDate(updated)}</time>
+                {blogUi.updated} <time datetime={isoDate(updated)}>{formatDate(updated)}</time>
               </span>
             </>
           )
         }
         <span aria-hidden="true">·</span>
-        <span>{minutes} min read</span>
+        <span>{blogUi.minRead(minutes)}</span>
       </p>
     </header>
 
     <div class="post__summary">
       <section class="sum" aria-labelledby="sum-answer">
         <div class="sum__answer">
-          <h2 id="sum-answer" class="sum__label">Short answer</h2>
+          <h2 id="sum-answer" class="eyebrow sum__label">{blogUi.shortAnswer}</h2>
           <p>{d.answer}</p>
         </div>
         <div class="sum__take">
-          <h2 class="sum__label">Key takeaways</h2>
+          <h2 class="eyebrow sum__label">{blogUi.takeaways}</h2>
           <ul role="list">
             {d.takeaways.map((t) => <li>{t}</li>)}
           </ul>
@@ -118,67 +126,56 @@ const structured = [
     </div>
 
     <aside class="post__aside">
-      <Toc headings={headings} />
+      <Toc headings={tocHeadings} />
     </aside>
 
-      <div class="post__main">
-        <div class="prose post__body">
-          <Content />
-        </div>
-
-        <section class="post__faq" aria-labelledby="faq">
-          <h2 id="faq" class="post__h2">Frequently asked questions</h2>
-          <dl>
-            {
-              d.faq.map((f) => (
-                <div class="faq__item">
-                  <dt>{f.q}</dt>
-                  <dd set:html={inline(f.a)} />
-                </div>
-              ))
-            }
-          </dl>
-        </section>
-
-        <section class="post__sources" aria-labelledby="sources">
-          <h2 id="sources" class="post__h2">Sources</h2>
-          <ol>
-            {
-              d.sources.map((s) => (
-                <li>
-                  <a href={s.url} rel="noopener">
-                    {s.title}
-                  </a>
-                  <span class="src__pub">{s.publisher}</span>
-                </li>
-              ))
-            }
-          </ol>
-          <p class="src__note">
-            Figures are quoted from the sources above as published. Numbers labelled as ours come from our own product page audits and lab tests.
-          </p>
-        </section>
-
-        <section id="author" class="author" aria-labelledby="author-name">
-          <svg class="author__mark" viewBox="0 0 32 36" width="44" height="50" aria-hidden="true">
-            <path
-              fill="#d9733f"
-              d="M17.2 8.4C20.6 11 26.6 14.2 27.6 20.8 28.6 27.6 23.6 33.6 16 33.6S3.4 27.6 4.4 20.8C5 16.6 7.6 13.8 10 12.2 9.9 14.2 10.6 15.6 11.8 16.2 12 12.6 14.2 9.8 17.2 8.4Z"
-            ></path>
-            <path fill="#e07b42" d="M16.4 1.2C15 4.6 15.3 8 17.4 10.8 15 10.2 12.4 11 11 12.6 12 8 13.6 4.4 16.4 1.2Z"></path>
-            <ellipse cx="16" cy="25.4" rx="8" ry="6.6" fill="#ffe3bd"></ellipse>
-            <circle cx="12.6" cy="23" r="1.4" fill="#2c2d36"></circle><circle cx="19.4" cy="23" r="1.4" fill="#2c2d36"></circle>
-          </svg>
-          <div>
-            <p class="author__by">Written by</p>
-            <p id="author-name" class="author__name">{blogAuthor.name}</p>
-            <p class="author__bio">{blogAuthor.bio}</p>
-            <p class="author__links">
-              {blogAuthor.links.map((l) => <a href={l.href}>{l.label}</a>)}
-            </p>
-          </div>
-        </section>
+    <div class="post__main">
+      <div class="prose post__body">
+        <Content />
       </div>
+
+      <section class="post__faq" aria-labelledby="faq">
+        <h2 id="faq" class="post__h2" tabindex="-1">{blogUi.faq}</h2>
+        <dl>
+          {
+            d.faq.map((f) => (
+              <div class="faq__item">
+                <dt>{f.q}</dt>
+                <dd set:html={inline(f.a)} />
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="post__sources" aria-labelledby="sources">
+        <h2 id="sources" class="post__h2" tabindex="-1">{blogUi.sources}</h2>
+        <ol>
+          {
+            d.sources.map((s) => (
+              <li>
+                <a href={s.url}>{s.title}</a>
+                <span class="src__pub">{s.publisher}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="src__note">{blogUi.sourcesNote}</p>
+        {showsBrands && <p class="src__note">{workDisclaimer}</p>}
+      </section>
+
+      <section id="author" class="author" aria-labelledby="author-name">
+        <FlameMark class="author__mark" />
+        <div>
+          <p class="author__by">{blogUi.writtenBy}</p>
+          <p id="author-name" class="author__name">{blogAuthor.name}</p>
+          <p class="author__bio">{blogAuthor.bio}</p>
+          <p class="author__links">
+            {blogAuthor.links.map((l) => <a href={l.href}>{l.label}</a>)}
+          </p>
+        </div>
+      </section>
+    </div>
   </article>
 
   <section class="section cta" aria-labelledby="cta-title">
@@ -196,9 +193,9 @@ const structured = [
       <section class="section section--flush-top" aria-labelledby="more-title">
         <div class="container">
           <div class="more__head">
-            <h2 id="more-title" class="h2">Keep reading</h2>
+            <h2 id="more-title" class="h2">{blogUi.keepReading}</h2>
             <a class="more__all" href={blogHub.path}>
-              All guides
+              {blogUi.allGuides}
             </a>
           </div>
           <ul role="list" class="more__grid">
@@ -337,11 +334,6 @@ const structured = [
   }
   .sum__label {
     margin-bottom: 0.6rem;
-    color: var(--c-ember-text);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
   }
   .sum__take ul {
     display: grid;
@@ -374,6 +366,8 @@ const structured = [
   }
 
   /* prose additions for posts: callouts, tables, figures, code, outbound links */
+  /* one H2 style inside the article: the guide's sections and the FAQ and sources the page adds */
+  .post__h2,
   .post__body :global(:is(h2, h3)) {
     scroll-margin-top: calc(var(--header-h) + 1.5rem);
     color: var(--c-ink-strong);
@@ -381,6 +375,7 @@ const structured = [
     letter-spacing: -0.025em;
     text-wrap: balance;
   }
+  .post__h2,
   .post__body :global(h2) {
     font-size: clamp(1.6rem, 1.3rem + 1.1vw, 2.1rem);
     line-height: 1.15;
@@ -389,6 +384,7 @@ const structured = [
     font-size: 1.3rem;
     line-height: 1.3;
   }
+  .post__h2:focus,
   .post__body :global(:is(h2, h3):focus) {
     outline: none;
   }
@@ -512,10 +508,6 @@ const structured = [
   /* FAQ, sources, author */
   .post__h2 {
     margin-bottom: 1.25rem;
-    color: var(--c-ink-strong);
-    font-size: clamp(1.6rem, 1.3rem + 1.1vw, 2.1rem);
-    line-height: 1.15;
-    letter-spacing: -0.025em;
   }
   .post__faq {
     margin-top: 3.5rem;
@@ -633,7 +625,7 @@ const structured = [
     padding: clamp(2rem, 1rem + 4vw, 4rem);
     border-radius: var(--radius-lg);
     background:
-      radial-gradient(60% 120% at 100% 0%, rgb(217 115 63 / 0.22), transparent 65%),
+      radial-gradient(60% 120% at 100% 0%, color-mix(in oklab, var(--c-ember) 22%, transparent), transparent 65%),
       var(--c-night);
   }
   .cta__title {

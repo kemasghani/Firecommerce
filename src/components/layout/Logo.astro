@@ -8,6 +8,8 @@
  *  - hover or focus: it hops and squeezes its eyes happy (^ ^).
  * Reduced motion: a still, smiling flame. Gradient ids are unique per instance (the header renders it twice).
  */
+import { flame } from '@/lib/flame';
+
 interface Props {
   class?: string;
 }
@@ -19,9 +21,9 @@ const uid = `fl${Math.random().toString(36).slice(2, 8)}`;
   <svg class="fy" viewBox="0 0 32 36" width="32" height="36" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id={`${uid}b`} x1="0" y1="1" x2="0" y2="0">
-        <stop offset="0" stop-color="#b9572a" />
-        <stop offset="0.5" stop-color="#e07b42" />
-        <stop offset="1" stop-color="#f6a867" />
+        <stop offset="0" stop-color={flame.fire[0]} />
+        <stop offset="0.5" stop-color={flame.fire[1]} />
+        <stop offset="1" stop-color={flame.fire[2]} />
       </linearGradient>
       <radialGradient id={`${uid}c`} cx="0.5" cy="0.62" r="0.55">
         <stop offset="0" stop-color="#fff3df" />
@@ -39,11 +41,11 @@ const uid = `fl${Math.random().toString(36).slice(2, 8)}`;
     <g class="fy__hop">
       <g class="fy__body">
         <!-- the tip, swaying on its own -->
-        <path class="fy__tip" fill={`url(#${uid}b)`} d="M16.4 1.2C15 4.6 15.3 8 17.4 10.8 15 10.2 12.4 11 11 12.6 12 8 13.6 4.4 16.4 1.2Z" />
+        <path class="fy__tip" fill={`url(#${uid}b)`} d={flame.tip} />
         <!-- the chubby body -->
         <path
           fill={`url(#${uid}b)`}
-          d="M17.2 8.4C20.6 11 26.6 14.2 27.6 20.8 28.6 27.6 23.6 33.6 16 33.6S3.4 27.6 4.4 20.8C5 16.6 7.6 13.8 10 12.2 9.9 14.2 10.6 15.6 11.8 16.2 12 12.6 14.2 9.8 17.2 8.4Z"
+          d={flame.body}
         />
         <ellipse cx="16" cy="25.4" rx="9" ry="7.6" fill={`url(#${uid}c)`} />
 

@@ -7,19 +7,19 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/content/Breadcrumbs.astro';
 import PostCard from '@/components/blog/PostCard.astro';
 import ClusterMark from '@/components/blog/ClusterMark.astro';
-import { getPosts, postsIn, pillarOf, clusterHref, postHref } from '@/components/content/queries';
+import { getPosts, postsIn, pillarOf, topicsOf, clusterHref, postHref, type Post } from '@/components/content/queries';
 import { breadcrumbJsonLd } from '@/components/content/utils';
-import { blogHub, clusters, clusterIds, type ClusterId } from '@/data/blog';
-import { site } from '@/data/site';
+import { blogHub, blogUi, clusters, type ClusterId } from '@/data/blog';
+import { absUrl } from '@/data/site';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
-  return clusterIds.filter((id) => posts.some((p) => p.data.cluster === id)).map((id) => ({ params: { cluster: id }, props: { id, posts } }));
+  return topicsOf(posts).map((id) => ({ params: { cluster: id }, props: { id, posts } }));
 }
 
 interface Props {
   id: ClusterId;
-  posts: Awaited<ReturnType<typeof getPosts>>;
+  posts: Post[];
 }
 
 const { id, posts } = Astro.props;
@@ -27,7 +27,9 @@ const c = clusters[id];
 const mine = postsIn(posts, id);
 const pillar = pillarOf(posts, id);
 const rest = mine.filter((p) => p.id !== pillar?.id);
-const others = clusterIds.filter((o) => o !== id && posts.some((p) => p.data.cluster === o)).map((o) => clusters[o]);
+const others = topicsOf(posts)
+  .filter((o) => o !== id)
+  .map((o) => clusters[o]);
 const path = clusterHref(id);
 const crumbs = [
   { label: 'Home', href: '/' },
@@ -41,10 +43,10 @@ const jsonLd = [
     '@type': 'CollectionPage',
     name: c.heading,
     description: c.description,
-    url: new URL(path, site.url).href,
+    url: absUrl(path),
     mainEntity: {
       '@type': 'ItemList',
-      itemListElement: mine.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(postHref(p), site.url).href, name: p.data.title })),
+      itemListElement: mine.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: absUrl(postHref(p)), name: p.data.title })),
     },
   },
   breadcrumbJsonLd(crumbs),
@@ -52,14 +54,12 @@ const jsonLd = [
 ---
 
 <BaseLayout title={c.seoTitle} description={c.description} jsonLd={jsonLd}>
-  <link slot="head" rel="alternate" type="application/rss+xml" title="FireCommerce blog" href="/blog/rss.xml" />
-
   <header class="container tp" style={{ '--hue': c.hue }}>
     <Breadcrumbs crumbs={crumbs} />
     <ClusterMark cluster={c} />
     <h1 class="h1 tp__title">{c.heading}</h1>
     <p class="lead tp__intro">{c.intro}</p>
-    <p class="tp__count">{mine.length} guides</p>
+    <p class="tp__count">{blogUi.guidesCount(mine.length)}</p>
   </header>
 
   <section class="container tp__list" aria-label={`${c.label} guides`}>
@@ -82,7 +82,7 @@ const jsonLd = [
   </section>
 
   <nav class="container tp__others" aria-labelledby="others-title">
-    <h2 id="others-title" class="tp__others-title">Other topics</h2>
+    <h2 id="others-title" class="eyebrow tp__others-title">{blogUi.otherTopics}</h2>
     <ul role="list">
       {
         others.map((o) => (
@@ -91,7 +91,7 @@ const jsonLd = [
           </li>
         ))
       }
-      <li><a class="tp__hub" href={blogHub.path}>All guides</a></li>
+      <li><a class="tp__hub" href={blogHub.path}>{blogUi.allGuides}</a></li>
     </ul>
   </nav>
 </BaseLayout>
@@ -138,9 +138,6 @@ const jsonLd = [
   }
   .tp__others-title {
     margin-bottom: 1rem;
-    color: var(--c-ink-strong);
-    font-size: 1.25rem;
-    letter-spacing: -0.015em;
   }
   .tp__others ul {
     display: flex;

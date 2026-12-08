@@ -26,6 +26,14 @@ export function inline(input: string): string {
     .replace(/\n/g, '<br />');
 }
 
+/** The same copy as plain text (for structured data and meta): the inline markers removed, nothing escaped. */
+export function plain(input: string): string {
+  return input
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/(^|[\s(])_(.+?)_(?=[\s.,!?)]|$)/g, '$1$2')
+    .replace(/\s*\n\s*/g, ' ');
+}
+
 /** Initials for avatar placeholders: "Robbi Webb" → "RW". */
 export function initials(name: string): string {
   return name

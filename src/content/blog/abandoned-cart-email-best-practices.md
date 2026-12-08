@@ -65,7 +65,7 @@ We audit and redesign Shopify product pages, so we look at recovery emails from 
 
 An abandoned cart email is an automated message sent to a shopper who added products to their cart, or started checkout, and left without paying. It reminds them what they picked, answers a likely objection and links straight back to their cart or checkout so they can finish in one tap.
 
-Two triggers sit under the same name. A **cart** email fires when someone adds to cart but never reaches checkout. A **checkout** email fires when someone starts checkout and stops. Shopify counts a checkout as abandoned once it stays incomplete for [more than ten minutes after the customer gives an email address](https://help.shopify.com/manual/orders/abandoned-checkouts). The checkout version usually performs better because the shopper got further. We explain how to run both, plus browse abandonment, in our guide to the [abandoned cart flow](/blog/abandoned-cart-flow/).
+Two triggers sit under the same name. A **cart** email fires when someone adds to cart but never reaches checkout. A **checkout** email fires when someone starts checkout and stops. Shopify counts a checkout as abandoned once it stays incomplete for [more than ten minutes after the customer gives an email address](https://help.shopify.com/manual/orders/abandoned-checkouts). The checkout version usually performs better because the shopper got further. We explain how to run both, plus browse abandonment, in our guide to the [abandoned cart flow](/blog/abandoned-cart-flow/). Emails win some carts back; fixing why shoppers leave wins more, which is the subject of our guide to [Shopify checkout abandonment](/blog/shopify-checkout-abandonment/).
 
 ## What do 2026 abandoned cart email benchmarks look like?
 

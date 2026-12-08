@@ -3,7 +3,7 @@
  * Site layout (SplitBase clone pages): top bar, header, footer.
  * <head> markup (SEO, font preload, structured data) lives in Head.astro, shared with PdpLayout.
  */
-import Head from '@/components/layout/Head.astro';
+import Head, { type ArticleMeta } from '@/components/layout/Head.astro';
 import TopBar from '@/components/layout/TopBar.astro';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
@@ -20,7 +20,7 @@ interface Props {
   /** Hide the scrolling top bar (e.g. focused funnels like forms). */
   hideTopBar?: boolean;
   /** Open Graph article metadata, for blog posts. */
-  article?: { published: string; modified?: string; section?: string };
+  article?: ArticleMeta;
 }
 
 const { title, description, image, noindex = false, jsonLd, hideTopBar = false, article } = Astro.props;

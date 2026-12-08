@@ -7,21 +7,23 @@
  */
 import { defineHastPlugin } from 'satteri';
 
-const SITE = 'https://fireecommerce.com';
-
-export const blogMarkup = defineHastPlugin({
-  name: 'firecommerce-blog-markup',
-  element: {
-    filter: ['table', 'h2', 'h3', 'a'],
-    visit(node, ctx) {
-      if (node.tagName === 'table') {
-        ctx.wrapNode(node, { raw: '<div class="table-wrap" role="region" aria-label="Table, scrolls sideways" tabindex="0"></div>' });
-      } else if (node.tagName === 'a') {
-        const href = String(node.properties?.href ?? '');
-        if (/^https?:\/\//.test(href) && !href.startsWith(SITE)) ctx.setProperty(node, 'dataExt', '');
-      } else {
-        ctx.setProperty(node, 'tabIndex', -1);
-      }
+/** @param {string} site The site's origin; links elsewhere count as outbound. */
+export const blogMarkup = (site) =>
+  defineHastPlugin({
+    name: 'firecommerce-blog-markup',
+    element: {
+      filter: ['table', 'h2', 'h3', 'a'],
+      visit(node, ctx) {
+        if (node.tagName === 'table') {
+          ctx.wrapNode(node, {
+            raw: '<div class="table-wrap" role="region" aria-label="Table, scrolls sideways" tabindex="0"></div>',
+          });
+        } else if (node.tagName === 'a') {
+          const href = String(node.properties?.href ?? '');
+          if (/^https?:\/\//.test(href) && !href.startsWith(site)) ctx.setProperty(node, 'dataExt', '');
+        } else {
+          ctx.setProperty(node, 'tabIndex', -1);
+        }
+      },
     },
-  },
-});
+  });

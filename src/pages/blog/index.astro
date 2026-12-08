@@ -7,25 +7,29 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PostCard from '@/components/blog/PostCard.astro';
 import ClusterMark from '@/components/blog/ClusterMark.astro';
-import { getPosts, postsIn, pillarOf, clusterHref, postHref } from '@/components/content/queries';
+import { getPosts, postsIn, pillarOf, topicsOf, clusterHref, postHref, type Post } from '@/components/content/queries';
 import { breadcrumbJsonLd } from '@/components/content/utils';
-import { blogHub, clusters, clusterIds } from '@/data/blog';
-import { site } from '@/data/site';
+import { blogHub, blogUi, clusters } from '@/data/blog';
+import { absUrl } from '@/data/site';
+import { publisherJsonLd } from '@/components/content/utils';
 
 const posts = await getPosts();
-const topics = clusterIds.map((id) => ({ c: clusters[id], posts: postsIn(posts, id) })).filter((t) => t.posts.length > 0);
-const lead = pillarOf(posts, 'cro') ?? posts[0];
-const pillars = topics.map((t) => pillarOf(posts, t.c.id)).filter((p) => p && p.id !== lead?.id).slice(0, 4);
+const topics = topicsOf(posts).map((id) => ({ c: clusters[id], posts: postsIn(posts, id) }));
+const lead = pillarOf(posts, blogHub.leadCluster) ?? posts[0];
+const pillars = topics
+  .map((t) => pillarOf(posts, t.c.id))
+  .filter((p): p is Post => p !== undefined && p.id !== lead?.id)
+  .slice(0, 4);
 
 const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'Blog',
-    name: `${site.name} blog`,
+    name: blogHub.feedTitle,
     description: blogHub.description,
-    url: new URL(blogHub.path, site.url).href,
-    publisher: { '@type': 'Organization', name: site.name, url: site.url },
-    blogPost: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.data.title, url: new URL(postHref(p), site.url).href })),
+    url: absUrl(blogHub.path),
+    publisher: publisherJsonLd(),
+    blogPost: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.data.title, url: absUrl(postHref(p)) })),
   },
   breadcrumbJsonLd([
     { label: 'Home', href: '/' },
@@ -35,8 +39,6 @@ const jsonLd = [
 ---
 
 <BaseLayout title={blogHub.seoTitle} description={blogHub.description} jsonLd={jsonLd}>
-  <link slot="head" rel="alternate" type="application/rss+xml" title="FireCommerce blog" href="/blog/rss.xml" />
-
   <header class="container hub">
     <div class="hub__intro">
       <p class="eyebrow">{blogHub.eyebrow}</p>
@@ -44,7 +46,7 @@ const jsonLd = [
       <p class="lead hub__body">{blogHub.body}</p>
     </div>
     <nav class="hub__topics" aria-labelledby="topics-title">
-      <h2 id="topics-title" class="hub__topics-title">{blogHub.topicsHeading}</h2>
+      <h2 id="topics-title" class="eyebrow hub__topics-title">{blogHub.topicsHeading}</h2>
       <ul role="list">
         {
           topics.map((t) => (
@@ -72,7 +74,7 @@ const jsonLd = [
             <PostCard post={lead} variant="feature" />
           </div>
           <ul role="list" class="start__more">
-            {pillars.map((p) => p && (
+            {pillars.map((p) => (
               <li>
                 <PostCard post={p} />
               </li>
@@ -88,12 +90,12 @@ const jsonLd = [
       <section id={t.c.id} class="container topic" aria-labelledby={`${t.c.id}-title`} style={{ '--hue': t.c.hue }}>
         <div class="topic__head">
           <ClusterMark cluster={t.c} />
-          <h2 id={`${t.c.id}-title`} class="topic__title">
+          <h2 id={`${t.c.id}-title`} class="h2 topic__title">
             {t.c.heading}
           </h2>
           <p class="topic__intro">{t.c.intro}</p>
           <a class="topic__all" href={clusterHref(t.c.id)}>
-            See all {t.posts.length} guides<span class="visually-hidden"> on {t.c.label}</span>
+            {blogUi.seeAll(t.posts.length)}<span class="visually-hidden"> on {t.c.label}</span>
           </a>
         </div>
         <ul role="list" class="topic__grid">
@@ -134,12 +136,7 @@ const jsonLd = [
     box-shadow: 0 0 0 1px var(--c-line-soft);
   }
   .hub__topics-title {
-    margin: 0 0 0.5rem 0.5rem;
-    color: var(--c-subtle);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    margin: 0 0 0.5rem 0.25rem;
   }
   .hub__topics a {
     display: flex;
@@ -215,10 +212,6 @@ const jsonLd = [
     border-top: 1px solid var(--c-line-soft);
   }
   .topic__title {
-    color: var(--c-ink-strong);
-    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.6rem);
-    line-height: 1.1;
-    letter-spacing: -0.03em;
     max-width: 22ch;
   }
   .topic__intro {

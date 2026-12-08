@@ -69,3 +69,6 @@ export const footerColumns: { title: string; links: Link[] }[] = [
 ];
 
 export const legalLinks: Link[] = [{ label: 'Privacy Policy', href: '/privacy-policy' }];
+
+/** Absolute URL on this site, for JSON-LD, feeds and llms.txt. */
+export const absUrl = (path: string) => new URL(path, site.url).href;

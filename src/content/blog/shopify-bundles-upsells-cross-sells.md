@@ -1,6 +1,6 @@
 ---
 title: "Shopify Upsell and Cross-Sell Guide: Bundles, Placement and What Actually Lifts Revenue"
-seoTitle: "Shopify Upsell and Cross-Sell: What Works in 2026"
+seoTitle: "Shopify Upsell and Cross-Sell: Bundles That Work in 2026"
 description: "Shopify upsell and cross-sell, done right: where offers belong, how Search & Discovery recommendations work, and what the evidence says. Read before installing."
 pubDate: 2026-12-08
 cluster: cro

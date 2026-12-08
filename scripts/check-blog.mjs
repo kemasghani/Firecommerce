@@ -14,7 +14,13 @@ const dir = join(root, 'src/content/blog');
 const files = readdirSync(dir).filter((f) => f.endsWith('.md'));
 const slugs = new Set(files.map((f) => f.slice(0, -3)));
 const sitePaths = new Set(['/', '/case-studies/', '/case-studies', '/contact/', '/contact', '/blog/', '/blog', '/privacy-policy/', '/privacy-policy']);
-const clusterPaths = ['cro', 'ai-commerce', 'cart-recovery', 'customer-experience', 'speed', 'development'].map((c) => `/blog/topic/${c}/`);
+/** Clusters and their pillar posts, read from src/data/blog.ts (the one place they are defined). */
+const blogData = readFileSync(join(root, 'src/data/blog.ts'), 'utf8');
+const pillars = new Map([...blogData.matchAll(/\bid: '([a-z-]+)',[\s\S]*?\bpillar: '([a-z0-9-]+)'/g)].map((m) => [m[1], m[2]]));
+const clusterPaths = [...pillars.keys()].map((c) => `/blog/topic/${c}/`);
+const clusterOf = new Map(
+  files.map((f) => [f.slice(0, -3), readFileSync(join(dir, f), 'utf8').match(/^cluster:\s*["']?([a-z-]+)/m)?.[1]]),
+);
 
 /** Phrases we never publish (CLAUDE.md honesty rules). */
 const banned = [
@@ -59,7 +65,7 @@ for (const f of files) {
   const warn = (m) => issues.push(['warn', m]);
 
   // lengths
-  if (seoTitle.length < 45 || seoTitle.length > 60) err(`seoTitle is ${seoTitle.length} chars (45-60)`);
+  if (seoTitle.length < 50 || seoTitle.length > 60) err(`seoTitle is ${seoTitle.length} chars (50-60)`);
   if (description.length < 140 || description.length > 160) err(`description is ${description.length} chars (140-160)`);
 
   // keyword placement
@@ -101,6 +107,14 @@ for (const f of files) {
   }
   const toPosts = new Set(internal.map((h) => h.match(/^\/blog\/([a-z0-9-]+)/)?.[1]).filter(Boolean));
   if (toPosts.size < 2) warn(`links to ${toPosts.size} other posts (aim for 2-4)`);
+  // pillar and cluster: every post links up to its topic's pillar; the pillar links down to every post in its topic
+  const slug = f.slice(0, -3);
+  const cluster = clusterOf.get(slug);
+  const pillar = pillars.get(cluster);
+  if (!pillar) err(`unknown cluster "${cluster}"`);
+  else if (slug !== pillar && !toPosts.has(pillar)) err(`does not link to its pillar /blog/${pillar}/`);
+  else if (slug === pillar)
+    for (const [other, c] of clusterOf) if (c === cluster && other !== slug && !toPosts.has(other)) warn(`pillar does not link to /blog/${other}/`);
   if (!internal.some((h) => h.startsWith('/contact'))) warn('no link to /contact/');
   if (external.length < 2) warn(`${external.length} outbound source links`);
   if (/\]\(\s*(click here|here|this)\s*\)/i.test(body) || /\[(click here|here|this|read more)\]/i.test(body)) err('non-descriptive anchor text');

@@ -3,19 +3,16 @@
  * the published pages and every blog guide with its one-line summary. Built from the same data as the pages.
  */
 import type { APIRoute } from 'astro';
-import { getPosts, postHref, clusterHref } from '@/components/content/queries';
-import { blogHub, clusters, clusterIds } from '@/data/blog';
-import { site, marketsLine } from '@/data/site';
+import { getPosts, postHref, clusterHref, postsIn, topicsOf } from '@/components/content/queries';
+import { blogHub, clusters } from '@/data/blog';
+import { site, marketsLine, absUrl as abs } from '@/data/site';
 
 export const GET: APIRoute = async () => {
   const posts = await getPosts();
-  const abs = (p: string) => new URL(p, site.url).href;
-  const topics = clusterIds
-    .filter((id) => posts.some((p) => p.data.cluster === id))
+  const topics = topicsOf(posts)
     .map((id) => {
       const c = clusters[id];
-      const list = posts
-        .filter((p) => p.data.cluster === id)
+      const list = postsIn(posts, id)
         .map((p) => `- [${p.data.title}](${abs(postHref(p))}): ${p.data.description}`)
         .join('\n');
       return `### [${c.heading}](${abs(clusterHref(id))})\n\n${list}`;

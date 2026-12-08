@@ -1,13 +1,12 @@
 /** RSS 2.0 feed of the blog, newest first. Plain XML, no dependency. */
 import type { APIRoute } from 'astro';
-import { getPosts, postHref } from '@/components/content/queries';
+import { getPosts, newestFirst, postHref } from '@/components/content/queries';
 import { blogHub, clusters } from '@/data/blog';
-import { site } from '@/data/site';
+import { absUrl as abs } from '@/data/site';
 import { escapeHtml } from '@/lib/text';
 
 export const GET: APIRoute = async () => {
-  const posts = (await getPosts()).toSorted((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-  const abs = (p: string) => new URL(p, site.url).href;
+  const posts = newestFirst(await getPosts());
   const items = posts
     .map(
       (p) => `    <item>
@@ -23,9 +22,9 @@ export const GET: APIRoute = async () => {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${escapeHtml(site.name)} blog</title>
+    <title>${escapeHtml(blogHub.feedTitle)}</title>
     <link>${abs(blogHub.path)}</link>
-    <atom:link href="${abs('/blog/rss.xml')}" rel="self" type="application/rss+xml" />
+    <atom:link href="${abs(blogHub.feedPath)}" rel="self" type="application/rss+xml" />
     <description>${escapeHtml(blogHub.description)}</description>
     <language>en</language>
 ${items}
