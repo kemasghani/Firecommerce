@@ -31,15 +31,8 @@ const zero = { patterns: 0, proof: 0, perception: 0 };
         </p>
         <p class="quiz__left" data-q-left>About 4 min left</p>
       </div>
-      <div
-        class="quiz__bar"
-        role="progressbar"
-        aria-label="Assessment progress"
-        aria-valuemin="1"
-        aria-valuemax={total}
-        aria-valuenow="1"
-        data-q-bar
-      >
+      <progress class="visually-hidden" max={total} value="1" aria-label="Assessment progress" data-q-progress></progress>
+      <div class="quiz__bar" aria-hidden="true" data-q-bar>
         {
           partRanges.map((p) => (
             <div class="quiz__seg" style={`flex: ${p.count} 1 0; --start: ${p.start}; --count: ${p.count}`}>
@@ -154,6 +147,7 @@ const zero = { patterns: 0, proof: 0, perception: 0 };
     const $ = (sel: string, root: ParentNode = results) => root.querySelector<HTMLElement>(sel)!;
     const text = (sel: string, value: string | number, root?: ParentNode) => ($(sel, root).textContent = String(value));
     const bar = $('[data-q-bar]', form);
+    const progress = $('[data-q-progress]', form) as HTMLProgressElement;
     let timer = 0;
 
     // Segment fills are pure CSS from --q (see .quiz__fill).
@@ -162,7 +156,7 @@ const zero = { patterns: 0, proof: 0, perception: 0 };
         text('[data-q-num]', `Question ${i + 1}`, form);
         text('[data-q-left]', i === total - 1 ? 'Last question' : `About ${Math.max(1, Math.round(((total - i) * 11) / 60))} min left`, form);
         bar.style.setProperty('--q', String(i));
-        bar.setAttribute('aria-valuenow', String(i + 1));
+        progress.value = i + 1;
       },
     });
 

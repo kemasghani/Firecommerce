@@ -71,7 +71,7 @@ const ratio = `${Math.round(r * 1000)} / 1000`;
     {images.map((_, i) => <li class:list={{ 'is-on': i === 0 }} data-dot={i} />)}
   </ol>
 
-  <dialog class="lbx" data-lightbox aria-label="Product images, enlarged">
+  <dialog class="lbx" data-lightbox closedby="any" aria-label="Product images, enlarged">
     <button type="button" class="lbx__close" data-lightbox-close aria-label="Close"><Icon name="close" size={22} /></button>
     <ul class="lbx__track" role="list" data-lightbox-track>
       {
@@ -184,6 +184,11 @@ const ratio = `${Math.round(r * 1000)} / 1000`;
   }
   .lbx::backdrop {
     background: rgb(0 0 0 / 0.85);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  .lbx:modal {
+    overscroll-behavior: contain;
   }
   .lbx[open] {
     display: grid;

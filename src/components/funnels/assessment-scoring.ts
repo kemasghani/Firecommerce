@@ -98,7 +98,7 @@ export function resultFrom(percent: number, areaPercents: Record<AreaKey, number
   const stage = stageFor(percent);
   const areas = AREAS.map(({ key, name }) => ({ key, name, percent: areaPercents[key], stage: stageFor(areaPercents[key]) }));
   // Stable sort keeps the original area order on ties; strongest and opportunity are always different.
-  const ranked = [...areas].sort((a, b) => b.percent - a.percent);
+  const ranked = areas.toSorted((a, b) => b.percent - a.percent);
   return {
     percent,
     stage,

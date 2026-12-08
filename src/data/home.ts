@@ -44,7 +44,7 @@ export const wall = {
   eyebrow: `${portfolio.stores} before & afters`,
   title: 'Every product page, top to bottom',
   body: 'The whole product page on a phone, live next to our redesign. Scroll either one to the bottom; they move together.',
-  stores: [...work].sort((a, b) => (a.vitals?.before.perf ?? 100) - (b.vitals?.before.perf ?? 100)),
+  stores: work.toSorted((a, b) => (a.vitals?.before.perf ?? 100) - (b.vitals?.before.perf ?? 100)),
 };
 
 /** The data board: industry research (src/data/research.ts) next to our own numbers. */

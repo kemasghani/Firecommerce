@@ -121,20 +121,27 @@ $('[data-share]')?.addEventListener('click', async () => {
 const chapters = $<HTMLElement>('[data-chapters]');
 if (chapters) {
   const rail = $<HTMLElement>('ol', chapters)!;
-  const links = new Map($$<HTMLAnchorElement>('a', chapters).map((a) => [a.hash.slice(1), a]));
-  const spy = new IntersectionObserver(
-    (entries) =>
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        const a = links.get(en.target.id);
-        if (!a) return;
-        links.forEach((l) => l.removeAttribute('aria-current'));
-        a.setAttribute('aria-current', 'true');
-        rail.scrollTo({ left: a.offsetLeft - rail.clientWidth / 2 + a.clientWidth / 2, behavior: 'smooth' });
-      }),
-    { rootMargin: '-45% 0px -50% 0px' },
-  );
-  $$<HTMLElement>('[data-chapter]').forEach((s) => spy.observe(s));
+  const all = $$<HTMLAnchorElement>('a', chapters);
+  const mark = (a: HTMLAnchorElement | null | undefined) => {
+    if (!a || a.getAttribute('aria-current') === 'true') return;
+    all.forEach((l) => l.removeAttribute('aria-current'));
+    a.setAttribute('aria-current', 'true');
+    rail.scrollTo({ left: a.offsetLeft - rail.clientWidth / 2 + a.clientWidth / 2, behavior: 'smooth' });
+  };
+  if (CSS.supports('scroll-target-group: auto')) {
+    // the browser tracks the chapter in view; mirror it to assistive tech once scrolling settles
+    chapters.dataset.native = '';
+    const sync = () => mark($<HTMLAnchorElement>('a:target-current', chapters));
+    sync();
+    addEventListener('scrollend', sync);
+  } else {
+    const links = new Map(all.map((a) => [a.hash.slice(1), a]));
+    const spy = new IntersectionObserver(
+      (entries) => entries.forEach((en) => en.isIntersecting && mark(links.get(en.target.id))),
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    $$<HTMLElement>('[data-chapter]').forEach((s) => spy.observe(s));
+  }
 }
 
 /* ---------------- buy box ---------------- */

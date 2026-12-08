@@ -92,8 +92,7 @@ const measures = columns.map((c, i) => ({ c, i })).filter(({ i }) => i > 0 && ro
       if (!best) return;
       best.setAttribute('aria-current', 'true');
       const size = best.cells[0]!.textContent;
-      out.innerHTML = '';
-      out.append('Your closest size: ', Object.assign(document.createElement('strong'), { textContent: size }));
+      out.replaceChildren('Your closest size: ', Object.assign(document.createElement('strong'), { textContent: size }));
       if (gap > 0) out.append(' (between sizes: check the fit note)');
     };
     col.addEventListener('change', run);

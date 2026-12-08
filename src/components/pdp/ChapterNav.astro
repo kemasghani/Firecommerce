@@ -1,8 +1,9 @@
 ---
 /**
  * Chapter nav: a sticky pill rail that lets shoppers jump straight to the answer they came for
- * (size, specs, reviews, FAQ) instead of scrolling a long PDP. Plain anchors without JS; pdp.ts marks
- * the chapter in view (aria-current) and keeps the active pill scrolled into the rail on phones.
+ * (size, specs, reviews, FAQ) instead of scrolling a long PDP. Plain anchors. Where the browser supports
+ * scroll-target-group, CSS marks the chapter in view (:target-current); pdp.ts mirrors it to aria-current
+ * when scrolling ends (an IntersectionObserver does both elsewhere) and keeps the active pill in the rail.
  */
 interface Props {
   items: { id: string; label: string }[];
@@ -35,6 +36,7 @@ const { items } = Astro.props;
     border-block: var(--rule);
   }
   .cn__list {
+    scroll-target-group: auto;
     display: flex;
     gap: 0.35rem;
     padding-block: 0.5rem;
@@ -65,7 +67,8 @@ const { items } = Astro.props;
   .cn a:hover {
     color: var(--pdp-ink);
   }
-  .cn a[aria-current='true'] {
+  .cn:not([data-native]) a[aria-current='true'],
+  .cn[data-native] a:is(:target-current) {
     background: var(--pdp-ink);
     color: var(--pdp-bg);
   }

@@ -45,7 +45,7 @@ const list = sections(revamp.modules, revamp.signature);
   list.map((s) => {
     const C = s.module ? (components[s.module.kind] as any) : null;
     return (
-      <section class:list={['pdp-section', `pdp-section--${s.kind}`, { 'pdp-lazy': s.kind !== 'signature' }]} id={s.id} data-band={s.band} data-chapter={s.nav ? '' : undefined}>
+      <section class:list={['pdp-section', `pdp-section--${s.kind}`, { 'pdp-lazy': s.kind !== 'signature' }]} id={s.id} data-band={s.band} data-chapter={s.nav ? '' : undefined} tabindex={s.nav ? -1 : undefined}>
         <div class="pdp-wrap">{C ? <C {...s.module} {...ctx} /> : <Signature sig={revamp.signature} slug={ctx.slug} currency={ctx.currency} />}</div>
       </section>
     );

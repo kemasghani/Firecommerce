@@ -27,7 +27,13 @@ splitbase.com.
 3. **Web performance skill** (secondsky `web-performance-optimization`): every change has to keep the
    Core Web Vitals budget below and follow its checklist (lazy-load below the fold, optimized images,
    no render-blocking resources, caching headers, vitals monitoring).
-4. **Images:** while real assets are missing, use the `<Media>` placeholder (`src/components/ui/Media.astro`).
+4. **Modern Web Guidance** (Chrome/Edge/Firefox/MDN, `.claude/skills/modern-web-guidance`): before writing or changing
+   HTML, CSS or client JS, `npx -y modern-web-guidance@latest search "<2-5 words>"` then `retrieve "<id>"`, and follow
+   the guide, fallbacks included. Prefer the platform (`<dialog closedby>`, `popover`, `<progress>`, `toSorted()`,
+   `replaceChildren()`, `scroll-target-group` + `:target-current` with an IntersectionObserver fallback). After a broad
+   change run `npx -y modern-web-guidance@latest legacy-scan src --json`; the one known keep is the full-screen PDP
+   lightbox, which closes on a tap on its own empty area.
+5. **Images:** while real assets are missing, use the `<Media>` placeholder (`src/components/ui/Media.astro`).
    To swap in a real asset, put the file in `src/assets/` and pass it as `src`. For page screenshots, pass `position` (e.g. `"top"`) so the crop shows the first screen. Don't call the components that render it differently.
 
 ## Performance budget
