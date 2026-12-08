@@ -1,5 +1,5 @@
 /** Homepage copy. Sections receive these objects as props. Work shown here comes from src/data/work.ts. */
-import { portfolio, work } from './work';
+import { pick, portfolio, work } from './work';
 
 export interface Program {
   icon: 'refresh' | 'tools' | 'cursor';
@@ -29,6 +29,15 @@ export const hero = {
 };
 
 /* ------------------------------------------------ PDP showcase: hero film, before/afters, data board, steps */
+
+/** The hero's product window: an audit thread per store on the left, our redesigns on the right. */
+export const studio = {
+  label: 'Product page audit',
+  stores: pick('lume', 'glass-slipper', 'collectors-watches', 'hella-heels').map((w) => ({
+    work: w,
+    findings: w.changes.slice(0, 3),
+  })),
+};
 
 /** Every redesign as a before/after pair of full-length mobile pages. Biggest speed gap first. */
 export const wall = {
