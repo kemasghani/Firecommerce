@@ -38,7 +38,7 @@ const totalChanges = revamps.reduce((n, r) => n + r.changes.length, 0);
       </fieldset>
       <ol class="ov-grid" role="list">
         {
-          revamps.map((r, i) => {
+          revamps.map((r) => {
             const shots = (dev: 'desktop' | 'mobile') => [screenshot(r.store.slug, `before-${dev}-fold`), screenshot(r.store.slug, `after-${dev}-fold`)];
             const views = [
               { dev: 'desktop', ratio: '1440 / 900', pair: shots('desktop') },

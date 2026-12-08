@@ -43,11 +43,11 @@ export const blogPage = {
 export const caseStudiesPage = {
   title: 'Product Page Redesigns, Before and After | FireCommerce',
   description:
-    'Shopify product pages rebuilt for conversion: the live page, our redesign, every change and the reason for it, and lab-measured speed before and after.',
-  heading: 'Product pages, rebuilt for conversion',
-  body: 'Real stores, real products, real screenshots. Each case shows the live product page, our redesign of it, every CRO change with the reasoning behind it, and Lighthouse numbers measured on both. These are redesign concepts for prospects, not launched client work, so you will find no revenue claims here.',
-  heroCta: { label: 'Send us a product page', href: '/contact' } satisfies Link,
-  statsHeading: 'Across our redesigns',
+    'Shopify product pages rebuilt for conversion: the live page, our redesign, every change and the reason for it.',
+  eyebrow: 'Before & afters',
+  heading: 'Every product page, before and after.',
+  body: 'The live page next to our redesign, with every change and the reason behind it. Open one to see it side by side.',
+  note: 'Concepts built on each store’s public product page, not client work.',
   indexHeading: 'Product page redesigns',
   closing: {
     title: 'Want your product page in this list, with live numbers next time?',

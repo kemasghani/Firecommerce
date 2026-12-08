@@ -1,24 +1,15 @@
 ---
+/**
+ * Case studies index: a short header, then every redesign as a CaseTile (the store's tint, its logo, the live
+ * page behind our redesign). The first tile runs wide on large screens. No counts of stores anywhere.
+ */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import PageHero from '@/components/sections/PageHero.astro';
-import SectionHeading from '@/components/ui/SectionHeading.astro';
 import Button from '@/components/ui/Button.astro';
-import CaseStudyCard from '@/components/content/CaseStudyCard.astro';
+import CaseTile from '@/components/content/CaseTile.astro';
 import { breadcrumbJsonLd } from '@/components/content/utils';
 import { caseStudiesPage as page } from '@/data/content';
 import { site } from '@/data/site';
-import { portfolio, work } from '@/data/work';
-
-const stats = [
-  { value: String(portfolio.industries), label: `industries, in ${portfolio.countries} countries` },
-  { value: String(portfolio.changes), label: 'CRO changes, each with its reason' },
-  ...(portfolio.measured
-    ? [
-        { value: `${portfolio.perfBefore} → ${portfolio.perfAfter}`, label: 'Average Lighthouse mobile score, lab-measured' },
-        { value: `${portfolio.lcpBefore.toFixed(1)} → ${portfolio.lcpAfter.toFixed(1)} s`, label: 'Average Largest Contentful Paint, mobile lab' },
-      ]
-    : []),
-];
+import { work } from '@/data/work';
 
 const jsonLd = [
   breadcrumbJsonLd([
@@ -40,39 +31,25 @@ const jsonLd = [
 ---
 
 <BaseLayout title={page.title} description={page.description} jsonLd={jsonLd}>
-  <PageHero title={page.heading} body={page.body} primary={page.heroCta} />
-
-  <section class="section section--flush-top" aria-labelledby="stats-title">
+  <section class="cx" aria-labelledby="page-title">
     <div class="container">
-      <h2 id="stats-title" class="visually-hidden">{page.statsHeading}</h2>
-      <dl class="stats panel">
-        {
-          stats.map((s) => (
-            <div>
-              <dt>{s.label}</dt>
-              <dd>{s.value}</dd>
-            </div>
-          ))
-        }
-      </dl>
-      {
-        portfolio.measured > 0 && (
-          <p class="stats__note">
-            {portfolio.method.tool}, {portfolio.method.preset}, {portfolio.method.runs} run per page, {portfolio.method.measured}. Before: the live product page. After: our build of the same product.
-          </p>
-        )
-      }
-    </div>
-  </section>
+      <header class="cx__head">
+        <div>
+          <p class="eyebrow">{page.eyebrow}</p>
+          <h1 id="page-title" class="h1 cx__title">{page.heading}</h1>
+        </div>
+        <div class="cx__intro">
+          <p class="lead">{page.body}</p>
+          <p class="cx__note">{page.note}</p>
+        </div>
+      </header>
 
-  <section class="section section--flush-top" aria-labelledby="index-title">
-    <div class="container">
-      <SectionHeading title={page.indexHeading} id="index-title" />
-      <ul role="list" class="grid">
+      <h2 class="visually-hidden">{page.indexHeading}</h2>
+      <ul role="list" class="cx__grid">
         {
-          work.map((w) => (
-            <li>
-              <CaseStudyCard entry={w} />
+          work.map((w, i) => (
+            <li class:list={['cx__item', { 'cx__item--wide': i === 0 }]}>
+              <CaseTile entry={w} priority={i < 2} />
             </li>
           ))
         }
@@ -80,7 +57,7 @@ const jsonLd = [
     </div>
   </section>
 
-  <section class="section section--flush-top" aria-labelledby="closing-title">
+  <section class="section" aria-labelledby="closing-title">
     <div class="container">
       <div class="panel closing">
         <h2 id="closing-title" class="h2">{page.closing.title}</h2>
@@ -91,40 +68,53 @@ const jsonLd = [
 </BaseLayout>
 
 <style>
-  .stats {
+  .cx {
+    padding-top: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+  }
+  .cx__head {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-    gap: 1.5rem;
-    padding: clamp(1.75rem, 1rem + 3vw, 3rem);
+    gap: 1.25rem;
+    padding-bottom: clamp(2rem, 1rem + 3vw, 3.5rem);
   }
-  .stats div {
+  .cx__title {
+    max-width: 14ch;
+    margin-top: 0.75rem;
+  }
+  .cx__intro {
     display: grid;
-    align-content: start;
-    gap: 0.4rem;
-    text-align: center;
+    gap: 0.9rem;
+    max-width: 30rem;
   }
-  .stats dd {
-    order: -1;
-    font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    color: var(--c-action);
-    font-variant-numeric: tabular-nums;
-  }
-  .stats dt {
-    color: var(--c-body);
-  }
-  .stats__note {
-    margin-top: 1rem;
-    text-align: center;
-    font-size: var(--fs-small);
+  .cx__note {
     color: var(--c-muted);
+    font-size: var(--fs-small);
   }
-  .grid {
+  @media (min-width: 64em) {
+    .cx__head {
+      grid-template-columns: 1.4fr 1fr;
+      align-items: end;
+      column-gap: 4rem;
+    }
+  }
+  .cx__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-    gap: clamp(1rem, 0.5rem + 1.5vw, 1.75rem);
-    margin-top: 2.5rem;
+    gap: clamp(1.25rem, 0.75rem + 1.5vw, 2rem);
+  }
+  .cx__item {
+    container-type: inline-size;
+  }
+  @media (min-width: 40em) {
+    .cx__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64em) {
+    .cx__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .cx__item--wide {
+      grid-column: span 2;
+    }
   }
   .closing {
     display: grid;

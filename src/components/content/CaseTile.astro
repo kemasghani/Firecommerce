@@ -1,0 +1,329 @@
+---
+/**
+ * One redesign on the case studies index: a stage in the store's own tint with its real logo and two phones,
+ * the live page (behind, muted) and our redesign (in front), then the store, the product and why we changed it.
+ * The whole tile is one destination through a stretched link on the heading. It sizes from its slot: the list
+ * item is the size container, so a slot narrower than 46rem stacks and a wider one puts the stage beside the text.
+ */
+import Media from '@/components/ui/Media.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { logoOf, logoHeight } from '@/data/pdp/logo';
+import type { Work } from '@/data/work';
+
+interface Props {
+  entry: Work;
+  /** Above the fold: load the phones eagerly. */
+  priority?: boolean;
+}
+
+const { entry: w, priority = false } = Astro.props;
+const logo = logoOf(w.slug);
+const vars = { '--t': w.colors.tint, '--d': w.colors.deep, '--di': w.colors.deepInk, '--lh': logo ? `${logoHeight(logo)}px` : undefined };
+const phone = { ratio: '6 / 13', position: 'top', width: 360, sizes: '(min-width: 64em) 11rem, (min-width: 40em) 22vw, 40vw', alt: '', priority };
+---
+
+<article class="tile" style={vars}>
+  <div class="tile__stage">
+    <div class="tile__mark">
+      {logo ? <Media src={logo} alt="" ratio={`${logo.width} / ${logo.height}`} fit="contain" width={320} class="tile__logo" priority={priority} /> : <span class="tile__word">{w.brand}</span>}
+    </div>
+    <figure class="ph ph--before">
+      <Media src={w.shots['before-mobile-fold']} {...phone} class="ph__screen" />
+      <figcaption class="ph__tag">Live page</figcaption>
+    </figure>
+    <figure class="ph ph--after">
+      <Media src={w.shots['after-mobile-fold']} {...phone} class="ph__screen" />
+      <figcaption class="ph__tag">Redesign</figcaption>
+    </figure>
+  </div>
+  <header class="tile__head">
+    <p class="tile__meta">{w.industry} <span aria-hidden="true">·</span> {w.country}</p>
+    <h2 class="tile__brand">
+      <a class="tile__link" href={w.href}>{w.brand}<span class="visually-hidden">: {w.product}, before and after</span></a>
+    </h2>
+    <p class="tile__product">{w.product}</p>
+  </header>
+  <p class="tile__why">{w.strategy}</p>
+  <footer class="tile__foot">
+    <span>{w.changes.length} changes</span>
+    <span>{w.style} style</span>
+    <span class="tile__go" aria-hidden="true"><Icon name="arrow-right" size={18} /></span>
+  </footer>
+</article>
+
+<style>
+  .tile {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0;
+    height: 100%;
+    border-radius: var(--radius-lg);
+    background: var(--c-bg-soft);
+    box-shadow:
+      0 0 0 1px var(--c-line-soft),
+      0 1px 2px rgb(68 52 40 / 0.06);
+    transition: box-shadow 0.35s var(--ease-out);
+  }
+  .tile:hover {
+    box-shadow:
+      0 0 0 1px var(--c-line),
+      0 2rem 3.5rem -2rem rgb(68 52 40 / 0.35);
+  }
+  .tile:has(.tile__link:focus-visible) {
+    outline: 2px solid var(--c-action);
+    outline-offset: 4px;
+  }
+
+  /* the stage: the store's own tint, a faint audit grid, the logo, two phones */
+  .tile__stage {
+    position: relative;
+    aspect-ratio: 5 / 4;
+    overflow: hidden;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background:
+      radial-gradient(80% 70% at 70% 30%, rgb(255 255 255 / 0.55), transparent 70%),
+      linear-gradient(rgb(0 0 0 / 0.045) 1px, transparent 1px) 0 0 / 100% 12.5%,
+      linear-gradient(90deg, rgb(0 0 0 / 0.045) 1px, transparent 1px) 0 0 / 10% 100%,
+      var(--t);
+  }
+  .tile__mark {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    max-width: 55%;
+    padding: 0.5rem 0.8rem;
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 0.72);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.04);
+  }
+  .tile__mark :global(.tile__logo) {
+    width: auto;
+    height: calc(var(--lh, 28px) * 0.8);
+    max-width: 100%;
+  }
+  .tile__word {
+    color: var(--d);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .ph {
+    position: absolute;
+    top: 30%;
+    width: 38%;
+    margin: 0;
+    transition:
+      translate 0.6s var(--ease-out),
+      rotate 0.6s var(--ease-out),
+      scale 0.6s var(--ease-out);
+  }
+  .ph :global(.ph__screen) {
+    border: 0.35rem solid var(--d);
+    border-radius: 1.4rem;
+    background: var(--d);
+  }
+  .ph--before {
+    left: 14%;
+    z-index: 1;
+    rotate: -6deg;
+    scale: 0.9;
+    translate: 0 4%;
+  }
+  .ph--before :global(.ph__screen) {
+    filter: saturate(0.35) brightness(0.97);
+    box-shadow: 0 1.25rem 2.5rem -1.25rem rgb(0 0 0 / 0.3);
+  }
+  .ph--after {
+    right: 13%;
+    z-index: 2;
+    rotate: 3deg;
+  }
+  .ph--after :global(.ph__screen) {
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.25),
+      0 2rem 3.5rem -1.25rem rgb(0 0 0 / 0.45);
+  }
+  .ph__tag {
+    position: absolute;
+    top: 0.9rem;
+    left: 50%;
+    translate: -50% -140%;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .ph--before .ph__tag {
+    background: rgb(255 255 255 / 0.85);
+    color: var(--c-muted);
+  }
+  .ph--after .ph__tag {
+    background: var(--c-night);
+    color: var(--c-night-ink);
+  }
+  .ph--after .ph__tag::before {
+    content: '';
+    display: inline-block;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-right: 0.35rem;
+    border-radius: 50%;
+    background: var(--c-ember);
+    vertical-align: 0.1em;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .tile:hover .ph--before {
+      translate: -14% 6%;
+      rotate: -10deg;
+    }
+    .tile:hover .ph--after {
+      translate: 6% -5%;
+      rotate: 0deg;
+      scale: 1.04;
+    }
+  }
+
+  /* text */
+  .tile__head {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1.4rem 1.5rem 0;
+  }
+  .tile__meta {
+    color: var(--c-sienna-text);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .tile__brand {
+    color: var(--c-ink-strong);
+    font-size: 1.5rem;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+  .tile__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border-radius: inherit;
+  }
+  .tile__link:focus-visible {
+    outline: none;
+  }
+  .tile__product {
+    color: var(--c-body);
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+  .tile__why {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    margin: 0.9rem 1.5rem 0;
+    color: var(--c-muted);
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+  .tile__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin: 1.25rem 1.5rem 1.4rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--c-line-soft);
+    color: var(--c-ink);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .tile__foot > span + span:not(.tile__go)::before {
+    content: '';
+    display: inline-block;
+    width: 0.25rem;
+    height: 0.25rem;
+    margin-right: 1rem;
+    border-radius: 50%;
+    background: var(--c-line);
+    vertical-align: 0.2em;
+  }
+  .tile__go {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-left: auto;
+    border-radius: 50%;
+    background: var(--c-night);
+    color: var(--c-night-ink);
+    transition:
+      background 0.3s var(--ease-out),
+      rotate 0.3s var(--ease-out);
+  }
+  .tile:hover .tile__go {
+    background: var(--c-ember-text);
+    rotate: -45deg;
+  }
+
+  /* a wide tile: the stage on the left, the text beside it */
+  @container (min-width: 46rem) {
+    .tile__stage,
+    .tile__head,
+    .tile__why,
+    .tile__foot {
+      grid-column: 2;
+    }
+    .tile {
+      grid-template-columns: 1.35fr 1fr;
+      grid-template-rows: 1fr auto auto auto;
+    }
+    .tile__stage {
+      grid-column: 1;
+      grid-row: 1 / -1;
+      aspect-ratio: auto;
+      min-height: 30rem;
+      border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    }
+    .tile__head {
+      align-self: end;
+      padding: 2.5rem 2.5rem 0;
+    }
+    .tile__brand {
+      font-size: 2.5rem;
+    }
+    .tile__product {
+      font-size: 1.1rem;
+    }
+    .tile__why {
+      margin: 1.25rem 2.5rem 0;
+      font-size: 1rem;
+      -webkit-line-clamp: 5;
+      line-clamp: 5;
+    }
+    .tile__foot {
+      margin: 1.75rem 2.5rem 2.5rem;
+    }
+    .ph {
+      top: 22%;
+      width: 36%;
+    }
+    .ph--before {
+      left: 16%;
+    }
+    .ph--after {
+      right: 16%;
+    }
+  }
+</style>
