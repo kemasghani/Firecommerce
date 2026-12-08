@@ -2,17 +2,16 @@
 /**
  * Homepage hero, mobile first. The first screen sells the offer (src/data/offer.ts: Claude skills + course): the
  * headline, then one quiet glass card (what is inside, the price and code, the buy button, the countdown), then the
- * film. From 64em the offer is a column on the left and the film fills the right. Below it, the agency service (src/data/home.ts `hero`), then the product window (PdpStudio: the live page next to our redesign, per store) and a proof row of counted and
+ * film. From 64em the offer is a column on the left and the film fills the right. Below it, what happens after you buy (four steps), then the product window (PdpStudio: the live page next to our redesign, per store) and a proof row of counted and
  * lab-measured numbers from src/data/work.ts.
  */
 import Button from '@/components/ui/Button.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { offer, money } from '@/data/offer';
 import HeroFilm from './HeroFilm.astro';
 import PdpStudio from './PdpStudio.astro';
-import { hero } from '@/data/home';
 import { portfolio } from '@/data/work';
-import { ctas } from '@/data/site';
 
 // The promo state at build time; the script below flips it when the code ends, so a page built earlier stays true.
 const promo = offer.promo;
@@ -109,15 +108,20 @@ const proof = [
     <div class="hero__film"><HeroFilm /></div>
   </div>
 
-  <!-- the agency service: kept, under the offer -->
-  <div class="container agency" id="agency">
-    <p class="eyebrow">{hero.eyebrow}</p>
-    <h2 class="h2 agency__title">{hero.title}</h2>
-    <p class="lead agency__body">{hero.body}</p>
-    <div class="hero__ctas">
-      <Button href={ctas.contact.href} size="lg">{ctas.contact.label}</Button>
-      <a class="hero__link" href="#wall-title">See the before &amp; afters</a>
-    </div>
+  <!-- after you buy: from the checkout to the files and the course -->
+  <div class="container after" id="after-you-buy">
+    <SectionHeading eyebrow={offer.steps.eyebrow} title={offer.steps.title} align="left" />
+    <ol class="after__steps" role="list">
+      {
+        offer.steps.items.map((step, i) => (
+          <li class="after__step">
+            <span class="after__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="after__title">{step.title}</h3>
+            <p class="after__body">{step.body}</p>
+          </li>
+        ))
+      }
+    </ol>
   </div>
 
   <div class="container hero__studio">
@@ -450,20 +454,60 @@ const proof = [
     gap: 0.3rem;
   }
 
-  /* ---------------------------------------------- the agency service, under the offer */
-  .agency {
-    display: grid;
-    gap: 1.25rem;
-    justify-items: start;
+  /* ---------------------------------------------- after you buy: four numbered steps, one row from 52em */
+  .after {
     margin-top: clamp(3.5rem, 2rem + 4vw, 6rem);
     padding-top: clamp(2.5rem, 1.5rem + 3vw, 4rem);
     border-top: 1px solid var(--c-line-soft);
   }
-  .agency__title {
-    max-width: 20ch;
+  .after__steps {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
   }
-  .agency__body {
-    max-width: 42rem;
+  .after__step {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    row-gap: 0.3rem;
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--c-line-soft);
+  }
+  .after__n {
+    grid-row: span 2;
+    color: var(--c-ember-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+  .after__title {
+    color: var(--c-ink-strong);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .after__body {
+    color: var(--c-muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  @media (min-width: 52em) {
+    .after__steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+    .after__step {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      padding-top: 1.25rem;
+      border-top: 2px solid var(--c-ink-strong);
+    }
+    .after__n {
+      grid-row: auto;
+      margin-bottom: 0.5rem;
+    }
   }
   @media (min-width: 64em) {
     .hero__grid {
@@ -488,26 +532,6 @@ const proof = [
     margin-top: clamp(3rem, 1.5rem + 4vw, 5rem);
   }
 
-  .hero__ctas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.75rem;
-    align-items: center;
-  }
-  .hero__link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    color: var(--c-ink-strong);
-    font-weight: 500;
-    text-decoration: underline;
-    text-decoration-color: var(--c-ember);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.3em;
-  }
-  .hero__link:hover {
-    color: var(--c-ember-text);
-  }
 
   /* proof row: counted and lab-measured, from work.ts */
   .proof {

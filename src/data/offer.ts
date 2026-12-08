@@ -41,8 +41,21 @@ export const offer = {
     body: 'Polar has emailed your receipt. Your skill files and course access go to the same email address. Nothing there? Check spam, then write to us.',
     home: 'Back to the homepage',
   },
-  /** The agency service, now under the offer. */
-  agency: { label: 'Rather have us do it?', link: 'Send us a product page' },
+  /**
+   * Under the hero: what happens from the buy button to the files and the course. Keep step 3 true to how delivery
+   * really works (today: we email the files and course access; when they are attached to the product in Polar,
+   * say they are in the Polar customer portal and the email).
+   */
+  steps: {
+    eyebrow: 'After you buy',
+    title: 'From checkout to your first skill in Claude',
+    items: [
+      { title: 'Open the checkout', body: 'The button opens Polar’s secure checkout. While the code runs, WELCOME99 is already filled in.' },
+      { title: 'Pay once', body: 'Pay by card, in US dollars. Polar emails your receipt straight away.' },
+      { title: 'Get the files and the course', body: 'The skill files and your course access go to the email you paid with.' },
+      { title: 'Load them into Claude', body: 'Add the .md skill files to Claude, then follow the course to run them on your own store.' },
+    ],
+  },
 };
 
 /** `$99`: no decimals for whole amounts. */
