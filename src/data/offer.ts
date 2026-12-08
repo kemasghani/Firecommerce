@@ -9,9 +9,10 @@ export const offer = {
   title: 'Rebuild your product pages with our Claude skills',
   body: 'Claude skill files for auditing and redesigning Shopify product pages, plus the full course on how to use them.',
   includes: [
-    { title: 'Claude skill files (.md)', body: 'Download them, load them into Claude and run them on your own store.' },
-    { title: 'Full course, unlocked', body: 'Access comes with your purchase.' },
+    { kind: 'file', title: 'Claude skill files', body: '.md files to load into Claude' },
+    { kind: 'course', title: 'The full course', body: 'Unlocked with your purchase' },
   ],
+  label: 'What you get',
   price: {
     was: 199 as number | undefined,
     now: 99,

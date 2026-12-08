@@ -1,7 +1,7 @@
 ---
 /**
  * Homepage hero, mobile first. The first screen sells the offer (src/data/offer.ts: Claude skills + course): headline,
- * what it is, the price and the buy button, then what is inside, then the film. From 64em the offer is a column on the
+ * what it is, then a dark product box (what is inside, the price, the buy button), then the film. From 64em the offer is a column on the
  * left and the film fills the right. Below it, the agency service (src/data/home.ts `hero`), then the product window (PdpStudio: the live page next to our redesign, per store) and a proof row of counted and
  * lab-measured numbers from src/data/work.ts.
  */
@@ -33,29 +33,69 @@ const proof = [
     <p class="lead hero__body">{offer.body}</p>
 
     <div class="buy">
-      <p class="buy__price">
-        <span class="buy__now"><span class="visually-hidden">{offer.price.badge}: </span>{money(offer.price.now)}</span>
+      <span class="buy__glow" aria-hidden="true"></span>
+      <ul class="buy__items" role="list" aria-label={offer.label}>
         {
-          offer.price.was && (
-            <s class="buy__was">
-              <span class="visually-hidden">Regular price </span>
-              {money(offer.price.was)}
-            </s>
-          )
+          offer.includes.map((item) => (
+            <li class="tile">
+              <span class="tile__art" aria-hidden="true">
+                {item.kind === 'file' ? (
+                  <svg viewBox="0 0 40 48" width="26" height="31">
+                    <path class="tile__sheet" d="M4 3h22l10 10v32H4z" />
+                    <path class="tile__fold" d="M26 3v10h10" />
+                    <text x="20" y="36" text-anchor="middle">MD</text>
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 48 48" width="32" height="32">
+                    <rect class="tile__sheet" x="3" y="8" width="42" height="30" rx="5" />
+                    <path class="tile__play" d="M20 16.5v13l11-6.5z" />
+                    <path class="tile__fold" d="M3 43h42" />
+                  </svg>
+                )}
+              </span>
+              <span class="tile__text">
+                <strong class="tile__title">{item.title}</strong>
+                <span class="tile__body">{item.body}</span>
+              </span>
+            </li>
+          ))
         }
-        <span class="buy__badge" aria-hidden="true">{offer.price.badge}</span>
-      </p>
+      </ul>
+
+      <div class="buy__act">
+      <div class="buy__deal">
+        <p class="buy__price">
+          <span class="buy__now">
+            <span class="visually-hidden">{offer.price.badge}: </span>
+            <span class="buy__cur" aria-hidden="true">$</span>{offer.price.now}
+            <span class="visually-hidden"> US dollars</span>
+          </span>
+          {
+            offer.price.was && (
+              <s class="buy__was">
+                <span class="visually-hidden">Regular price </span>
+                {money(offer.price.was)}
+              </s>
+            )
+          }
+        </p>
+        <span class="buy__badge" aria-hidden="true"><span class="buy__dot"></span>{offer.price.badge}</span>
+      </div>
+
       {
         offer.checkout ? (
-          <Button href={offer.checkout} size="lg" icon="download" class="buy__btn">
-            {offer.buy}
+          <Button href={offer.checkout} variant="light" size="lg" full class="buy__btn">
+            <span>{offer.buy}</span>
+            <svg class="buy__arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </Button>
         ) : (
           <p class="buy__soon">{offer.soon}</p>
         )
       }
-      <p class="buy__note">
-        {offer.price.note}
+
+      <p class="buy__fine">
         {
           offer.checkout && (
             <span class="buy__secure">
@@ -64,24 +104,10 @@ const proof = [
             </span>
           )
         }
+        <span>{offer.price.note}</span>
       </p>
+      </div>
     </div>
-
-    <ul class="inside" role="list">
-      {
-        offer.includes.map((item) => (
-          <li class="inside__item">
-            <span class="inside__tick" aria-hidden="true">
-              <Icon name="check" size={16} />
-            </span>
-            <span>
-              <strong class="inside__title">{item.title}</strong>
-              <span class="inside__body">{item.body}</span>
-            </span>
-          </li>
-        ))
-      }
-    </ul>
 
     <div class="hero__film"><HeroFilm /></div>
   </div>
@@ -137,11 +163,11 @@ const proof = [
     border-radius: 50%;
     background: radial-gradient(circle at 60% 60%, #ebe4db 0%, #ede7e0 55%, transparent 56%);
   }
-  /* phones: the offer and its price come first, the film after what is inside */
+  /* phones: the offer and its price come first, the film after it */
   .hero__grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'eyebrow' 'title' 'body' 'buy' 'inside' 'film';
+    grid-template-areas: 'eyebrow' 'title' 'body' 'buy' 'film';
     gap: 1rem;
     justify-items: start;
   }
@@ -163,37 +189,141 @@ const proof = [
     max-width: 36rem;
   }
 
-  /* ---------------------------------------------- the price and the buy button */
+  /* ---------------------------------------------- the offer: a dark product box, what is inside, the price, the button */
   .buy {
+    --buy-glow: color-mix(in oklab, var(--c-ember) 42%, transparent);
+    position: relative;
     grid-area: buy;
+    isolation: isolate;
     display: grid;
-    gap: 0.85rem;
+    gap: 1.1rem;
     width: 100%;
-    max-width: 36rem;
-    margin-top: 0.25rem;
-    padding: 1.1rem 1.25rem 1.2rem;
-    border: 1px solid var(--c-line-soft);
-    border-radius: var(--radius);
-    background: var(--c-white);
-    box-shadow: 0 18px 40px -28px rgb(68 52 40 / 0.5);
+    max-width: 34rem;
+    margin-top: 0.35rem;
+    padding: 1.15rem 1.15rem 1.1rem;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--c-night);
+    color: var(--c-night-ink);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--c-night-ink) 7%, transparent),
+      0 0 0 1px var(--c-night-line),
+      0 30px 60px -30px color-mix(in oklab, var(--c-night) 65%, transparent),
+      0 12px 24px -16px color-mix(in oklab, var(--c-night) 40%, transparent);
   }
-  .buy__price {
+  .buy__glow {
+    position: absolute;
+    inset: -40% -30% auto auto;
+    z-index: -1;
+    width: 26rem;
+    height: 22rem;
+    background: radial-gradient(closest-side, var(--buy-glow), transparent);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  /* what is inside: two tiles, a file and a course */
+  /* narrow phones: one row each; side by side once there is room */
+  .buy__items {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+  }
+  .tile {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.7rem 0.75rem;
+    border: 1px solid var(--c-night-line);
+    border-radius: var(--radius-sm);
+    background: linear-gradient(180deg, var(--c-night-2), color-mix(in oklab, var(--c-night-2) 55%, var(--c-night)));
+  }
+  .tile__art {
+    flex: none;
+    color: var(--c-ember);
+  }
+  .tile__text {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+  .tile__art svg {
+    display: block;
+  }
+  .tile__sheet {
+    fill: color-mix(in oklab, var(--c-night-ink) 8%, transparent);
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+  .tile__fold {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tile__play {
+    fill: currentColor;
+  }
+  .tile__art text {
+    fill: var(--c-night-ink);
+    font: 700 10px/1 var(--font-sans, system-ui);
+    letter-spacing: 0.04em;
+  }
+  .tile__title {
+    color: var(--c-night-ink);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .tile__body {
+    color: var(--c-night-muted);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+
+  /* the price and the button: stacked on phones, side by side from 40em */
+  .buy__act {
+    display: grid;
+    gap: 1rem;
+    padding-top: 1.05rem;
+    border-top: 1px dashed var(--c-night-line);
+  }
+  .buy__deal {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem 0.75rem;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+  .buy__price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
     line-height: 1;
   }
   .buy__now {
-    color: var(--c-ink-strong);
-    font-size: clamp(2.5rem, 2rem + 1.6vw, 3.25rem);
+    display: inline-flex;
+    align-items: flex-start;
+    color: var(--c-night-ink);
+    font-size: clamp(3rem, 2.4rem + 2vw, 3.75rem);
     font-weight: 600;
-    letter-spacing: -0.045em;
+    letter-spacing: -0.05em;
     font-variant-numeric: tabular-nums;
   }
+  .buy__cur {
+    margin: 0.2em 0.06em 0 0;
+    font-size: 0.45em;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--c-night-muted);
+  }
   .buy__was {
-    color: var(--c-muted);
-    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+    color: var(--c-night-muted);
+    font-size: 1.25rem;
     font-weight: 500;
     text-decoration-line: line-through;
     text-decoration-color: var(--c-ember);
@@ -201,73 +331,121 @@ const proof = [
     font-variant-numeric: tabular-nums;
   }
   .buy__badge {
-    padding: 0.4rem 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.75rem;
+    border: 1px solid color-mix(in oklab, var(--c-ember) 55%, transparent);
     border-radius: var(--radius-pill);
-    background: color-mix(in oklab, var(--c-ember) 14%, var(--c-bg-soft));
-    color: var(--c-ember-text);
+    background: color-mix(in oklab, var(--c-ember) 14%, transparent);
+    color: var(--c-ember);
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
+  .buy__dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--c-ember);
+    box-shadow: 0 0 0 0 var(--buy-glow);
+  }
+
+  /* the button: light on night, an ember halo, the arrow leans in on hover */
   .buy :global(.buy__btn) {
-    width: 100%;
+    position: relative;
     justify-content: center;
+    gap: 0.6rem;
+    min-height: 3.5rem;
+    overflow: hidden;
+    box-shadow: 0 10px 30px -10px var(--buy-glow);
+    transition:
+      box-shadow 0.25s var(--ease-out),
+      transform 0.25s var(--ease-out);
+  }
+  .buy :global(.buy__btn)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, color-mix(in oklab, var(--c-ember) 22%, transparent) 50%, transparent 65%);
+    transform: translateX(-100%);
+    pointer-events: none;
+  }
+  .buy__arrow {
+    transition: transform 0.25s var(--ease-out);
+  }
+  .buy :global(.buy__btn:hover) {
+    box-shadow: 0 14px 36px -10px var(--c-ember);
+  }
+  .buy :global(.buy__btn:is(:hover, :focus-visible)) .buy__arrow {
+    transform: translateX(4px);
+  }
+  .buy :global(.buy__btn:focus-visible) {
+    outline: 2px solid var(--c-ember);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .buy :global(.buy__btn:hover)::after {
+      transform: translateX(100%);
+      transition: transform 0.8s var(--ease-out);
+    }
+    .buy__dot {
+      animation: buy-pulse 2.4s ease-out infinite;
+    }
+    @keyframes buy-pulse {
+      70%,
+      100% {
+        box-shadow: 0 0 0 0.45rem transparent;
+      }
+    }
   }
   .buy__soon {
     display: grid;
     place-items: center;
     min-height: 3.5rem;
-    border: 1.5px dashed var(--c-line);
+    border: 1.5px dashed var(--c-night-line);
     border-radius: var(--radius-pill);
-    color: var(--c-muted);
+    color: var(--c-night-muted);
     font-weight: 500;
   }
-  .buy__note {
+  .buy__fine {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1rem;
-    color: var(--c-muted);
-    font-size: 0.875rem;
+    justify-content: center;
+    gap: 0.3rem 1rem;
+    color: var(--c-night-muted);
+    font-size: 0.8125rem;
+    text-align: center;
   }
   .buy__secure {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
+    color: var(--c-night-ink);
   }
-
-  /* ---------------------------------------------- what is inside */
-  .inside {
-    grid-area: inside;
-    display: grid;
-    gap: 0.75rem;
-    max-width: 36rem;
-    margin: 0;
-    padding: 0;
+  @media (min-width: 30em) {
+    .buy__items {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
-  .inside__item {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0.75rem;
-    align-items: start;
-  }
-  .inside__tick {
-    display: grid;
-    place-items: center;
-    width: 1.6rem;
-    height: 1.6rem;
-    border-radius: 50%;
-    background: var(--c-ink-strong);
-    color: var(--c-white);
-  }
-  .inside__title {
-    display: block;
-    color: var(--c-ink-strong);
-    font-weight: 600;
-  }
-  .inside__body {
-    color: var(--c-muted);
-    font-size: 0.9375rem;
+  @media (min-width: 40em) {
+    .buy {
+      padding: 1.25rem 1.25rem 1.15rem;
+    }
+    .buy__act {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      column-gap: 1.25rem;
+    }
+    .buy__deal {
+      display: grid;
+      justify-items: start;
+      gap: 0.5rem;
+    }
+    .buy__fine {
+      grid-column: 1 / -1;
+    }
   }
 
   /* ---------------------------------------------- the agency service, under the offer */
@@ -287,19 +465,16 @@ const proof = [
   }
   @media (min-width: 64em) {
     .hero__grid {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      grid-template-rows: 1fr auto auto auto auto auto 1fr;
-      grid-template-areas: '. film' 'eyebrow film' 'title film' 'body film' 'buy film' 'inside film' '. film';
+      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+      grid-template-rows: 1fr auto auto auto auto 1fr;
+      grid-template-areas: '. film' 'eyebrow film' 'title film' 'body film' 'buy film' '. film';
       column-gap: clamp(3rem, 1rem + 3vw, 5rem);
       row-gap: 1rem;
       align-items: center;
     }
     .hero__title {
-      font-size: clamp(2.5rem, 0.9rem + 2.4vw, 3.5rem);
-    }
-    .inside {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
+      max-width: 20ch;
+      font-size: clamp(2.4rem, 0.9rem + 2.1vw, 3.25rem);
     }
     .hero__film {
       margin: 0;
