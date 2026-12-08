@@ -1,7 +1,7 @@
 ---
 /**
  * Homepage hero, mobile first. The first screen sells the offer (src/data/offer.ts: Claude skills + course): headline,
- * what it is, then a liquid glass card (what is inside, the price, the buy button), then the film. From 64em the offer is a column on the
+ * what it is, then one quiet glass card (what is inside, the price and code, the buy button, the countdown), then the film. From 64em the offer is a column on the
  * left and the film fills the right. Below it, the agency service (src/data/home.ts `hero`), then the product window (PdpStudio: the live page next to our redesign, per store) and a proof row of counted and
  * lab-measured numbers from src/data/work.ts.
  */
@@ -41,74 +41,40 @@ const proof = [
     <h1 id="hero-title" class="h1 hero__title">{offer.title}</h1>
     <p class="lead hero__body">{offer.body}</p>
 
-    <div class="buy-wrap">
-    <span class="buy__aura" aria-hidden="true"><span></span><span></span><span></span></span>
     <div class="buy" data-promo={promoOn ? 'on' : 'off'} data-ends={promo.endsAt}>
       <ul class="buy__items" role="list" aria-label={offer.label}>
         {
           offer.includes.map((item) => (
-            <li class="tile">
-              <span class="tile__art" aria-hidden="true">
-                {item.kind === 'file' ? (
-                  <svg viewBox="0 0 40 48" width="26" height="31">
-                    <path class="tile__sheet" d="M4 3h22l10 10v32H4z" />
-                    <path class="tile__fold" d="M26 3v10h10" />
-                    <text x="20" y="36" text-anchor="middle">MD</text>
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 48 48" width="32" height="32">
-                    <rect class="tile__sheet" x="3" y="8" width="42" height="30" rx="5" />
-                    <path class="tile__play" d="M20 16.5v13l11-6.5z" />
-                    <path class="tile__fold" d="M3 43h42" />
-                  </svg>
-                )}
-              </span>
-              <span class="tile__text">
-                <strong class="tile__title">{item.title}</strong>
-                <span class="tile__body">{item.body}</span>
+            <li>
+              <Icon name="check" size={16} />
+              <span>
+                <strong>{item.title}</strong> <span class="buy__muted">{item.body}</span>
               </span>
             </li>
           ))
         }
       </ul>
 
-      <div class="buy__act">
       <div class="buy__deal">
         <p class="buy__price">
           <span class="buy__now" data-promo-only>
-            <span class="buy__cur" aria-hidden="true">$</span>{promo.price}
-            <span class="visually-hidden"> US dollars with code {promo.code}</span>
+            {money(promo.price)}<span class="visually-hidden"> US dollars with code {promo.code}</span>
           </span>
-          <s class="buy__was" data-promo-only>
-            <span class="visually-hidden">Regular price </span>
-            {money(offer.price)}
-          </s>
+          <s class="buy__was" data-promo-only><span class="visually-hidden">Regular price </span>{money(offer.price)}</s>
           <span class="buy__now" data-regular-only>
-            <span class="buy__cur" aria-hidden="true">$</span>{offer.price}
-            <span class="visually-hidden"> US dollars</span>
+            {money(offer.price)}<span class="visually-hidden"> US dollars</span>
           </span>
+        <span class="buy__usd" aria-hidden="true">USD</span>
         </p>
         <span class="code" data-promo-only>
-          <span class="code__label">{promo.label}</span>
+          <span class="buy__muted">{promo.label}</span>
           <span class="code__value" id="promo-code">{promo.code}</span>
           <button type="button" class="code__copy" command="--copy" commandfor="promo-code" aria-label={`${promo.copy} ${promo.code}`} data-copy>
-            <svg class="code__i code__i--copy" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" /><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" /></svg>
-            <svg class="code__i code__i--ok" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+            <svg class="code__i code__i--copy" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"></rect><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"></path></svg>
+            <svg class="code__i code__i--ok" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>
           </button>
           <span class="code__tip" role="status" data-copy-tip data-ok={promo.copied} data-fail={promo.failed}></span>
         </span>
-      </div>
-
-      <div class="timer" data-promo-only>
-        <span class="timer__label">{promo.endsIn}</span>
-        <span class="timer__clock" aria-hidden="true">
-          <span class="timer__unit"><b data-t="h">{clock.h}</b><small>hrs</small></span>
-          <i>:</i>
-          <span class="timer__unit"><b data-t="m">{clock.m}</b><small>min</small></span>
-          <i>:</i>
-          <span class="timer__unit"><b data-t="s">{clock.s}</b><small>sec</small></span>
-        </span>
-        <span class="visually-hidden">{promo.endsIn} <time datetime={promo.endsAt}>{endsText}</time></span>
       </div>
 
       {
@@ -117,7 +83,7 @@ const proof = [
             <span data-promo-only>{offer.buyPromo}</span>
             <span data-regular-only>{offer.buy}</span>
             <svg class="buy__arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-              <path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
             </svg>
           </Button>
         ) : (
@@ -125,20 +91,21 @@ const proof = [
         )
       }
 
-      <p class="buy__fine">
+      <p class="buy__foot">
+        <span class="timer" data-promo-only>
+          {promo.endsIn}
+          <span class="timer__clock" aria-hidden="true"><b data-t="h">{clock.h}</b>:<b data-t="m">{clock.m}</b>:<b data-t="s">{clock.s}</b></span>
+          <span class="visually-hidden"><time datetime={promo.endsAt}>{endsText}</time></span>
+        </span>
         {
           offer.checkout && (
             <span class="buy__secure">
-              <Icon name="lock" size={14} />
+              <Icon name="lock" size={13} />
               {offer.secure}
             </span>
           )
         }
-        <span data-promo-only>{promo.note}</span>
-        <span>{offer.note}</span>
       </p>
-      </div>
-    </div>
     </div>
 
     <div class="hero__film"><HeroFilm /></div>
@@ -230,7 +197,6 @@ const proof = [
 <style>
   .hero {
     position: relative;
-    overflow-x: clip; /* the glass card's orbs reach past the column */
     padding-top: clamp(1.25rem, 0.5rem + 2vw, 2.5rem);
     isolation: isolate;
   }
@@ -276,204 +242,66 @@ const proof = [
     max-width: 36rem;
   }
 
-  /* ---------------------------------------------- the offer: liquid glass over warm light
-     The card is translucent and blurs what sits behind it: three soft orbs (ember, sand, peach) that drift slowly.
-     A rim of light (::after, a masked gradient border) and a top sheen (::before) give it the glass edge.
-     Without backdrop-filter it falls back to near-solid white. */
-  .buy-wrap {
-    position: relative;
-    grid-area: buy;
-    isolation: isolate;
-    width: 100%;
-    max-width: 34rem;
-    margin-top: 0.35rem;
-  }
-  .buy__aura {
-    position: absolute;
-    inset: -12% -10%;
-    z-index: -1;
-    pointer-events: none;
-  }
-  .buy__aura span {
-    position: absolute;
-    border-radius: 50%;
-  }
-  .buy__aura span:nth-child(1) {
-    top: 8%;
-    right: 4%;
-    width: 46%;
-    aspect-ratio: 1;
-    background: radial-gradient(closest-side, color-mix(in oklab, var(--c-ember) 75%, transparent), transparent);
-  }
-  .buy__aura span:nth-child(2) {
-    bottom: 2%;
-    left: 0;
-    width: 52%;
-    aspect-ratio: 1;
-    background: radial-gradient(closest-side, color-mix(in oklab, var(--c-sienna) 45%, transparent), transparent);
-  }
-  .buy__aura span:nth-child(3) {
-    top: 30%;
-    left: 30%;
-    width: 38%;
-    aspect-ratio: 1;
-    background: radial-gradient(closest-side, color-mix(in oklab, var(--c-ember) 30%, var(--c-bg-soft)), transparent);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .buy__aura span {
-      animation: buy-drift 14s ease-in-out infinite alternate;
-    }
-    .buy__aura span:nth-child(2) {
-      animation-duration: 18s;
-      animation-direction: alternate-reverse;
-    }
-    .buy__aura span:nth-child(3) {
-      animation-duration: 22s;
-    }
-    @keyframes buy-drift {
-      to {
-        transform: translate(8%, -6%) scale(1.08);
-      }
-    }
-  }
-
+  /* ---------------------------------------------- the offer: one quiet glass card
+     What you get as two plain lines, the price with the code beside it, the button, and one line under it
+     (the countdown to the Polar code's real end, and the Polar note). */
   .buy {
-    --glass: color-mix(in oklab, var(--c-white) 42%, transparent);
-    --glass-strong: color-mix(in oklab, var(--c-white) 58%, transparent);
-    --rim: color-mix(in oklab, var(--c-white) 85%, transparent);
-    position: relative;
+    grid-area: buy;
     display: grid;
     gap: 1.1rem;
-    padding: 1.15rem 1.15rem 1.1rem;
+    width: 100%;
+    max-width: 30rem;
+    margin-top: 0.5rem;
+    padding: 1.25rem;
+    border: 1px solid color-mix(in oklab, var(--c-white) 80%, transparent);
     border-radius: var(--radius-lg);
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(28px) saturate(170%);
-    backdrop-filter: blur(28px) saturate(170%);
-    color: var(--c-ink-strong);
+    background: color-mix(in oklab, var(--c-white) 55%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
     box-shadow:
-      inset 0 1px 0 var(--rim),
-      inset 0 -1px 0 color-mix(in oklab, var(--c-ink-strong) 6%, transparent),
-      0 1px 2px color-mix(in oklab, var(--c-ink-strong) 8%, transparent),
-      0 24px 60px -24px color-mix(in oklab, var(--c-ink-strong) 35%, transparent);
+      inset 0 1px 0 color-mix(in oklab, var(--c-white) 90%, transparent),
+      0 20px 50px -30px color-mix(in oklab, var(--c-ink-strong) 40%, transparent);
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .buy {
-      --glass: color-mix(in oklab, var(--c-white) 92%, transparent);
+      background: color-mix(in oklab, var(--c-white) 90%, transparent);
     }
   }
-  /* top sheen: light falling on the upper half */
-  .buy::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(170deg, color-mix(in oklab, var(--c-white) 55%, transparent), transparent 42%);
-    pointer-events: none;
-  }
-  /* rim of light: a 1.5px gradient border, bright top left and bottom right like curved glass */
-  .buy::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    padding: 1.5px;
-    border-radius: inherit;
-    background: linear-gradient(
-      135deg,
-      var(--c-white) 0%,
-      color-mix(in oklab, var(--c-white) 20%, transparent) 35%,
-      color-mix(in oklab, var(--c-white) 10%, transparent) 60%,
-      color-mix(in oklab, var(--c-white) 80%, transparent) 100%
-    );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask:
-      linear-gradient(#000 0 0) content-box exclude,
-      linear-gradient(#000 0 0);
-    pointer-events: none;
-  }
-  .buy > * {
-    position: relative;
-    z-index: 1;
+  .buy__muted {
+    color: var(--c-muted);
   }
 
-  /* what is inside: two glass tiles inside the glass */
+  /* promo on or off: both are in the page; the script flips data-promo when the code ends */
+  .buy[data-promo='on'] [data-regular-only],
+  .buy[data-promo='off'] [data-promo-only] {
+    display: none;
+  }
+
   .buy__items {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.6rem;
+    gap: 0.45rem;
     margin: 0;
-    padding: 0;
+    padding: 0 0 1.1rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--c-ink-strong) 8%, transparent);
+    font-size: 0.9375rem;
   }
-  .tile {
+  .buy__items li {
     display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    padding: 0.7rem 0.75rem;
-    border: 1px solid color-mix(in oklab, var(--c-white) 70%, transparent);
-    border-radius: calc(var(--radius-sm) + 0.15rem);
-    background: var(--glass-strong);
-    box-shadow:
-      inset 0 1px 0 var(--rim),
-      0 1px 3px color-mix(in oklab, var(--c-ink-strong) 6%, transparent);
+    align-items: baseline;
+    gap: 0.6rem;
   }
-  .tile__art {
+  .buy__items :global(svg) {
     flex: none;
+    align-self: center;
     color: var(--c-ember-text);
   }
-  .tile__art svg {
-    display: block;
-  }
-  .tile__text {
-    display: grid;
-    gap: 0.1rem;
-    min-width: 0;
-  }
-  .tile__sheet {
-    fill: color-mix(in oklab, var(--c-ember) 10%, var(--c-white));
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linejoin: round;
-  }
-  .tile__fold {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .tile__play {
-    fill: currentColor;
-  }
-  .tile__art text {
-    fill: currentColor;
-    font: 700 10px/1 var(--font-sans-stack);
-    letter-spacing: 0.04em;
-  }
-  .tile__title {
+  .buy__items strong {
     color: var(--c-ink-strong);
-    font-size: 0.9375rem;
     font-weight: 600;
-    line-height: 1.25;
-  }
-  .tile__body {
-    color: var(--c-muted);
-    font-size: 0.8125rem;
-    line-height: 1.35;
   }
 
-  /* the price and the button: stacked on phones, side by side from 40em */
-  /* phones: price and code, the button, then the countdown */
-  .buy__act {
-    display: grid;
-    grid-template-areas: 'deal' 'btn' 'timer' 'fine';
-    gap: 1rem;
-    padding-top: 1.05rem;
-    border-top: 1px solid color-mix(in oklab, var(--c-ink-strong) 8%, transparent);
-  }
+  /* the price, and the code on the right */
   .buy__deal {
-    grid-area: deal;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -483,84 +311,60 @@ const proof = [
   .buy__price {
     display: flex;
     align-items: baseline;
-    gap: 0.75rem;
+    gap: 0.6rem;
     line-height: 1;
   }
   .buy__now {
-    display: inline-flex;
-    align-items: flex-start;
     color: var(--c-ink-strong);
-    font-size: clamp(3rem, 2.4rem + 2vw, 3.75rem);
+    font-size: 2.75rem;
     font-weight: 600;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.045em;
     font-variant-numeric: tabular-nums;
-  }
-  .buy__cur {
-    margin: 0.2em 0.06em 0 0;
-    color: var(--c-muted);
-    font-size: 0.45em;
-    font-weight: 500;
-    letter-spacing: 0;
   }
   .buy__was {
     color: var(--c-muted);
-    font-size: 1.25rem;
-    font-weight: 500;
-    text-decoration-line: line-through;
+    font-size: 1.125rem;
     text-decoration-color: var(--c-ember);
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 1.5px;
     font-variant-numeric: tabular-nums;
   }
-  /* promo on or off: both are in the page; the script flips data-promo when the code ends */
-  .buy[data-promo='on'] [data-regular-only],
-  .buy[data-promo='off'] [data-promo-only] {
-    display: none;
+  .buy__usd {
+    color: var(--c-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
   }
-
-  /* the code: a glass chip with a copy button */
   .code {
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.3rem 0.3rem 0.3rem 0.75rem;
-    border: 1px dashed color-mix(in oklab, var(--c-ember) 60%, transparent);
-    border-radius: var(--radius-pill);
-    background: var(--glass-strong);
-    box-shadow: inset 0 1px 0 var(--rim);
-  }
-  .code__label {
-    color: var(--c-muted);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    gap: 0.4rem;
+    font-size: 0.875rem;
   }
   .code__value {
-    color: var(--c-ember-text);
-    font-size: 0.9375rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    font-variant-numeric: tabular-nums;
+    color: var(--c-ink-strong);
+    font-weight: 600;
+    letter-spacing: 0.06em;
   }
   .code__copy {
     display: grid;
     place-items: center;
     min-inline-size: 2.75rem;
     min-block-size: 2.75rem;
+    margin-right: -0.6rem;
     border: 0;
     border-radius: 50%;
-    background: var(--c-action);
-    color: var(--c-white);
+    background: transparent;
+    color: var(--c-muted);
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: color 0.2s;
   }
   .code__copy:hover {
-    background: var(--c-action-hover);
+    color: var(--c-ink-strong);
   }
   .code__copy:focus-visible {
     outline: 2px solid var(--c-ember);
-    outline-offset: 2px;
+    outline-offset: -4px;
   }
   .code__i {
     grid-area: 1 / 1;
@@ -577,13 +381,14 @@ const proof = [
   }
   .code__copy[data-copied] .code__i--ok {
     opacity: 1;
+    color: var(--c-success-text);
   }
   .code__tip {
     position: absolute;
-    bottom: calc(100% + 0.4rem);
+    bottom: calc(100% + 0.25rem);
     right: 0;
-    padding: 0.3rem 0.6rem;
-    border-radius: 0.5rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 0.45rem;
     background: var(--c-action);
     color: var(--c-white);
     font-size: 0.75rem;
@@ -597,208 +402,61 @@ const proof = [
     opacity: 1;
   }
 
-  /* the countdown: to the moment the Polar code stops working */
-  .timer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 1rem;
-    padding: 0.6rem 0.65rem 0.6rem 0.9rem;
-    border: 1px solid color-mix(in oklab, var(--c-white) 70%, transparent);
-    border-radius: calc(var(--radius-sm) + 0.15rem);
-    background: var(--glass-strong);
-    box-shadow: inset 0 1px 0 var(--rim);
-  }
-  .timer__label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--c-ink-strong);
-    font-size: 0.875rem;
-    font-weight: 600;
-  }
-  .timer__label::before {
-    content: '';
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--c-ember);
-  }
-  .timer__clock {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-  }
-  .timer__clock i {
-    color: var(--c-muted);
-    font-style: normal;
-    font-weight: 600;
-  }
-  .timer__unit {
-    display: grid;
-    justify-items: center;
-    min-width: 2.85rem;
-    padding: 0.35rem 0.3rem 0.3rem;
-    border-radius: 0.6rem;
-    background: var(--c-action);
-    color: var(--c-white);
-    line-height: 1;
-  }
-  .timer__unit b {
-    font-size: 1.125rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-  .timer__unit small {
-    margin-top: 0.2rem;
-    color: color-mix(in oklab, var(--c-white) 65%, transparent);
-    font-size: 0.5625rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  /* the button: ink, with a glass gloss on top and an arrow that leans in */
-  .timer {
-    grid-area: timer;
-  }
-  .buy__fine {
-    grid-area: fine;
-  }
+  /* the button */
   .buy :global(.buy__btn) {
-    grid-area: btn;
-    position: relative;
     justify-content: center;
-    gap: 0.6rem;
-    min-height: 3.5rem;
-    overflow: hidden;
-    box-shadow:
-      inset 0 1px 0 color-mix(in oklab, var(--c-white) 22%, transparent),
-      0 10px 24px -12px color-mix(in oklab, var(--c-ink-strong) 70%, transparent);
-    transition: box-shadow 0.25s var(--ease-out);
-  }
-  .buy :global(.buy__btn)::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 50%;
-    background: linear-gradient(180deg, color-mix(in oklab, var(--c-white) 16%, transparent), transparent);
-    pointer-events: none;
-  }
-  .buy :global(.buy__btn)::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(105deg, transparent 35%, color-mix(in oklab, var(--c-white) 20%, transparent) 50%, transparent 65%);
-    transform: translateX(-100%);
-    pointer-events: none;
+    gap: 0.5rem;
+    min-height: 3.25rem;
   }
   .buy__arrow {
-    transition: transform 0.25s var(--ease-out);
-  }
-  .buy :global(.buy__btn:hover) {
-    box-shadow:
-      inset 0 1px 0 color-mix(in oklab, var(--c-white) 22%, transparent),
-      0 14px 30px -12px color-mix(in oklab, var(--c-ember) 80%, transparent);
+    transition: transform 0.2s var(--ease-out);
   }
   .buy :global(.buy__btn:is(:hover, :focus-visible)) .buy__arrow {
-    transform: translateX(4px);
-  }
-  .buy :global(.buy__btn:focus-visible) {
-    outline: 2px solid var(--c-ember);
-    outline-offset: 3px;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .buy :global(.buy__btn:hover)::after {
-      transform: translateX(100%);
-      transition: transform 0.8s var(--ease-out);
-    }
-    .timer__label::before {
-      animation: buy-pulse 2s ease-out infinite;
-    }
-    @keyframes buy-pulse {
-      0% {
-        box-shadow: 0 0 0 0 color-mix(in oklab, var(--c-ember) 45%, transparent);
-      }
-      70%,
-      100% {
-        box-shadow: 0 0 0 0.45rem transparent;
-      }
-    }
+    transform: translateX(3px);
   }
   .buy__soon {
     display: grid;
     place-items: center;
-    min-height: 3.5rem;
+    min-height: 3.25rem;
     border: 1.5px dashed var(--c-line);
     border-radius: var(--radius-pill);
     color: var(--c-muted);
     font-weight: 500;
   }
-  .buy__fine {
+
+  /* one line under the button: the countdown, and Polar */
+  .buy__foot {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.3rem 1rem;
+    justify-content: space-between;
+    gap: 0.35rem 1rem;
     color: var(--c-muted);
     font-size: 0.8125rem;
-    text-align: center;
+  }
+  .timer {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .timer::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--c-ember);
+  }
+  .timer__clock {
+    color: var(--c-ink-strong);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer__clock b {
+    font-weight: inherit;
   }
   .buy__secure {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    color: var(--c-ink-strong);
-  }
-  @media (min-width: 30em) {
-    .buy__items {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 40em) {
-    .buy {
-      padding: 1.25rem 1.25rem 1.15rem;
-    }
-    .buy__act {
-      grid-template-columns: auto minmax(0, 1fr);
-      align-items: center;
-      column-gap: 1.25rem;
-    }
-    .buy__act {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      grid-template-areas: 'deal deal' 'timer btn' 'fine fine';
-      column-gap: 0.75rem;
-    }
-    .buy[data-promo='off'] .buy__act {
-      grid-template-areas: 'deal btn' 'fine fine';
-    }
-    .buy__deal {
-      grid-area: deal;
-    }
-    /* side by side with the button: the label sits above the clock */
-    .timer {
-      grid-area: timer;
-      flex-direction: column;
-      align-items: start;
-      gap: 0.35rem;
-      padding: 0.5rem 0.65rem;
-    }
-    .timer__label {
-      font-size: 0.75rem;
-    }
-    .timer__unit {
-      min-width: 2.5rem;
-      padding-block: 0.25rem 0.2rem;
-    }
-    .timer__unit b {
-      font-size: 1rem;
-    }
-    .buy :global(.buy__btn) {
-      grid-area: btn;
-    }
-    .buy__fine {
-      grid-area: fine;
-    }
+    gap: 0.3rem;
   }
 
   /* ---------------------------------------------- the agency service, under the offer */

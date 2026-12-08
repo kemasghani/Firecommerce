@@ -12,8 +12,8 @@ export const offer = {
   title: 'Rebuild your product pages with our Claude skills',
   body: 'Claude skill files for auditing and redesigning Shopify product pages, plus the full course on how to use them.',
   includes: [
-    { kind: 'file', title: 'Claude skill files', body: '.md files to load into Claude' },
-    { kind: 'course', title: 'The full course', body: 'Unlocked when you buy' },
+    { title: 'Claude skill files', body: '(.md)' },
+    { title: 'The full course', body: 'unlocked when you buy' },
   ],
   label: 'What you get',
   /** The product's price in Polar, in US dollars. */
@@ -28,9 +28,7 @@ export const offer = {
     copy: 'Copy code',
     copied: 'Copied',
     failed: 'Copy failed',
-    note: 'Code already filled in at checkout.',
   },
-  note: 'Pay once, in US dollars.',
   /** The Polar checkout link (https://buy.polar.sh/…). Empty: no buy button is shown. */
   checkout: 'https://buy.polar.sh/polar_cl_jkism1JTFK6NGHPWibMRs0YpTMlNdONk1C39t3wSzDW',
   buy: 'Get the skills + course',
