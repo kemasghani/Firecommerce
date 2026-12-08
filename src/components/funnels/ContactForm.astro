@@ -40,9 +40,15 @@ const placeholder = barcodePath(f.url.placeholder);
       <li class="cx__step" data-step="url">
         <span class="cx__n" aria-hidden="true">01</span>
         <div class="cx__field">
+          <p class="cx__start" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 2v11m-4.5-4.5L8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            {f.url.start}
+          </p>
           <label class="cx__label" for="cx-url">{f.url.label}</label>
           <p class="cx__hint" id="cx-url-hint">{f.url.hint}</p>
-          <input
+          <div class="cx__bar">
+            <svg class="cx__lock" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>
+            <input
             class="cx__input cx__input--big"
             id="cx-url"
             name="url"
@@ -60,6 +66,10 @@ const placeholder = barcodePath(f.url.placeholder);
             aria-describedby="cx-url-hint"
             data-error="cx-url-error"
           />
+            <button type="button" class="cx__paste" hidden data-paste aria-label={f.url.paste.join('')}
+              >{f.url.paste[0]}<span class="cx__paste-more">{f.url.paste[1]}</span></button
+            >
+          </div>
           <p class="cx__error" id="cx-url-error">{f.url.error}</p>
         </div>
       </li>
@@ -227,16 +237,18 @@ const placeholder = barcodePath(f.url.placeholder);
   .cx__steps {
     border-top: 2px solid var(--c-ink-strong);
   }
+  /* phones: the number sits above the question, so the fields get the full width */
   .cx__step {
     display: grid;
-    grid-template-columns: 2.5rem minmax(0, 1fr);
-    gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
     padding-block: 1.5rem;
     border-bottom: 1px solid var(--c-line);
   }
   @media (min-width: 40em) {
     .cx__step {
       grid-template-columns: 3.5rem minmax(0, 1fr);
+      gap: 0.75rem;
       padding-block: 1.75rem;
     }
   }
@@ -300,42 +312,141 @@ const placeholder = barcodePath(f.url.placeholder);
     }
   }
 
-  /* ----------------------------------------------------------- inputs: ruled lines, like a form on paper */
+  /* ----------------------------------------------------------- inputs: white boxes that read as "type here" */
   .cx__input {
     width: 100%;
-    min-height: 3rem;
+    min-height: 3.25rem;
     margin-top: 0.6rem;
-    padding: 0.5rem 0;
-    border: 0;
-    border-bottom: 2px solid var(--c-line);
-    border-radius: 0;
-    background: transparent;
+    padding: 0.7rem 1rem;
+    border: 1.5px solid var(--c-line);
+    border-radius: var(--radius-sm);
+    background: var(--c-white);
     color: var(--c-ink-strong);
     font: inherit;
-    font-size: max(1rem, 1.125rem);
-    transition: border-color 0.25s;
+    font-size: max(1rem, 1.0625rem);
+    transition:
+      border-color 0.25s,
+      box-shadow 0.25s;
     /* a focused field (after a failed send) shows with its label, below the sticky header */
     scroll-margin-top: calc(var(--header-h) + 7rem);
   }
+  /* step 01: the link field is drawn as a browser address bar, the one place to start */
+  .cx__start {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    justify-self: start;
+    margin-bottom: 0.25rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 0.4rem;
+    background: color-mix(in oklab, var(--c-ember) 14%, var(--c-bg-soft));
+    color: var(--c-ember-text);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .cx__bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-top: 0.75rem;
+    border: 2px solid var(--c-ink-strong);
+    border-radius: var(--radius-sm);
+    background: var(--c-white);
+    box-shadow: 0 10px 24px -16px rgb(68 52 40 / 0.45);
+    transition:
+      border-color 0.25s,
+      box-shadow 0.25s;
+  }
+  .cx__bar:focus-within {
+    border-color: var(--c-ember);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--c-ember) 22%, transparent);
+  }
+  .cx__bar:has([aria-invalid='true']) {
+    border-color: var(--c-error);
+  }
+  .cx__lock {
+    flex: none;
+    margin-left: 1rem;
+    color: var(--c-subtle);
+  }
   .cx__input--big {
-    font-size: clamp(1.125rem, 0.9rem + 1.1vw, 1.75rem);
+    min-width: 0;
+    min-height: 3.75rem;
+    margin: 0;
+    padding-inline: 0.65rem 1rem;
+    border: 0;
+    background: transparent;
+    font-size: clamp(1.0625rem, 0.9rem + 0.7vw, 1.4rem);
     font-weight: 500;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
+  }
+  /* the bar draws the focus ring, so the field inside does not draw its own */
+  .cx__bar .cx__input--big:is(:focus, :focus-visible, :hover) {
+    outline: none;
+    box-shadow: none;
+  }
+  .cx__paste {
+    flex: none;
+    min-height: 2.75rem;
+    margin-right: 0.45rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: calc(var(--radius-sm) - 0.25rem);
+    background: var(--c-action);
+    color: var(--c-white);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .cx__paste:hover {
+    background: var(--c-action-hover);
+  }
+  .cx__paste:focus-visible {
+    outline: 2px solid var(--c-ember);
+    outline-offset: 2px;
+  }
+  .cx__paste[hidden] {
+    display: none;
+  }
+  /* phones: room for the whole placeholder */
+  @media (max-width: 39.99em) {
+    .cx__lock,
+    .cx__paste-more {
+      display: none;
+    }
+    .cx__input--big {
+      padding-left: 1rem;
+      font-size: 1rem;
+    }
+  }
+  /* until something is typed, the bar glows ember three times to say "here" */
+  @media (prefers-reduced-motion: no-preference) {
+    .cx__bar:has(input:placeholder-shown):not(:focus-within) {
+      animation: cx-call 1.8s ease-in-out 0.8s 3;
+    }
+    @keyframes cx-call {
+      50% {
+        box-shadow: 0 0 0 7px color-mix(in oklab, var(--c-ember) 24%, transparent);
+        border-color: var(--c-ember);
+      }
+    }
   }
   .cx__input::placeholder {
     color: var(--c-subtle);
     opacity: 0.75;
   }
   .cx__input:hover {
-    border-bottom-color: var(--c-sienna);
+    border-color: var(--c-sienna);
   }
-  .cx__input:focus {
-    border-bottom-color: var(--c-ember);
-    outline: none;
-  }
+  .cx__input:focus,
   .cx__input:focus-visible {
-    outline: 2px solid var(--c-action);
-    outline-offset: 4px;
+    border-color: var(--c-ember);
+    outline: none;
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--c-ember) 22%, transparent);
   }
   .cx__area {
     field-sizing: content;
@@ -371,7 +482,7 @@ const placeholder = barcodePath(f.url.placeholder);
     display: block;
   }
   .cx__input[aria-invalid='true'] {
-    border-bottom-color: var(--c-error);
+    border-color: var(--c-error);
   }
 
   /* ----------------------------------------------------------- traffic chips */
@@ -792,6 +903,34 @@ const placeholder = barcodePath(f.url.placeholder);
         touched.add(el);
         check();
         sync(el, true);
+      });
+    }
+
+    // the two middle questions are optional: Enter on the link goes straight to the email, the shortest way through
+    url.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      email.focus();
+    });
+    // on a computer, the cursor waits in the link field so a paste (Cmd/Ctrl+V) is the first move; phones are left
+    // alone so the keyboard does not cover the page on arrival
+    if (matchMedia('(pointer: fine) and (min-width: 64em)').matches && !location.hash) url.focus({ preventScroll: true });
+
+    // ------------------------------------------------ "Paste link": where the browser lets a page read the clipboard
+    const paste = root.querySelector<HTMLButtonElement>('[data-paste]');
+    if (paste && navigator.clipboard?.readText) {
+      paste.hidden = false;
+      paste.addEventListener('click', async () => {
+        try {
+          const text = (await navigator.clipboard.readText()).trim();
+          if (text) {
+            url.value = text.slice(0, 500);
+            url.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        } catch {
+          /* refused or empty: the field is focused, so the shopper can paste by hand */
+        }
+        url.focus();
       });
     }
 

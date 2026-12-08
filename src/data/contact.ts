@@ -19,7 +19,9 @@ export const contactForm = {
   label: 'Review request',
   url: {
     label: 'The product page',
-    hint: 'Your best seller, or the page your ads point to.',
+    start: 'Start here',
+    hint: 'Copy it from your browser\'s address bar. Your best seller, or the page your ads point to.',
+    paste: ['Paste', ' link'] as const,
     placeholder: 'yourstore.com/products/name',
     error: 'Paste the link to one product page, like yourstore.com/products/name.',
   },
