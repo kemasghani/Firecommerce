@@ -10,11 +10,11 @@ export interface Link {
 
 export const site = {
   name: 'FireCommerce',
-  url: 'https://firecommerce.co',
+  url: 'https://fireecommerce.com',
   defaultTitle: 'Shopify Product Page Redesign for Conversion | FireCommerce',
   defaultDescription:
     'FireCommerce redesigns Shopify product pages for conversion: we audit the live page, rebuild the buy box and measure both in the same Lighthouse lab. See 20 before & afters.',
-  email: 'hello@firecommerce.co',
+  email: 'hello@fireecommerce.com',
   /** Only read by the unpublished pages in src/pages/_*. */
   foundingYear: 2026,
 } as const;

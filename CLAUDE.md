@@ -1,6 +1,6 @@
 # FireCommerce (Astro)
 
-The static, performance-first site of FireCommerce (Shopify product page CRO), live at https://firecommerce.co on
+The static, performance-first site of FireCommerce (Shopify product page CRO), live at https://fireecommerce.com on
 Cloudflare Workers static assets (`wrangler.jsonc`: `npm run build && npx wrangler deploy`). It began as a clone of
 splitbase.com.
 

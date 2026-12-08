@@ -186,7 +186,7 @@ export const careers = {
 export const privacy = {
   seo: {
     title: 'Privacy Policy | FireCommerce',
-    description: 'What firecommerce.co collects when you visit (very little), who hosts it, and how to reach us about your data.',
+    description: 'What fireecommerce.com collects when you visit (very little), who hosts it, and how to reach us about your data.',
   } satisfies Seo,
   eyebrow: 'Legal',
   title: 'Privacy Policy',
@@ -196,7 +196,7 @@ export const privacy = {
     {
       id: 'owner',
       title: 'Who we are',
-      blocks: [{ type: 'p', text: 'FireCommerce runs firecommerce.co. For anything about your data, email [hello@firecommerce.co](mailto:hello@firecommerce.co).' }],
+      blocks: [{ type: 'p', text: 'FireCommerce runs fireecommerce.com. For anything about your data, email [hello@fireecommerce.com](mailto:hello@fireecommerce.com).' }],
     },
     {
       id: 'data-collected',
