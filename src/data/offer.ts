@@ -19,10 +19,17 @@ export const offer = {
     note: 'Goes to $199 after launch. Pay once, in US dollars.',
   },
   /** The Polar checkout link (https://buy.polar.sh/…). Empty: no buy button is shown. */
-  checkout: '',
+  checkout: 'https://buy.polar.sh/polar_cl_jkism1JTFK6NGHPWibMRs0YpTMlNdONk1C39t3wSzDW',
   buy: 'Get the skills + course',
   soon: 'Checkout opens soon',
   secure: 'Secure checkout by Polar',
+  /** /thanks/: where Polar sends the buyer after paying (the checkout link's success URL). */
+  thanks: {
+    eyebrow: 'Payment received',
+    title: 'Thank you. You are in.',
+    body: 'Polar has emailed your receipt. Your skill files and course access go to the same email address. Nothing there? Check spam, then write to us.',
+    home: 'Back to the homepage',
+  },
   /** The agency service, now under the offer. */
   agency: { label: 'Rather have us do it?', link: 'Send us a product page' },
 };

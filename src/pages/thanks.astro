@@ -1,0 +1,37 @@
+---
+/** Where the Polar checkout sends the buyer after paying (success URL of the homepage checkout link). */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import { offer } from '@/data/offer';
+import { site } from '@/data/site';
+
+const t = offer.thanks;
+---
+
+<BaseLayout title={`${t.eyebrow} | FireCommerce`} description={t.body} noindex>
+  <section class="container thanks">
+    <p class="eyebrow">{t.eyebrow}</p>
+    <h1 class="h2">{t.title}</h1>
+    <p class="lead">{t.body}</p>
+    <p class="thanks__mail"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+    <Button href="/" variant="outline">{t.home}</Button>
+  </section>
+</BaseLayout>
+
+<style>
+  .thanks {
+    display: grid;
+    justify-items: start;
+    gap: 1.1rem;
+    padding-block: clamp(3rem, 2rem + 4vw, 6rem) var(--section-y);
+  }
+  .thanks .lead {
+    max-width: 38rem;
+  }
+  .thanks__mail a {
+    color: var(--c-ink-strong);
+    text-decoration: underline;
+    text-decoration-color: var(--c-ember);
+    text-underline-offset: 0.2em;
+  }
+</style>
