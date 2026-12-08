@@ -18,7 +18,7 @@ interface Props {
 
 const { entry: w, priority = false } = Astro.props;
 const logo = logoOf(w.slug);
-const vars = { '--t': w.colors.tint, '--d': w.colors.deep, '--di': w.colors.deepInk, '--lh': logo ? `${logoHeight(logo)}px` : undefined };
+const vars = { '--t': w.colors.tint, '--d': w.colors.deep, '--di': w.colors.deepInk, '--lh': logo ? `${logoHeight(logo)}px` : undefined, '--ar': logo ? logo.width / logo.height : undefined };
 const phone = { ratio: '6 / 13', position: 'top', width: 360, sizes: '(min-width: 64em) 11rem, (min-width: 40em) 22vw, 40vw', alt: '', priority };
 ---
 
@@ -101,9 +101,8 @@ const phone = { ratio: '6 / 13', position: 'top', width: 360, sizes: '(min-width
     box-shadow: 0 0 0 1px rgb(0 0 0 / 0.04);
   }
   .tile__mark :global(.tile__logo) {
-    width: auto;
-    height: calc(var(--lh, 28px) * 0.8);
-    max-width: 100%;
+    width: min(9rem, var(--lh, 28px) * 0.8 * var(--ar, 3));
+    height: auto;
   }
   .tile__word {
     color: var(--d);

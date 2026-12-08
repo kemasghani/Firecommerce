@@ -43,7 +43,7 @@ export const studio = {
 export const wall = {
   eyebrow: 'Before & afters',
   title: 'Every product page, top to bottom',
-  body: 'The whole product page on a phone, live next to our redesign. Scroll either one to the bottom; they move together.',
+  body: 'Pick a store. The whole product page on a phone, live next to our redesign, with what we changed and why. Scroll either phone; they move together.',
   stores: work.toSorted((a, b) => (a.vitals?.before.perf ?? 100) - (b.vitals?.before.perf ?? 100)),
 };
 

@@ -1,31 +1,50 @@
 ---
 /**
- * Before/after for every redesign, one store at a time: the full-length mobile pages as two separate tall
- * phones (PagePair: scroll inside, together or apart), with the store's numbers and first changes beside it. Brand chips and
- * the arrows switch stores; the other stores stay `hidden`, so their lazy screenshots never load until picked.
+ * Before/after for every redesign, one store at a time, as a viewing room:
+ *  - a rail of the stores' real logos picks the store (native buttons, aria-pressed);
+ *  - each store sits on a stage in its own tint: logo, product, the brief in one sentence, a ledger of the
+ *    first three changes (area, what it was, what it is now), and the full-length phones (PagePair).
+ * The other stores stay `hidden`, so their lazy screenshots never load until picked. Switching slides the stage in
+ * the direction of travel with a same-document view transition where supported (none under reduced motion).
+ * No speed scores and no store counts here: the page sells the components, not the lab numbers.
  */
 import PagePair from '@/components/ui/PagePair.astro';
+import Media from '@/components/ui/Media.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { wall } from '@/data/home';
+import { logoOf, logoHeight } from '@/data/pdp/logo';
 import { tilesOf, barOf, headOf } from '@/data/pdp/tiles';
 
+const stores = wall.stores.map((w) => {
+  const logo = logoOf(w.slug);
+  return { w, logo, lh: logo ? logoHeight(logo) : 0, ar: logo ? logo.width / logo.height : 1 };
+});
 ---
 
 <section class="wall" aria-labelledby="wall-title" data-wall>
   <div class="container">
-    <div class="wall__head">
-      <p class="eyebrow">{wall.eyebrow}</p>
-      <h2 id="wall-title" class="h2 wall__title">{wall.title}</h2>
+    <header class="wall__head">
+      <div>
+        <p class="eyebrow">{wall.eyebrow}</p>
+        <h2 id="wall-title" class="h2 wall__title">{wall.title}</h2>
+      </div>
       <p class="wall__body">{wall.body}</p>
-    </div>
+    </header>
 
-    <div class="wall__picker">
-      <ul role="list" class="chips">
+    <div class="rail" role="group" aria-label="Pick a store">
+      <ul role="list" class="rail__list">
         {
-          wall.stores.map((w, i) => (
+          stores.map(({ w, logo, lh, ar }, i) => (
             <li>
-              <button type="button" class="chip" data-wall-pick={i} aria-pressed={i === 0 ? 'true' : 'false'}>
-                {w.brand}
+              <button type="button" class="rail__btn" data-wall-pick={i} aria-pressed={i === 0 ? 'true' : 'false'} style={{ '--lh': `${lh}px`, '--ar': ar }}>
+                {logo ? (
+                  <>
+                    <Media src={logo} alt="" ratio={`${logo.width} / ${logo.height}`} fit="contain" width={240} class="rail__logo" />
+                    <span class="visually-hidden">{w.brand}</span>
+                  </>
+                ) : (
+                  <span class="rail__word">{w.brand}</span>
+                )}
               </button>
             </li>
           ))
@@ -34,32 +53,58 @@ import { tilesOf, barOf, headOf } from '@/data/pdp/tiles';
     </div>
 
     {
-      wall.stores.map((w, i) => (
-        <article class="item" data-wall-item hidden={i > 0} aria-label={`${w.brand}: before and after`}>
-          <div class="item__info">
-            <h3 class="item__brand">{w.brand}</h3>
-            <p class="item__meta">
-              {w.product} · {w.industry}
-            </p>
-            {w.vitals && (
-              <p class="item__score">
-                Speed score <b>{w.vitals.before.perf}</b> <span aria-hidden="true">→</span> <b class="item__after">{w.vitals.after.perf}</b>
-              </p>
+      stores.map(({ w, logo, lh, ar }, i) => (
+        <article
+          class="item"
+          data-wall-item
+          hidden={i > 0}
+          aria-label={`${w.brand}: before and after`}
+          style={{ '--t': w.colors.tint, '--d': w.colors.deep, '--lh': `${lh}px`, '--ar': ar }}
+        >
+          <div class="item__head">
+            {logo ? (
+              <Media src={logo} alt={w.brand} ratio={`${logo.width} / ${logo.height}`} fit="contain" width={360} class="item__logo" />
+            ) : (
+              <p class="item__word">{w.brand}</p>
             )}
-            <ol role="list" class="item__changes">
-              {w.changes.slice(0, 3).map((c) => (
-                <li>
-                  <Icon name="check" size={16} />
-                  <span>
-                    <strong>{c.area}.</strong> {c.after}
-                  </span>
+            <h3 class="item__product">{w.product}</h3>
+            <p class="item__meta">
+              {w.industry} <span aria-hidden="true">·</span> {w.country}
+            </p>
+          </div>
+
+          <PagePair
+            before={tilesOf(w.slug, 'before-mobile-full')}
+            after={tilesOf(w.slug, 'after-mobile-full')}
+            bar={barOf(w.slug)}
+            head={headOf(w.slug)}
+            subject={`${w.brand} product page on a phone`}
+            class="item__pair"
+          />
+
+          <div class="item__body">
+            <p class="item__brief">{w.strategy}</p>
+            <ol role="list" class="ledger">
+              {w.changes.slice(0, 3).map((c, k) => (
+                <li class="ledger__row">
+                  <span class="ledger__n" aria-hidden="true">{String(k + 1).padStart(2, '0')}</span>
+                  <div class="ledger__text">
+                    <p class="ledger__area">{c.area}</p>
+                    <p class="ledger__was">
+                      <span class="visually-hidden">Was: </span>
+                      {c.before}
+                    </p>
+                    <p class="ledger__now">
+                      <span class="visually-hidden">Now: </span>
+                      {c.after}
+                    </p>
+                  </div>
                 </li>
               ))}
             </ol>
-            <p class="item__more">+ {w.changes.length - 3} more changes, each with the reason behind it.</p>
             <div class="item__nav">
               <a class="item__link" href={w.compareHref}>
-                Full comparison <Icon name="arrow-right" size={16} />
+                All {w.changes.length} changes <Icon name="arrow-right" size={16} />
               </a>
               <span class="item__arrows">
                 <button type="button" class="arrow" data-wall-step="-1" aria-label="Previous store">
@@ -71,14 +116,6 @@ import { tilesOf, barOf, headOf } from '@/data/pdp/tiles';
               </span>
             </div>
           </div>
-
-          <PagePair
-            before={tilesOf(w.slug, 'before-mobile-full')}
-            after={tilesOf(w.slug, 'after-mobile-full')}
-            bar={barOf(w.slug)} head={headOf(w.slug)}
-            subject={`${w.brand} product page on a phone`}
-            class="item__pair"
-          />
         </article>
       ))
     }
@@ -89,25 +126,74 @@ import { tilesOf, barOf, headOf } from '@/data/pdp/tiles';
   const root = document.querySelector<HTMLElement>('[data-wall]');
   if (root) {
     const items = [...root.querySelectorAll<HTMLElement>('[data-wall-item]')];
-    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-wall-pick]')];
+    const picks = [...root.querySelectorAll<HTMLButtonElement>('[data-wall-pick]')];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
     let current = 0;
-    const show = (n: number) => {
-      current = (n + items.length) % items.length;
-      items.forEach((el, k) => (el.hidden = k !== current));
-      chips.forEach((c, k) => c.setAttribute('aria-pressed', String(k === current)));
-      chips[current]?.scrollIntoView({ block: 'nearest', inline: 'center' });
+
+    const swap = (n: number) => {
+      current = n;
+      items.forEach((el, k) => (el.hidden = k !== n));
+      picks.forEach((b, k) => b.setAttribute('aria-pressed', String(k === n)));
     };
-    chips.forEach((c, k) => c.addEventListener('click', () => show(k)));
+    const show = (n: number, dir: 1 | -1) => {
+      const next = (n + items.length) % items.length;
+      if (next === current) return;
+      picks[next]?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
+      if (!document.startViewTransition || calm.matches) return swap(next);
+      // slide the stage in the direction of travel (see the global styles below)
+      document.startViewTransition({ update: () => swap(next), types: [dir > 0 ? 'wall-next' : 'wall-prev'] });
+    };
+
+    picks.forEach((b, k) => b.addEventListener('click', () => show(k, k > current ? 1 : -1)));
     root.querySelectorAll<HTMLButtonElement>('[data-wall-step]').forEach((b) =>
       b.addEventListener('click', () => {
-        const dir = b.dataset.wallStep!;
-        show(current + Number(dir));
+        const dir = Number(b.dataset.wallStep) as 1 | -1;
+        show(current + dir, dir);
         // keep keyboard focus on the same arrow in the store that just appeared
         items[current]?.querySelector<HTMLButtonElement>(`[data-wall-step="${dir}"]`)?.focus();
       }),
     );
   }
 </script>
+
+<style is:global>
+  /* same-document view transition for the store switch: only the stage moves, the page stays put */
+  [data-wall-item] {
+    view-transition-name: wall-stage;
+  }
+  html:active-view-transition-type(wall-next, wall-prev)::view-transition-old(root),
+  html:active-view-transition-type(wall-next, wall-prev)::view-transition-new(root) {
+    animation: none;
+  }
+  ::view-transition-group(wall-stage) {
+    animation-duration: 0.45s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html:active-view-transition-type(wall-next)::view-transition-old(wall-stage) {
+    animation: 0.3s cubic-bezier(0.4, 0, 1, 1) both wall-out-left;
+  }
+  html:active-view-transition-type(wall-next)::view-transition-new(wall-stage) {
+    animation: 0.45s cubic-bezier(0.22, 1, 0.36, 1) both wall-in-right;
+  }
+  html:active-view-transition-type(wall-prev)::view-transition-old(wall-stage) {
+    animation: 0.3s cubic-bezier(0.4, 0, 1, 1) both wall-out-right;
+  }
+  html:active-view-transition-type(wall-prev)::view-transition-new(wall-stage) {
+    animation: 0.45s cubic-bezier(0.22, 1, 0.36, 1) both wall-in-left;
+  }
+  @keyframes wall-out-left {
+    to { opacity: 0; transform: translateX(-6%); }
+  }
+  @keyframes wall-in-right {
+    from { opacity: 0; transform: translateX(6%); }
+  }
+  @keyframes wall-out-right {
+    to { opacity: 0; transform: translateX(6%); }
+  }
+  @keyframes wall-in-left {
+    from { opacity: 0; transform: translateX(-6%); }
+  }
+</style>
 
 <style>
   .wall {
@@ -117,136 +203,246 @@ import { tilesOf, barOf, headOf } from '@/data/pdp/tiles';
   }
   .wall__head {
     display: grid;
-    justify-items: center;
-    gap: 0.9rem;
-    text-align: center;
+    gap: 1.1rem;
   }
   .wall__title {
-    max-width: 20ch;
+    max-width: 16ch;
+    margin-top: 0.75rem;
   }
   .wall__body {
-    max-width: 38rem;
+    max-width: 30rem;
     color: var(--c-muted);
     line-height: 1.6;
   }
-
-  /* store chips: a swipeable row on phones, wrapped and centred on wide screens */
-  .wall__picker {
-    margin: 2rem calc(var(--gutter) * -1) 2.5rem;
+  @media (min-width: 64em) {
+    .wall__head {
+      grid-template-columns: 1.4fr 1fr;
+      align-items: end;
+      column-gap: 4rem;
+    }
   }
-  .chips {
+
+  /* the logo rail: one row that scrolls sideways, fading at both ends */
+  .rail {
+    margin: clamp(2rem, 1.5rem + 2vw, 3rem) calc(var(--gutter) * -1) 1.5rem;
+    mask-image: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
+  }
+  .rail__list {
     display: flex;
     gap: 0.5rem;
-    padding: 0.25rem var(--gutter);
+    padding: 0.5rem var(--gutter);
     overflow-x: auto;
+    scroll-snap-type: x proximity;
     scrollbar-width: none;
   }
-  .chip {
-    min-height: 2.75rem;
-    padding-inline: 1rem;
+  .rail__list li {
+    flex: none;
+    scroll-snap-align: center;
+  }
+  .rail__btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 7.5rem;
+    height: 4.25rem;
+    padding: 0 1.25rem;
     border: 1px solid var(--c-line-soft);
-    border-radius: var(--radius-pill);
+    border-radius: 1.1rem;
     background: #fff;
-    color: var(--c-ink-strong);
-    font: inherit;
-    font-size: 0.875rem;
-    white-space: nowrap;
     cursor: pointer;
     transition:
-      background 0.2s,
-      color 0.2s,
-      border-color 0.2s;
+      border-color 0.25s,
+      box-shadow 0.25s,
+      translate 0.25s var(--ease-out);
   }
-  .chip:hover {
+  /* width from the logo's own ratio, capped, so a long wordmark shrinks instead of being cropped */
+  .rail__btn :global(.rail__logo) {
+    width: min(8.5rem, var(--lh) * 0.72 * var(--ar));
+    height: auto;
+    filter: grayscale(1);
+    opacity: 0.55;
+    transition:
+      filter 0.25s,
+      opacity 0.25s;
+  }
+  .rail__word {
+    color: var(--c-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .rail__btn:hover :global(.rail__logo),
+  .rail__btn[aria-pressed='true'] :global(.rail__logo) {
+    filter: none;
+    opacity: 1;
+  }
+  .rail__btn:hover {
     border-color: var(--c-line);
   }
-  .chip[aria-pressed='true'] {
+  .rail__btn[aria-pressed='true'] {
     border-color: var(--c-ink-strong);
-    background: var(--c-ink-strong);
-    color: #fff;
+    box-shadow: 0 0.75rem 1.5rem -1rem rgb(21 22 27 / 0.5);
+  }
+  .rail__btn[aria-pressed='true'] .rail__word {
+    color: var(--c-ink-strong);
+  }
+  /* the picked store: an ember tick under its card */
+  .rail__btn[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    bottom: -0.45rem;
+    left: 50%;
+    width: 1.5rem;
+    height: 3px;
+    border-radius: 3px;
+    translate: -50% 0;
+    background: var(--c-ember);
+  }
+  .rail__btn:focus-visible {
+    outline: 2px solid var(--c-action);
+    outline-offset: 3px;
   }
 
-  /* one store */
+  /* one store: a stage in the store's own tint */
   .item {
     display: grid;
-    gap: 2rem;
+    grid-template-areas: 'head' 'pair' 'body';
+    gap: 1.75rem;
+    padding: clamp(1.25rem, 0.75rem + 2.5vw, 3.5rem);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(70% 60% at 75% 25%, rgb(255 255 255 / 0.6), transparent 70%),
+      linear-gradient(rgb(0 0 0 / 0.04) 1px, transparent 1px) 0 0 / 100% 3rem,
+      linear-gradient(90deg, rgb(0 0 0 / 0.04) 1px, transparent 1px) 0 0 / 3rem 100%,
+      var(--t);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.05);
   }
   .item[hidden] {
     display: none;
   }
+  .item__head {
+    grid-area: head;
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+  }
+  .item__head :global(.item__logo) {
+    width: min(14rem, var(--lh) * 1.15 * var(--ar));
+    height: auto;
+    margin-bottom: 0.75rem;
+  }
+  .item__word {
+    margin-bottom: 0.5rem;
+    color: var(--d);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .item__product {
+    color: var(--c-ink-strong);
+    font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+  }
+  .item__meta {
+    color: var(--c-sienna-text);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
   .item :global(.item__pair) {
+    grid-area: pair;
     width: min(100%, 44rem);
     justify-self: center;
   }
-  .item__info {
+  .item__body {
+    grid-area: body;
     display: grid;
     align-content: start;
-    gap: 0.9rem;
-    order: 2;
+    gap: 1.5rem;
   }
-  .item__brand {
+  .item__brief {
     color: var(--c-ink-strong);
-    font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem);
-    font-weight: 600;
-    letter-spacing: -0.035em;
-    line-height: 1.1;
+    font-size: 1.125rem;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
   }
-  .item__meta {
-    color: var(--c-muted);
-  }
-  .item__score {
-    color: var(--c-ink-strong);
-    font-variant-numeric: tabular-nums;
-  }
-  .item__score b {
-    font-size: 1.25rem;
-  }
-  .item__after {
-    color: var(--c-ember-text);
-  }
-  .item__changes {
+
+  /* the ledger: numbered changes, what it was struck through above what it is now */
+  .ledger {
     display: grid;
-    gap: 0.8rem;
-    margin-top: 0.5rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--c-line-soft);
+    border-top: 1px solid rgb(0 0 0 / 0.1);
   }
-  .item__changes li {
-    display: flex;
-    gap: 0.6rem;
+  .ledger__row {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    gap: 0.75rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid rgb(0 0 0 / 0.1);
+  }
+  .ledger__n {
+    color: var(--c-ember-text);
+    font-size: 0.875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.6;
+  }
+  .ledger__text {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .ledger__area {
+    justify-self: start;
+    padding: 0.1rem 0.55rem;
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 0.75);
+    color: var(--c-ink-strong);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .ledger__was {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
     color: var(--c-muted);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    text-decoration: line-through;
+    text-decoration-color: rgb(164 80 31 / 0.55);
+  }
+  .ledger__now {
+    color: var(--c-ink-strong);
+    font-size: 0.95rem;
     line-height: 1.5;
   }
-  .item__changes :global(svg) {
-    flex: none;
-    margin-top: 0.2rem;
-    color: var(--c-ember-text);
-  }
-  .item__changes strong {
-    color: var(--c-ink-strong);
-  }
-  .item__more {
-    color: var(--c-muted);
-    font-size: 0.875rem;
-  }
+
   .item__nav {
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;
     align-items: center;
     justify-content: space-between;
-    margin-top: 0.75rem;
   }
   .item__link {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    min-height: 2.75rem;
-    color: var(--c-ink-strong);
+    gap: 0.5rem;
+    min-height: 2.9rem;
+    padding: 0 1.25rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-night);
+    color: var(--c-night-ink);
     font-weight: 600;
+    transition: background 0.2s;
   }
   .item__link:hover {
-    color: var(--c-ember-text);
+    background: var(--c-ember-text);
   }
   .item__arrows {
     display: flex;
@@ -257,7 +453,7 @@ import { tilesOf, barOf, headOf } from '@/data/pdp/tiles';
     place-items: center;
     width: 2.9rem;
     height: 2.9rem;
-    border: 1px solid var(--c-line);
+    border: 1px solid rgb(0 0 0 / 0.12);
     border-radius: 50%;
     background: #fff;
     color: var(--c-ink-strong);
@@ -275,27 +471,16 @@ import { tilesOf, barOf, headOf } from '@/data/pdp/tiles';
   }
 
   @media (min-width: 64em) {
-    .chips {
-      flex-wrap: wrap;
-      justify-content: center;
-      overflow: visible;
-    }
     .item {
-      grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
-      gap: clamp(3rem, 2rem + 4vw, 6rem);
-      align-items: start;
+      grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      grid-template-areas: 'head pair' 'body pair';
+      column-gap: clamp(3rem, 1rem + 4vw, 5.5rem);
+      row-gap: 2rem;
     }
-    .item__info {
-      order: 0;
+    .item__body {
       position: sticky;
       top: 7rem;
-    }
-  }
-  /* section heads: centred on wide screens, left on phones (same as SectionHeading) */
-  @media (max-width: 767px) {
-    .wall__head {
-      justify-items: start;
-      text-align: left;
     }
   }
 </style>
