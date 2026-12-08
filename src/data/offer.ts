@@ -57,7 +57,7 @@ export const offer = {
       { scene: 'claude', title: 'Load them into Claude', body: 'Add the .md skill files to Claude, then follow the course to run them on your own store.' },
     ] as { scene: 'checkout' | 'pay' | 'inbox' | 'claude'; title: string; body: string; promo?: string }[],
     /** words inside the motion graphics (decorative; the step text says it all) */
-    art: { secure: 'Secure checkout', product: 'Skills + course', code: 'Code', total: 'Total', pay: 'Pay', paid: 'Paid', receipt: 'Receipt', files: 'Skill files', course: 'Course', mail: 'Your files and course', claude: 'Claude' },
+    art: { secure: 'Secure checkout', product: 'Skills + course', code: 'Code', total: 'Total', pay: 'Pay', paid: 'Paid', confirmed: 'Payment confirmed', receipt: 'Receipt', files: 'Skill files', course: 'Course', mail: 'Your files and course', claude: 'Claude' },
   },
 };
 

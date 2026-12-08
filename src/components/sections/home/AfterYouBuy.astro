@@ -2,7 +2,7 @@
 /**
  * After you buy: four steps from the secure checkout to the skills running in Claude (src/data/offer.ts `steps`).
  * Each step has a small screen with a motion graphic made of HTML and CSS (no video, no images):
- *   checkout: the secure checkout with the code typing in and the total dropping   pay: payment confirmed, receipt out
+ *   checkout: the secure checkout with the code typing in and the total dropping   pay: payment confirmed (no amount), receipt out
  *   inbox:    an envelope opening on the .md skill files and the course           claude: the files dropped into Claude
  * Motion is scroll-driven: a scene builds as its card scrolls up the screen and runs back when you scroll back, so it
  * never plays by itself. Browsers without scroll-driven animations play it once when the card comes into view (the
@@ -18,7 +18,6 @@ import Markdown from '@/assets/brand/markdown.svg';
 const { steps, promo } = offer;
 const art = steps.art;
 const promoOn = Date.parse(promo.endsAt) > Date.now();
-const cents = (n: number) => `$${n.toFixed(2)}`;
 ---
 
 <div class="container ayb" id="after-you-buy" data-after data-promo={promoOn ? 'on' : 'off'}>
@@ -78,11 +77,7 @@ const cents = (n: number) => `$${n.toFixed(2)}`;
                       <circle class="paid__arc k" cx="28" cy="28" r="25" pathLength="1" />
                       <path class="paid__tick k" d="m18 29 7 7 13-15" pathLength="1" />
                     </svg>
-                    <p class="paid__amt k">
-                      <span data-promo-only>{cents(promo.price)}</span>
-                      <span data-regular-only>{cents(offer.price)}</span>
-                    </p>
-                    <p class="paid__lbl k">{art.paid} · USD</p>
+                    <p class="paid__lbl k">{art.confirmed}</p>
                   </div>
                   <span class="slot" />
                   <div class="receipt-clip">
@@ -522,7 +517,7 @@ const cents = (n: number) => `$${n.toFixed(2)}`;
   /* 2. pay */
   .paid {
     position: absolute;
-    top: 1.5em;
+    top: 2.4em;
     left: 0;
     right: 0;
     display: grid;
@@ -530,8 +525,8 @@ const cents = (n: number) => `$${n.toFixed(2)}`;
     text-align: center;
   }
   .paid__ring {
-    width: 4.4em;
-    height: 4.4em;
+    width: 5.2em;
+    height: 5.2em;
     fill: none;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -552,17 +547,11 @@ const cents = (n: number) => `$${n.toFixed(2)}`;
     stroke-width: 3.5;
     stroke-dasharray: 1;
   }
-  .paid__amt {
-    margin-top: 0.55em;
-    font-size: 2.1em;
-    font-weight: 600;
-    letter-spacing: -0.04em;
-    font-variant-numeric: tabular-nums;
-  }
   .paid__lbl {
-    color: var(--c-night-muted);
-    font-size: 0.9em;
-    letter-spacing: 0.06em;
+    margin-top: 0.8em;
+    font-size: 1.35em;
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
   .slot {
     position: absolute;
@@ -827,9 +816,6 @@ const cents = (n: number) => `$${n.toFixed(2)}`;
     .paid__tick {
       animation-name: ayb-tick;
     }
-    .paid__amt {
-      animation-name: ayb-amt;
-    }
     .paid__lbl {
       animation-name: ayb-lbl;
     }
@@ -993,26 +979,16 @@ const cents = (n: number) => `$${n.toFixed(2)}`;
       stroke-dashoffset: 0;
     }
   }
-  @keyframes ayb-amt {
+  @keyframes ayb-lbl {
     0%,
-    36% {
+    38% {
       opacity: 0;
       translate: 0 0.5em;
     }
-    54%,
+    55%,
     100% {
       opacity: 1;
       translate: 0 0;
-    }
-  }
-  @keyframes ayb-lbl {
-    0%,
-    46% {
-      opacity: 0;
-    }
-    60%,
-    100% {
-      opacity: 1;
     }
   }
   @keyframes ayb-print {
