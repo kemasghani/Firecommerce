@@ -14,6 +14,7 @@
   --c-night-ink: #f6f5f2;
   --c-night-muted: #b4afa6; /* ≥7:1 on night */
   --c-ember: #d9733f; /* accent: on night only for text (≥5:1); fills anywhere */
+  --c-claude: #d97757; /* the Claude mark, in its own colour (brand logo only) */
   --c-ember-text: #a4501f; /* ember for text on light surfaces: ≥4.5:1 */
   /* Before/after chart series (validated: lightness, chroma, CVD ΔE ≥ 19, contrast ≥ 3:1). */
   --c-series-before: #4f66b0;

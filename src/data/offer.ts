@@ -49,12 +49,15 @@ export const offer = {
   steps: {
     eyebrow: 'After you buy',
     title: 'From checkout to your first skill in Claude',
+    /** `scene` picks the motion graphic in AfterYouBuy.astro; `promo` is a sentence shown only while the code runs. */
     items: [
-      { title: 'Open the checkout', body: 'The button opens Polar’s secure checkout. While the code runs, WELCOME99 is already filled in.' },
-      { title: 'Pay once', body: 'Pay by card, in US dollars. Polar emails your receipt straight away.' },
-      { title: 'Get the files and the course', body: 'The skill files and your course access go to the email you paid with.' },
-      { title: 'Load them into Claude', body: 'Add the .md skill files to Claude, then follow the course to run them on your own store.' },
-    ],
+      { scene: 'checkout', title: 'Open the checkout', body: 'The button opens Polar’s secure checkout.', promo: 'WELCOME99 is already filled in.' },
+      { scene: 'pay', title: 'Pay once', body: 'Pay by card, in US dollars. Polar emails your receipt straight away.' },
+      { scene: 'inbox', title: 'Get the files and the course', body: 'The skill files and your course access go to the email you paid with.' },
+      { scene: 'claude', title: 'Load them into Claude', body: 'Add the .md skill files to Claude, then follow the course to run them on your own store.' },
+    ] as { scene: 'checkout' | 'pay' | 'inbox' | 'claude'; title: string; body: string; promo?: string }[],
+    /** words inside the motion graphics (decorative; the step text says it all) */
+    art: { product: 'Skills + course', code: 'Code', total: 'Total', pay: 'Pay', paid: 'Paid', receipt: 'Receipt', files: 'Skill files', course: 'Course', mail: 'Your files and course', claude: 'Claude' },
   },
 };
 
