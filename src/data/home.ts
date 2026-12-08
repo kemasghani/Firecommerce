@@ -82,8 +82,8 @@ export const steps = {
 export const film = {
   src: { sm: '/video/firecommerce-film-1280.mp4', lg: '/video/firecommerce-film-1920.mp4' },
   poster: '/video/firecommerce-film.webp',
-  label: 'Film, 57 seconds, no sound: the live LÜME product page loads in 5.7 seconds, and published research shows bounce risk climbing with load time. We find two promises its policies contradict, rebuild the page and measure it again: main image in 1.3 seconds, mobile score 34 to 100.',
-  caption: 'One real product page, audited and rebuilt in under a minute.',
+  label: 'Film, about a minute, no sound: the live LÜME product page loads in 5.7 seconds and its conversion line falls at each leak we found. We audit it, rebuild it and show the job of each component (positioning, trust, clarity, mobile), and the line climbs back with each fix. The charts are illustrations, not LÜME data.',
+  caption: 'One real product page: where it leaks, and what each component now does.',
 };
 
 /** "What we delivered": the wall of the 20 brands (logos, country, measured speed score). */
