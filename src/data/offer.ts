@@ -8,9 +8,7 @@
  * rebuild.
  */
 export const offer = {
-  eyebrow: 'Claude skills + full course',
   title: 'Rebuild your product pages with our Claude skills',
-  body: 'Claude skill files for auditing and redesigning Shopify product pages, plus the full course on how to use them.',
   includes: [
     { title: 'Claude skill files', body: '(.md)' },
     { title: 'The full course', body: 'unlocked when you buy' },
