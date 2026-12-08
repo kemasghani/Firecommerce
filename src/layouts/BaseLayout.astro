@@ -4,7 +4,6 @@
  * <head> markup (SEO, font preload, structured data) lives in Head.astro, shared with PdpLayout.
  */
 import Head, { type ArticleMeta } from '@/components/layout/Head.astro';
-import TopBar from '@/components/layout/TopBar.astro';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
 import '@/styles/global.css';
@@ -18,12 +17,11 @@ interface Props {
   /** Extra JSON-LD objects for this page (Organization is always included). */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** Hide the scrolling top bar (e.g. focused funnels like forms). */
-  hideTopBar?: boolean;
   /** Open Graph article metadata, for blog posts. */
   article?: ArticleMeta;
 }
 
-const { title, description, image, noindex = false, jsonLd, hideTopBar = false, article } = Astro.props;
+const { title, description, image, noindex = false, jsonLd, article } = Astro.props;
 ---
 
 <!doctype html>
@@ -34,7 +32,6 @@ const { title, description, image, noindex = false, jsonLd, hideTopBar = false, 
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    {!hideTopBar && <TopBar />}
     <Header />
     <main id="main">
       <slot />
