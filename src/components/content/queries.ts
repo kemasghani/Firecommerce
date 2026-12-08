@@ -33,6 +33,9 @@ export const postsIn = (all: Post[], id: ClusterId) => all.filter((p) => p.data.
 /** Clusters that have at least one published post, in cluster order. */
 export const topicsOf = (all: Post[]): ClusterId[] => clusterIds.filter((id) => all.some((p) => p.data.cluster === id));
 
+/** A post's number in reading order (1-based): "No. 07" in the blog's index. */
+export const guideNumber = (all: Post[], post: Post) => all.findIndex((p) => p.id === post.id) + 1;
+
 /** Posts newest first (feeds). */
 export const newestFirst = (all: Post[]) => all.toSorted((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 

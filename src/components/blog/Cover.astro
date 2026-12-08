@@ -1,0 +1,169 @@
+---
+/**
+ * A cover story: one guide set big on night, with its short answer as the standfirst. Beside it either our change
+ * data (the hub's lead) or the guide's own key takeaways (a chapter's opening guide).
+ */
+import Button from '@/components/ui/Button.astro';
+import ClusterMark from './ClusterMark.astro';
+import ChangeLedger from './ChangeLedger.astro';
+import { blogUi, clusters } from '@/data/blog';
+import { postHref, type Post } from '@/components/content/queries';
+import { readingTime } from '@/components/content/utils';
+
+interface Props {
+  post: Post;
+  n: number;
+  /** What sits beside the story. */
+  aside: 'figure' | 'takeaways';
+  label?: string;
+}
+
+const { post, n, aside, label = blogUi.coverStory } = Astro.props;
+const d = post.data;
+const href = postHref(post);
+---
+
+<section class="cover band-night" aria-labelledby={`cover-${post.id}`}>
+  <div class="cover__story">
+    <p class="cover__kicker">
+      <span class="cover__label">{label}</span>
+      <span class="cover__no">{blogUi.guideNo(n)}</span>
+    </p>
+    <ClusterMark cluster={clusters[d.cluster]} tone="night" />
+    <h2 id={`cover-${post.id}`} class="cover__title">
+      <a href={href}>{d.title}</a>
+    </h2>
+    <p class="cover__answer">{d.answer}</p>
+    <div class="cover__cta">
+      <Button href={href} variant="light" size="lg" aria-describedby={`cover-${post.id}`}>{blogUi.readGuide}</Button>
+      <span class="cover__time">{blogUi.minRead(readingTime(post.body))}</span>
+    </div>
+  </div>
+  <div class="cover__aside">
+    {
+      aside === 'figure' ? (
+        <ChangeLedger />
+      ) : (
+        <div class="cover__take">
+          <p class="cover__take-title">{blogUi.takeaways}</p>
+          <ol role="list">
+            {d.takeaways.map((t, i) => (
+              <li>
+                <span class="cover__take-n" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span>{t}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .cover {
+    display: grid;
+    gap: 2.5rem;
+    padding: clamp(1.75rem, 1rem + 3.5vw, 4rem);
+    border-radius: var(--radius);
+    background:
+      radial-gradient(55% 70% at 0% 0%, color-mix(in oklab, var(--c-ember) 20%, transparent), transparent 70%),
+      var(--c-night);
+  }
+  .cover__story {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 1.25rem;
+  }
+  .cover__kicker {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--c-night-line);
+    color: var(--c-night-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .cover__label {
+    color: var(--c-ember);
+  }
+  .cover__no {
+    font-variant-numeric: tabular-nums;
+  }
+  .cover__title {
+    color: var(--c-night-ink);
+    font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.4rem);
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  .cover__title a {
+    color: inherit;
+    text-decoration: none;
+    background: linear-gradient(var(--c-ember) 0 0) 0 100% / 0 3px no-repeat;
+    transition: background-size 0.5s var(--ease-out);
+  }
+  .cover__title a:is(:hover, :focus-visible) {
+    background-size: 100% 3px;
+  }
+  .cover__answer {
+    max-width: 36rem;
+    color: var(--c-night-muted);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  .cover__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    margin-top: 0.5rem;
+  }
+  .cover__time {
+    color: var(--c-night-muted);
+    font-size: var(--fs-small);
+  }
+  .cover__aside {
+    align-self: end;
+  }
+  .cover__take-title {
+    margin-bottom: 1rem;
+    color: var(--c-night-ink);
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .cover__take ol {
+    border-top: 1px solid var(--c-night-line);
+  }
+  .cover__take li {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--c-night-line);
+    color: var(--c-night-ink);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .cover__take-n {
+    color: var(--c-ember);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.1rem;
+  }
+  @media (min-width: 64em) {
+    .cover {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      column-gap: clamp(3rem, 1rem + 4vw, 6rem);
+    }
+  }
+</style>

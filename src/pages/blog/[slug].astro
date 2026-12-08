@@ -12,7 +12,7 @@ import ClusterMark from '@/components/blog/ClusterMark.astro';
 import PostCard from '@/components/blog/PostCard.astro';
 import Toc from '@/components/blog/Toc.astro';
 import FlameMark from '@/components/blog/FlameMark.astro';
-import { getPosts, postHref, clusterHref, relatedPosts, type Post } from '@/components/content/queries';
+import { getPosts, postHref, clusterHref, relatedPosts, guideNumber, type Post } from '@/components/content/queries';
 import { articleJsonLd, breadcrumbJsonLd, formatDate, isoDate, readingTime, wordCount } from '@/components/content/utils';
 import { blogAuthor, blogHub, blogUi, clusters, postCta } from '@/data/blog';
 import { workDisclaimer } from '@/data/site';
@@ -35,6 +35,7 @@ const { Content, headings } = await render(post);
 const path = postHref(post);
 const minutes = readingTime(post.body);
 const related = relatedPosts(posts, post);
+const n = guideNumber(posts, post);
 const updated = d.updatedDate && d.updatedDate > d.pubDate ? d.updatedDate : undefined;
 const ogImage = `/og/blog/${post.id}.png`;
 /** Screenshots of prospect stores' pages appear in some guides; those pages carry the site's work disclaimer. */
@@ -85,42 +86,65 @@ const structured = [
 >
   <div class="post-progress" aria-hidden="true"></div>
 
-  <article class="container post" style={{ '--hue': cluster.hue }}>
+  <article class="container post">
     <header class="post__head">
       <Breadcrumbs crumbs={crumbs} />
-      <ClusterMark cluster={cluster} href={clusterHref(cluster.id)} />
+      <p class="post__bar">
+        <ClusterMark cluster={cluster} href={clusterHref(cluster.id)} />
+        <span class="post__no">{blogUi.guideNo(n)}</span>
+      </p>
       <h1 class="post__title">{d.title}</h1>
       <p class="post__dek">{d.description}</p>
-      <p class="post__meta">
-        <span>{blogUi.byline} <a href="#author">{blogAuthor.name}</a></span>
-        <span aria-hidden="true">·</span>
-        <span>{blogUi.published} <time datetime={isoDate(d.pubDate)}>{formatDate(d.pubDate)}</time></span>
+      <dl class="post__facts">
+        <div>
+          <dt>{blogUi.authorLabel}</dt>
+          <dd><a href="#author">{blogAuthor.name}</a></dd>
+        </div>
+        <div>
+          <dt>{blogUi.publishedLabel}</dt>
+          <dd><time datetime={isoDate(d.pubDate)}>{formatDate(d.pubDate)}</time></dd>
+        </div>
         {
           updated && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>
-                {blogUi.updated} <time datetime={isoDate(updated)}>{formatDate(updated)}</time>
-              </span>
-            </>
+            <div>
+              <dt>{blogUi.updatedLabel}</dt>
+              <dd>
+                <time datetime={isoDate(updated)}>{formatDate(updated)}</time>
+              </dd>
+            </div>
           )
         }
-        <span aria-hidden="true">·</span>
-        <span>{blogUi.minRead(minutes)}</span>
-      </p>
+        <div>
+          <dt>{blogUi.readingLabel}</dt>
+          <dd>{blogUi.minRead(minutes)}</dd>
+        </div>
+        <div>
+          <dt>{blogUi.sourcesLabel}</dt>
+          <dd><a href="#sources">{blogUi.sourcesCount(d.sources.length)}</a></dd>
+        </div>
+      </dl>
     </header>
 
     <div class="post__summary">
       <section class="sum" aria-labelledby="sum-answer">
         <div class="sum__answer">
           <h2 id="sum-answer" class="eyebrow sum__label">{blogUi.shortAnswer}</h2>
-          <p>{d.answer}</p>
+          <p class="sum__lede">{d.answer}</p>
         </div>
         <div class="sum__take">
           <h2 class="eyebrow sum__label">{blogUi.takeaways}</h2>
-          <ul role="list">
-            {d.takeaways.map((t) => <li>{t}</li>)}
-          </ul>
+          <ol role="list">
+            {
+              d.takeaways.map((t, i) => (
+                <li>
+                  <span class="sum__n" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span>{t}</span>
+                </li>
+              ))
+            }
+          </ol>
         </div>
       </section>
     </div>
@@ -201,7 +225,7 @@ const structured = [
           <ul role="list" class="more__grid">
             {related.map((p) => (
               <li>
-                <PostCard post={p} />
+                <PostCard post={p} n={guideNumber(posts, p)} />
               </li>
             ))}
           </ul>
@@ -281,12 +305,29 @@ const structured = [
       max-width: 60rem;
     }
   }
-  .post__title {
-    color: var(--c-ink-strong);
-    font-size: clamp(2.1rem, 1.3rem + 3vw, 3.6rem);
+  .post__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    width: 100%;
+    border-block: 1px solid var(--c-ink-strong);
+  }
+  .post__no {
+    color: var(--c-subtle);
+    font-size: 0.75rem;
     font-weight: 600;
-    line-height: 1.06;
-    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.12em;
+  }
+  .post__title {
+    margin-top: 0.75rem;
+    color: var(--c-ink-strong);
+    font-size: clamp(2.3rem, 1.2rem + 4.2vw, 5rem);
+    font-weight: 600;
+    line-height: 0.98;
+    letter-spacing: -0.05em;
     text-wrap: balance;
   }
   .post__dek {
@@ -296,72 +337,100 @@ const structured = [
     line-height: 1.5;
     text-wrap: pretty;
   }
-  .post__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem 0.6rem;
-    color: var(--c-subtle);
-    font-size: var(--fs-small);
+  /* the guide's particulars as a ruled spec line */
+  .post__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    margin-top: 0.75rem;
+    border-top: 2px solid var(--c-ink-strong);
   }
-  .post__meta a {
-    color: var(--c-ink);
+  .post__facts > div {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0.85rem 0.85rem 0.85rem 0;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .post__facts dt {
+    color: var(--c-subtle);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .post__facts dd {
+    color: var(--c-ink-strong);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  .post__facts a {
+    color: inherit;
     text-decoration: underline;
-    text-decoration-color: var(--c-line);
-    text-underline-offset: 0.2em;
+    text-decoration-color: var(--c-ember);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.25em;
+  }
+  @media (min-width: 52em) {
+    .post__facts {
+      grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    }
+    .post__facts > div {
+      padding-inline: 1.25rem;
+      border-bottom: 0;
+      border-left: 1px solid var(--c-line);
+    }
+    .post__facts > div:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
   }
 
-  /* the answer first */
+  /* the answer first: a standfirst and the takeaways, ruled like the rest of the journal */
   .sum {
     display: grid;
-    overflow: hidden;
-    border-radius: var(--radius);
-    background: var(--c-bg-soft);
-    box-shadow: 0 0 0 1px var(--c-line-soft);
+    gap: 2rem;
   }
   .sum > div {
-    padding: clamp(1.25rem, 1rem + 1.2vw, 1.9rem);
-  }
-  .sum__answer {
-    position: relative;
-    background:
-      linear-gradient(90deg, var(--c-ember) 0 3px, transparent 3px),
-      var(--c-white);
-  }
-  .sum__answer p {
-    color: var(--c-ink);
-    font-size: 1.0625rem;
-    line-height: 1.6;
+    padding-top: 1rem;
+    border-top: 2px solid var(--c-ink-strong);
   }
   .sum__label {
-    margin-bottom: 0.6rem;
+    margin: 0 0 0.75rem -0.7rem;
   }
-  .sum__take ul {
+  .sum__lede {
+    color: var(--c-ink-strong);
+    font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
+    line-height: 1.45;
+    letter-spacing: -0.015em;
+    text-wrap: pretty;
+  }
+  .sum__take ol {
     display: grid;
-    gap: 0.6rem;
   }
   .sum__take li {
-    position: relative;
-    padding-left: 1.6rem;
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 0.5rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--c-line);
     color: var(--c-ink);
     font-size: 0.9688rem;
     line-height: 1.5;
   }
-  .sum__take li::before {
-    content: '';
-    position: absolute;
-    left: 0.1rem;
-    top: 0.3em;
-    width: 0.9rem;
-    height: 0.9rem;
-    border-radius: 50%;
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2 7 10.6l4.5-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-        center / 100% no-repeat,
-      var(--c-ember-text);
+  .sum__take li:first-child {
+    padding-top: 0;
+  }
+  .sum__n {
+    padding-top: 0.15rem;
+    color: var(--c-ember-text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
   @media (min-width: 52em) {
     .sum {
-      grid-template-columns: 1.1fr 1fr;
+      grid-template-columns: 1.15fr 1fr;
+      column-gap: clamp(2rem, 1rem + 3vw, 4rem);
     }
   }
 
@@ -393,8 +462,8 @@ const structured = [
     border-left: 0;
     border-radius: var(--radius-sm);
     background:
-      linear-gradient(90deg, oklch(0.62 0.1 var(--hue)) 0 3px, transparent 3px),
-      oklch(0.96 0.02 var(--hue));
+      linear-gradient(90deg, var(--c-ember) 0 3px, transparent 3px),
+      color-mix(in oklab, var(--c-ember) 7%, var(--c-bg-soft));
     color: var(--c-ink);
     font-size: 1rem;
     line-height: 1.6;
@@ -405,7 +474,7 @@ const structured = [
   .post__body :global(blockquote p:first-child > strong:first-child) {
     display: block;
     margin-bottom: 0.2rem;
-    color: oklch(0.4 0.09 var(--hue));
+    color: var(--c-ember-text);
     font-size: 0.75rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -661,7 +730,7 @@ const structured = [
   }
   .more__grid {
     display: grid;
-    gap: 1rem;
+    gap: 2rem 1.5rem;
   }
   @media (min-width: 40em) {
     .more__grid {

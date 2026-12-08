@@ -1,0 +1,81 @@
+---
+/**
+ * The blog's chapters as a ruled contents list: numeral, name, a dotted leader and the number of guides, like the
+ * contents page of a printed manual. Each line is a link (to a section on the hub, or to the topic page).
+ */
+import { blogUi, chapterOf, type Cluster } from '@/data/blog';
+
+interface Props {
+  items: { cluster: Cluster; count: number; href: string }[];
+  /** Accessible name of the list's navigation landmark. */
+  label: string;
+}
+
+const { items, label } = Astro.props;
+---
+
+<nav class="cidx" aria-label={label}>
+  <ol role="list">
+    {
+      items.map(({ cluster, count, href }) => (
+        <li>
+          <a href={href}>
+            <span class="cidx__n">{chapterOf(cluster.id)}</span>
+            <span class="cidx__name">{cluster.label}</span>
+            <span class="cidx__dots" aria-hidden="true" />
+            <span class="cidx__count">
+              {String(count).padStart(2, '0')}
+              <span class="visually-hidden"> {blogUi.guidesCount(count)}</span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .cidx ol {
+    border-top: 2px solid var(--c-ink-strong);
+  }
+  .cidx a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    min-height: 3rem;
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--c-line);
+    color: var(--c-ink-strong);
+    text-decoration: none;
+  }
+  .cidx__n {
+    flex: 0 0 2.2rem;
+    color: var(--c-ember-text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+  .cidx__name {
+    font-size: 1.0625rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    background: linear-gradient(var(--c-ember) 0 0) 0 100% / 0 2px no-repeat;
+    transition: background-size 0.4s var(--ease-out);
+  }
+  .cidx a:is(:hover, :focus-visible) .cidx__name {
+    background-size: 100% 2px;
+  }
+  .cidx__dots {
+    flex: 1;
+    min-width: 1rem;
+    border-bottom: 1px dotted var(--c-line);
+    translate: 0 -0.3em;
+  }
+  .cidx__count {
+    color: var(--c-subtle);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+  }
+</style>

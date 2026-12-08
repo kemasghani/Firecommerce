@@ -1,9 +1,9 @@
 ---
 /**
- * A topic's mark: a small tinted chip with a glyph and the topic label. Colour comes from the cluster's hue at a
- * fixed lightness and chroma, so every topic reads at the same contrast. Pass `href` to make it a link.
+ * A topic as a chapter mark: its roman numeral in ember and its name in small caps, set like a running head in a
+ * printed journal. Pass `href` to make it a link (44px tall target). `tone="night"` for dark bands.
  */
-import type { Cluster } from '@/data/blog';
+import { chapterOf, type Cluster } from '@/data/blog';
 
 interface Props {
   cluster: Cluster;
@@ -13,23 +13,11 @@ interface Props {
 
 const { cluster, href, tone = 'light' } = Astro.props;
 const Tag = href ? 'a' : 'span';
-
-/* one simple glyph per topic, drawn on a 16px grid */
-const glyphs: Record<Cluster['id'], string> = {
-  cro: 'M2 12.5 6 8l3 3 5-6M10 5h4v4',
-  'ai-commerce': 'M8 1.5 9.6 6.4 14.5 8 9.6 9.6 8 14.5 6.4 9.6 1.5 8 6.4 6.4Z',
-  'cart-recovery': 'M1.5 2.5h2l1.6 7.5h7.4l1.5-5.5H4.3M6.5 13.2h.01M11.5 13.2h.01',
-  'customer-experience': 'M8 14S2 10.4 2 6.2A3.2 3.2 0 0 1 8 4.6a3.2 3.2 0 0 1 6 1.6C14 10.4 8 14 8 14Z',
-  speed: 'M9 1.5 3.5 9H8l-1 5.5L12.5 7H8Z',
-  development: 'M5.5 4 1.5 8l4 4M10.5 4l4 4-4 4',
-};
 ---
 
-<Tag class:list={['cmark', `cmark--${tone}`]} style={{ '--hue': cluster.hue }} {...(href ? { href } : {})}>
-  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-    <path d={glyphs[cluster.id]} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
-  </svg>
-  {cluster.label}
+<Tag class:list={['cmark', `cmark--${tone}`, { 'cmark--link': href }]} {...(href ? { href } : {})}>
+  <span class="cmark__n">{chapterOf(cluster.id)}</span>
+  <span class="cmark__label">{cluster.label}</span>
 </Tag>
 
 <style>
@@ -38,28 +26,40 @@ const glyphs: Record<Cluster['id'], string> = {
     z-index: 1;
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.6rem;
     width: fit-content;
-    padding: 0.3rem 0.65rem 0.3rem 0.55rem;
-    border-radius: var(--radius-pill);
-    background: oklch(0.93 0.035 var(--hue));
-    color: oklch(0.42 0.09 var(--hue));
+    color: var(--c-ink-strong);
     font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.14em;
     line-height: 1.2;
+    text-transform: uppercase;
     text-decoration: none;
   }
+  .cmark__n {
+    flex-shrink: 0;
+    min-width: 1.6em;
+    white-space: nowrap;
+    padding-right: 0.6rem;
+    border-right: 1px solid currentColor;
+    color: var(--c-ember-text);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+  }
   .cmark--night {
-    background: oklch(0.32 0.05 var(--hue));
-    color: oklch(0.9 0.06 var(--hue));
+    color: var(--c-night-ink);
   }
-  a.cmark {
+  .cmark--night .cmark__n {
+    color: var(--c-ember);
+  }
+  .cmark--link {
     min-height: 2.75rem;
-    padding-inline: 0.85rem 1rem;
-    transition: background-color 0.2s;
   }
-  a.cmark:hover {
-    background: oklch(0.89 0.05 var(--hue));
+  .cmark--link .cmark__label {
+    background: linear-gradient(currentColor 0 0) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.35s var(--ease-out);
+  }
+  .cmark--link:is(:hover, :focus-visible) .cmark__label {
+    background-size: 100% 1px;
   }
 </style>

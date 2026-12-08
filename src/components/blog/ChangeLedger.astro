@@ -1,0 +1,113 @@
+---
+/**
+ * Our own audit data as a figure for the blog's cover story: every change in our product page redesigns, counted by
+ * type, as a ruled bar list on night. Read from src/data/work.ts, so it always matches the work we show.
+ * One series, so no legend: each bar is labelled directly with its type and count. The bars draw in as the figure
+ * scrolls into view where scroll-driven animations are supported (decorative; elsewhere they are simply drawn).
+ */
+import { leakTypes, portfolio } from '@/data/work';
+import { blogUi } from '@/data/blog';
+
+const max = Math.max(...leakTypes.map((t) => t.count));
+---
+
+<figure class="ledger-fig">
+  <figcaption class="ledger-fig__head">
+    <span class="ledger-fig__title">{blogUi.figureTitle(portfolio.changes)}</span>
+    <span class="ledger-fig__note">{blogUi.figureCaption}</span>
+  </figcaption>
+  <ol role="list" class="ledger-fig__rows">
+    {
+      leakTypes.map((t) => (
+        <li style={{ '--w': (t.count / max).toFixed(3) }}>
+          <span class="ledger-fig__type">{t.type.replace(' & ', ', ')}</span>
+          <span class="ledger-fig__count">{t.count}</span>
+          <span class="ledger-fig__bar" aria-hidden="true" />
+        </li>
+      ))
+    }
+  </ol>
+</figure>
+
+<style>
+  .ledger-fig {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .ledger-fig__head {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .ledger-fig__title {
+    color: var(--c-night-ink);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .ledger-fig__note {
+    color: var(--c-night-muted);
+    font-size: 0.8125rem;
+  }
+  .ledger-fig__rows {
+    border-top: 1px solid var(--c-night-line);
+  }
+  .ledger-fig__rows li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.35rem 1rem;
+    padding-block: 0.65rem;
+    border-bottom: 1px solid var(--c-night-line);
+  }
+  .ledger-fig__type {
+    color: var(--c-night-ink);
+    font-size: 0.875rem;
+  }
+  .ledger-fig__count {
+    color: var(--c-night-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .ledger-fig__bar {
+    grid-column: 1 / -1;
+    height: 6px;
+    border-radius: 0 3px 3px 0;
+    background: var(--c-ember);
+    width: calc(var(--w) * 100%);
+    transform-origin: 0 50%;
+  }
+  @media (min-width: 40em) {
+    .ledger-fig__rows li {
+      grid-template-columns: 11rem minmax(0, 1fr) 2.5rem;
+      align-items: center;
+    }
+    .ledger-fig__bar {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .ledger-fig__count {
+      grid-column: 3;
+      text-align: right;
+    }
+  }
+
+  /* decorative: bars draw in as the figure enters the screen */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      :global(.ledger-fig__bar) {
+        animation: ledger-draw linear both;
+      }
+      /* own rule: the minifier would otherwise fold the timeline into the shorthand, which browsers reject */
+      :global(span.ledger-fig__bar) {
+        animation-timeline: view();
+        animation-range: entry 10% cover 40%;
+      }
+      @keyframes ledger-draw {
+        from {
+          scale: 0 1;
+        }
+      }
+    }
+  }
+</style>

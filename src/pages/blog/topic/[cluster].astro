@@ -1,15 +1,17 @@
 ---
 /**
- * A topic page (one cluster): its pillar guide first, then every other guide in the topic, then the other topics.
- * These are the hub pages of the pillar-and-cluster model: each post links up to its topic through the breadcrumb.
+ * A chapter (one topic cluster): a big numeral and the chapter's heading, its opening guide as a cover story with
+ * that guide's takeaways, the rest of its guides as a ruled ledger, then the other chapters as a contents list.
+ * These are the hub pages of the pillar-and-cluster model: each post links up to its chapter through the breadcrumb.
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/content/Breadcrumbs.astro';
-import PostCard from '@/components/blog/PostCard.astro';
-import ClusterMark from '@/components/blog/ClusterMark.astro';
-import { getPosts, postsIn, pillarOf, topicsOf, clusterHref, postHref, type Post } from '@/components/content/queries';
+import GuideRow from '@/components/blog/GuideRow.astro';
+import ChapterIndex from '@/components/blog/ChapterIndex.astro';
+import Cover from '@/components/blog/Cover.astro';
+import { getPosts, postsIn, pillarOf, topicsOf, clusterHref, postHref, guideNumber, type Post } from '@/components/content/queries';
 import { breadcrumbJsonLd } from '@/components/content/utils';
-import { blogHub, blogUi, clusters, type ClusterId } from '@/data/blog';
+import { blogHub, blogUi, chapterOf, clusters, type ClusterId } from '@/data/blog';
 import { absUrl } from '@/data/site';
 
 export async function getStaticPaths() {
@@ -29,8 +31,9 @@ const pillar = pillarOf(posts, id);
 const rest = mine.filter((p) => p.id !== pillar?.id);
 const others = topicsOf(posts)
   .filter((o) => o !== id)
-  .map((o) => clusters[o]);
+  .map((o) => ({ cluster: clusters[o], count: postsIn(posts, o).length, href: clusterHref(o) }));
 const path = clusterHref(id);
+const numeral = chapterOf(id);
 const crumbs = [
   { label: 'Home', href: '/' },
   { label: 'Blog', href: blogHub.path },
@@ -54,106 +57,121 @@ const jsonLd = [
 ---
 
 <BaseLayout title={c.seoTitle} description={c.description} jsonLd={jsonLd}>
-  <header class="container tp" style={{ '--hue': c.hue }}>
+  <header class="container tp">
     <Breadcrumbs crumbs={crumbs} />
-    <ClusterMark cluster={c} />
-    <h1 class="h1 tp__title">{c.heading}</h1>
-    <p class="lead tp__intro">{c.intro}</p>
-    <p class="tp__count">{blogUi.guidesCount(mine.length)}</p>
+    <p class="tp__bar">
+      <span>{blogUi.chapter(numeral)}</span>
+      <span>{blogUi.guidesCount(mine.length)}</span>
+    </p>
+    <div class="tp__head">
+      <p class="tp__n" aria-hidden="true">{numeral}</p>
+      <div class="tp__text">
+        <h1 class="h1 tp__title">{c.heading}</h1>
+        <p class="lead tp__intro">{c.intro}</p>
+      </div>
+    </div>
   </header>
 
-  <section class="container tp__list" aria-label={`${c.label} guides`}>
-    {
-      pillar && (
-        <div class="tp__pillar">
-          <PostCard post={pillar} variant="feature" as="h2" hideTopic />
-        </div>
-      )
-    }
-    <ul role="list" class="tp__grid">
-      {
-        rest.map((p) => (
-          <li>
-            <PostCard post={p} as="h2" hideTopic />
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+  {
+    pillar && (
+      <div class="container tp__cover">
+        <Cover post={pillar} n={guideNumber(posts, pillar)} aside="takeaways" label={blogUi.startHere} />
+      </div>
+    )
+  }
 
-  <nav class="container tp__others" aria-labelledby="others-title">
+  {
+    rest.length > 0 && (
+      <section class="container tp__list" aria-label={`${c.label}: ${blogUi.guidesCount(rest.length)}`}>
+        <ol role="list" class="tp__ledger">
+          {rest.map((p) => (
+            <GuideRow post={p} n={guideNumber(posts, p)} as="h2" />
+          ))}
+        </ol>
+      </section>
+    )
+  }
+
+  <section class="container tp__others" aria-labelledby="others-title">
     <h2 id="others-title" class="eyebrow tp__others-title">{blogUi.otherTopics}</h2>
-    <ul role="list">
-      {
-        others.map((o) => (
-          <li>
-            <ClusterMark cluster={o} href={clusterHref(o.id)} />
-          </li>
-        ))
-      }
-      <li><a class="tp__hub" href={blogHub.path}>{blogUi.allGuides}</a></li>
-    </ul>
-  </nav>
+    <ChapterIndex label={blogUi.otherTopics} items={others} />
+    <a class="tp__hub" href={blogHub.path}>{blogUi.allGuides}</a>
+  </section>
 </BaseLayout>
 
 <style>
   .tp {
     display: grid;
-    justify-items: start;
-    gap: 1.1rem;
+    gap: 1.5rem;
     padding-top: clamp(1.75rem, 1rem + 2vw, 3rem);
-    padding-bottom: clamp(2rem, 1rem + 3vw, 3rem);
+    padding-bottom: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+  }
+  .tp__bar {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.7rem;
+    border-block: 1px solid var(--c-ink-strong);
+    color: var(--c-ink-strong);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .tp__head {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .tp__n {
+    color: var(--c-ember-text);
+    font-family: var(--font-numeral);
+    font-size: clamp(5rem, 2rem + 12vw, 12rem);
+    font-weight: 400;
+    line-height: 0.8;
+    letter-spacing: -0.02em;
+  }
+  .tp__text {
+    display: grid;
+    gap: 1.25rem;
   }
   .tp__title {
-    max-width: 18ch;
+    max-width: 16ch;
+    text-wrap: balance;
   }
   .tp__intro {
-    max-width: 44rem;
+    max-width: 40rem;
   }
-  .tp__count {
-    color: var(--c-subtle);
-    font-size: var(--fs-small);
-    font-weight: 500;
-  }
-  .tp__list {
-    display: grid;
-    gap: 1rem;
-  }
-  .tp__grid {
-    display: grid;
-    gap: 1rem;
-  }
-  @media (min-width: 40em) {
-    .tp__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (min-width: 52em) {
+    .tp__head {
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: clamp(2rem, 1rem + 3vw, 4rem);
+      align-items: end;
     }
   }
-  @media (min-width: 64em) {
-    .tp__grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+  .tp__cover {
+    padding-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  }
+  .tp__ledger {
+    border-top: 2px solid var(--c-ink-strong);
   }
   .tp__others {
+    display: grid;
+    gap: 0.75rem;
     padding-block: var(--section-y);
   }
   .tp__others-title {
-    margin-bottom: 1rem;
-  }
-  .tp__others ul {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem;
+    margin-left: -0.7rem;
   }
   .tp__hub {
     display: inline-flex;
     align-items: center;
+    justify-self: start;
     min-height: 2.75rem;
-    padding-inline: 0.5rem;
     color: var(--c-ink-strong);
     font-weight: 500;
     text-decoration: underline;
     text-decoration-color: var(--c-ember);
-    text-underline-offset: 0.3em;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
   }
 </style>

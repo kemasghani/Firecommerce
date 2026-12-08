@@ -19,8 +19,6 @@ export interface Cluster {
   /** One paragraph under the topic page heading. */
   intro: string;
   pillar: string;
-  /** Hue for the cluster's mark on cards (OKLCH hue angle; lightness and chroma are fixed in CSS). */
-  hue: number;
 }
 
 export const clusters: Record<ClusterId, Cluster> = {
@@ -34,7 +32,6 @@ export const clusters: Record<ClusterId, Cluster> = {
     intro:
       'Where the sale is won or lost: the product page, the buy box and the offer. Each guide comes from the same work we do on every product page audit, written down with its sources.',
     pillar: 'shopify-product-page-cro',
-    hue: 45,
   },
   'ai-commerce': {
     id: 'ai-commerce',
@@ -46,7 +43,6 @@ export const clusters: Record<ClusterId, Cluster> = {
     intro:
       'Shoppers now ask an assistant before they open a store. These guides cover what Shopify has shipped for AI agents, how AI search picks its sources, and where AI writing helps or hurts a product page.',
     pillar: 'shopify-agentic-storefronts',
-    hue: 290,
   },
   'cart-recovery': {
     id: 'cart-recovery',
@@ -58,7 +54,6 @@ export const clusters: Record<ClusterId, Cluster> = {
     intro:
       'Most carts are left behind. Recovery messages win some back; fixing the reasons people leave wins more. These guides cover both, with the consent rules for our markets.',
     pillar: 'shopify-checkout-abandonment',
-    hue: 15,
   },
   'customer-experience': {
     id: 'customer-experience',
@@ -70,7 +65,6 @@ export const clusters: Record<ClusterId, Cluster> = {
     intro:
       'Conversion does not end at the buy button. Trust before the order, search while browsing, and a clear experience after it decide whether a first order becomes a customer.',
     pillar: 'ecommerce-trust-signals',
-    hue: 160,
   },
   speed: {
     id: 'speed',
@@ -82,7 +76,6 @@ export const clusters: Record<ClusterId, Cluster> = {
     intro:
       'A fast product page is a calmer one to buy from. These guides explain the metrics, rank the fixes by impact, and stay honest about what speed data can and cannot prove.',
     pillar: 'shopify-page-speed',
-    hue: 230,
   },
   development: {
     id: 'development',
@@ -94,7 +87,6 @@ export const clusters: Record<ClusterId, Cluster> = {
     intro:
       'The build decisions behind a store: how to work on a theme, what to build on, when custom or headless pays off, and what moving platform really involves.',
     pillar: 'shopify-theme-development',
-    hue: 95,
   },
 };
 
@@ -102,6 +94,9 @@ export const blogHub = {
   path: '/blog/',
   eyebrow: 'Blog',
   heading: 'The Shopify CRO blog',
+  /** The word in the heading the audit mark brackets, and the auditor's note beside it. */
+  headingMark: 'CRO',
+  headingNote: 'conversion rate optimization',
   seoTitle: 'Shopify CRO Blog: Product Pages, Speed and AI Commerce',
   description:
     'Practical Shopify CRO guides: product pages, checkout and cart recovery, speed, AI commerce and theme development. Sourced numbers, no fluff.',
@@ -113,6 +108,10 @@ export const blogHub = {
   feedTitle: `${site.name} blog`,
   feedPath: '/blog/rss.xml',
 };
+
+/** Each topic is a chapter of the blog, numbered in `clusterIds` order: I, II, III... */
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+export const chapterOf = (id: ClusterId) => ROMAN[clusterIds.indexOf(id)] ?? String(clusterIds.indexOf(id) + 1);
 
 /**
  * Search snippets of the topic pages and the hub: a 50-60 character title and a 140-160 character description,
@@ -126,9 +125,6 @@ for (const page of [...Object.values(clusters), blogHub]) {
 
 /** Interface copy shared by the hub, topic pages, post pages and cards. */
 export const blogUi = {
-  byline: 'By',
-  published: 'Published',
-  updated: 'Updated',
   minRead: (n: number) => `${n} min read`,
   shortAnswer: 'Short answer',
   takeaways: 'Key takeaways',
@@ -142,8 +138,25 @@ export const blogUi = {
   allGuides: 'All guides',
   otherTopics: 'Other topics',
   guidesCount: (n: number) => `${n} ${n === 1 ? 'guide' : 'guides'}`,
-  seeAll: (n: number) => `See all ${n} guides`,
   startHere: 'Start here',
+  chapter: (n: string) => `Chapter ${n}`,
+  openChapter: 'Open the chapter',
+  readGuide: 'Read the guide',
+  journal: `The ${site.name} journal`,
+  edition: (date: Date) => `Updated ${date.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}`,
+  inventory: (guides: number, chapters: number) => `${guides} guides in ${chapters} chapters`,
+  chapters: 'Chapters',
+  coverStory: 'Cover story',
+  chapterOpeners: 'Where each chapter starts',
+  guideNo: (n: number) => `No. ${String(n).padStart(2, '0')}`,
+  figureTitle: (n: number) => `Where ${n} product page changes landed`,
+  figureCaption: 'Every change in our product page redesigns, counted by type. Our own audit data.',
+  sourcesCount: (n: number) => `${n} sources`,
+  readingLabel: 'Reading time',
+  publishedLabel: 'Published',
+  updatedLabel: 'Updated',
+  authorLabel: 'Written by',
+  sourcesLabel: 'Cited',
 };
 
 /** Who writes. No named author yet: the studio signs its work, and the JSON-LD author is the Organization. */

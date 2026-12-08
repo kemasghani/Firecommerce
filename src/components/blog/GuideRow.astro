@@ -1,0 +1,151 @@
+---
+/**
+ * One guide as a line in a chapter's ledger: its number, the title with what it covers, the reading time and an
+ * arrow. Rows are ruled like an index; the whole row is the link target (the title's link stretches over it).
+ * The chapter's opening guide is marked "Start here" in words, not a badge.
+ */
+import { blogUi, clusters } from '@/data/blog';
+import { postHref, type Post } from '@/components/content/queries';
+import { readingTime } from '@/components/content/utils';
+
+interface Props {
+  post: Post;
+  n: number;
+  as?: 'h2' | 'h3';
+}
+
+const { post, n, as: Tag = 'h3' } = Astro.props;
+const isPillar = clusters[post.data.cluster].pillar === post.id;
+---
+
+<li class="grow">
+  <span class="grow__no" aria-hidden="true">{String(n).padStart(2, '0')}</span>
+  <div class="grow__text">
+    <Tag class="grow__title">
+      <a class="grow__link" href={postHref(post)}><span class="grow__ink">{post.data.title}</span></a>
+    </Tag>
+    <p class="grow__desc">{post.data.description}</p>
+  </div>
+  <p class="grow__meta">
+    {isPillar && <span class="grow__start">{blogUi.startHere}</span>}
+    <span>{blogUi.minRead(readingTime(post.body))}</span>
+  </p>
+  <svg class="grow__go" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+    <path d="M4 12h15m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+  </svg>
+</li>
+
+<style>
+  .grow {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    row-gap: 0.6rem;
+    padding-block: 1.35rem;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .grow:has(.grow__link:focus-visible) {
+    outline: 2px solid var(--c-action);
+    outline-offset: 4px;
+  }
+  .grow__no {
+    padding-top: 0.2rem;
+    color: var(--c-subtle);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    transition: color 0.3s;
+  }
+  .grow:hover .grow__no {
+    color: var(--c-ember-text);
+  }
+  .grow__text {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .grow__title {
+    color: var(--c-ink-strong);
+    font-size: clamp(1.125rem, 1rem + 0.55vw, 1.45rem);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .grow__link {
+    color: inherit;
+    text-decoration: none;
+  }
+  .grow__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .grow__link:focus-visible {
+    outline: none;
+  }
+  .grow__ink {
+    background: linear-gradient(var(--c-ember) 0 0) 0 100% / 0 2px no-repeat;
+    transition: background-size 0.45s var(--ease-out);
+  }
+  .grow:hover .grow__ink,
+  .grow:has(.grow__link:focus-visible) .grow__ink {
+    background-size: 100% 2px;
+  }
+  .grow__desc {
+    max-width: 40rem;
+    color: var(--c-muted);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .grow__meta {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    color: var(--c-subtle);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .grow__start {
+    color: var(--c-ember-text);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .grow__go {
+    display: none;
+  }
+  @media (min-width: 52em) {
+    .grow {
+      grid-template-columns: 3.5rem minmax(0, 1fr) 8rem 2rem;
+      align-items: start;
+      column-gap: 1.5rem;
+      padding-block: 1.6rem;
+    }
+    .grow__meta {
+      grid-column: auto;
+      flex-direction: column;
+      align-items: flex-end;
+      padding-top: 0.3rem;
+      text-align: right;
+    }
+    .grow__go {
+      display: block;
+      margin-top: 0.1rem;
+      color: var(--c-ink-strong);
+      transition:
+        translate 0.35s var(--ease-out),
+        color 0.3s;
+    }
+    .grow:hover .grow__go {
+      color: var(--c-ember-text);
+    }
+  }
+  @media (min-width: 52em) and (prefers-reduced-motion: no-preference) {
+    .grow:hover .grow__go {
+      translate: 0.4rem 0;
+    }
+  }
+</style>
