@@ -1,6 +1,6 @@
 ---
 /**
- * Floating, sticky site header. The mobile menu uses the HTML `popover` API, so it needs no JS.
+ * Floating, sticky site header. The mobile menu uses the HTML `popover` API; a few lines of JS close it when a link is tapped.
  */
 import Logo from './Logo.astro';
 import Icon from '@/components/ui/Icon.astro';
@@ -53,6 +53,14 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     <Button href={ctas.contact.href} full size="lg">{ctas.contact.label}</Button>
   </div>
 </header>
+
+<script>
+  // A tapped link closes the menu, so a same-page link (/#how-it-works) scrolls to its section in view.
+  const mnav = document.getElementById('mobile-nav');
+  mnav?.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a') && mnav.matches(':popover-open')) mnav.hidePopover();
+  });
+</script>
 
 <style>
   .site-header {
@@ -111,6 +119,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     color: var(--c-ink-strong);
   }
   .mnav {
+    /* the header lets clicks through its empty space; the menu, a child of it, must take them back */
+    pointer-events: auto;
     inset: 0;
     width: 100%;
     height: 100dvh;
