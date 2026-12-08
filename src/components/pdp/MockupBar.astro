@@ -11,7 +11,7 @@ const { label, compareHref, liveHref, originalHref } = Astro.props;
 ---
 
 <div class="mbar" role="region" aria-label="Mockup controls">
-  <a class="mbar__home" href="/pdp-revamp/"><Icon name="chevron-left" size={16} /> All 20 PDPs</a>
+  <a class="mbar__home" href="/pdp-revamp/"><Icon name="chevron-left" size={16} /> All PDPs</a>
   <p class="mbar__label">{label}</p>
   <div class="mbar__actions">
     {originalHref && <a href={originalHref} rel="noopener noreferrer" target="_blank">Original <Icon name="external" size={14} /></a>}

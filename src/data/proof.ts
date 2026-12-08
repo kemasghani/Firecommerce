@@ -74,8 +74,8 @@ export const testimonials: Testimonial[] = [
 /** Counted or lab-measured across our redesigns; nothing estimated. */
 export const headlineStats: Stat[] = [
   {
-    value: `${portfolio.stores} stores`,
-    body: `Live Shopify product pages from ${portfolio.countries} countries and ${portfolio.industries} industries, each rebuilt on the store’s own products, copy and photos, with a before & after you can open.`,
+    value: `${portfolio.countries} countries`,
+    body: `Live Shopify product pages from ${portfolio.industries} industries, each rebuilt on the store’s own products, copy and photos, with a before & after you can open.`,
   },
   {
     value: `${portfolio.changes} changes`,
@@ -84,13 +84,13 @@ export const headlineStats: Stat[] = [
   portfolio.measured
     ? {
         value: `${portfolio.perfBefore} → ${portfolio.perfAfter}`,
-        body: `Average Lighthouse mobile performance score, live page vs our redesign, across ${portfolio.measured} measured product pages (${portfolio.method.measured}).`,
+        body: `Average Lighthouse mobile performance score, live page vs our redesign, across the measured product pages (${portfolio.method.measured}).`,
       }
     : { value: '95+', body: 'Lighthouse mobile performance on every redesign, with no layout shift and under 15 KB of JavaScript.' },
 ];
 
 export const ctaChecklist: string[] = [
-  '20 Shopify product pages rebuilt, before & after public',
+  'Real Shopify product pages rebuilt, before & after public',
   'Every change written down with the reason behind it',
   'Speed measured in the lab, never estimated',
 ];

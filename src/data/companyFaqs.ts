@@ -1482,7 +1482,7 @@ export const faqTopics: FaqTopic[] = [
         "a": [
           {
             "type": "p",
-            "text": "Yes. Our case studies are 20 product page redesigns for live Shopify stores, each with the live page, our redesign, every change and the reason behind it, and Lighthouse numbers measured on both. They are concepts for prospects, not launched client work, so they carry no revenue claims."
+            "text": "Yes. Our case studies are product page redesigns for live Shopify stores, each with the live page, our redesign, every change and the reason behind it, and Lighthouse numbers measured on both. They are concepts for prospects, not launched client work, so they carry no revenue claims."
           },
           {
             "type": "h",

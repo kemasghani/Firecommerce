@@ -1,5 +1,5 @@
 ---
-/** Overview: all 20 prospect PDPs, before vs after, inside the FireCommerce site. */
+/** Overview: every prospect PDP, before vs after, inside the FireCommerce site. */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Media from '@/components/ui/Media.astro';
 import Icon from '@/components/ui/Icon.astro';
@@ -10,20 +10,19 @@ const totalChanges = revamps.reduce((n, r) => n + r.changes.length, 0);
 ---
 
 <BaseLayout
-  title="PDP Before/After: 20 Shopify product pages, redesigned for conversion | FireCommerce"
-  description="Before and after redesigns of 20 Shopify product detail pages from US, Australian and UK stores, each with a CRO change log."
+  title="PDP Before/After: Shopify product pages, redesigned for conversion | FireCommerce"
+  description="Before and after redesigns of Shopify product detail pages from US, Australian and UK stores, each with a CRO change log."
   noindex
 >
   <section class="section ov-hero">
     <div class="container ov-hero__inner">
       <p class="eyebrow">PDP Before/After</p>
-      <h1 class="h1">20 Shopify product pages, redesigned to convert</h1>
+      <h1 class="h1">Shopify product pages, redesigned to convert</h1>
       <p class="lead measure">
         Each prospect’s real product page next to our CRO redesign, built with their own product data and images. Open any store for the
         side-by-side screenshots, the live redesign, and the change log behind every decision.
       </p>
       <dl class="ov-stats">
-        <div><dt>{revamps.length}</dt><dd>product pages redesigned</dd></div>
         <div><dt>{totalChanges}</dt><dd>documented CRO changes</dd></div>
         <div><dt>3</dt><dd>markets: US, Australia, UK</dd></div>
       </dl>
@@ -61,7 +60,7 @@ const totalChanges = revamps.reduce((n, r) => n + r.changes.length, 0);
                 ))}
                 <div class="ov-card__body">
                   <p class="ov-card__meta">
-                    #{i + 1} · {r.store.country} · {r.product.collection}
+                    {r.store.country} · {r.product.collection}
                   </p>
                   <h2 class="ov-card__title">
                     <a href={`/pdp-revamp/${r.store.slug}/compare/`}>{r.store.name}</a>

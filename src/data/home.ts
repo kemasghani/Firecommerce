@@ -25,7 +25,7 @@ export interface Faq {
 export const hero = {
   eyebrow: 'Product page CRO for Shopify brands',
   title: 'Product pages that turn paid clicks into revenue',
-  body: 'Your ads bring the traffic. The product page decides whether it buys. We audit, redesign and measure Shopify product pages around one job: more visitors reaching checkout. Here are 20 real before & afters.',
+  body: 'Your ads bring the traffic. The product page decides whether it buys. We audit, redesign and measure Shopify product pages around one job: more visitors reaching checkout. Here are real before & afters.',
 };
 
 /* ------------------------------------------------ PDP showcase: hero film, before/afters, data board, steps */
@@ -41,7 +41,7 @@ export const studio = {
 
 /** Every redesign as a before/after pair of full-length mobile pages. Biggest speed gap first. */
 export const wall = {
-  eyebrow: `${portfolio.stores} before & afters`,
+  eyebrow: 'Before & afters',
   title: 'Every product page, top to bottom',
   body: 'The whole product page on a phone, live next to our redesign. Scroll either one to the bottom; they move together.',
   stores: work.toSorted((a, b) => (a.vitals?.before.perf ?? 100) - (b.vitals?.before.perf ?? 100)),
@@ -51,7 +51,7 @@ export const wall = {
 export const intel = {
   eyebrow: 'The data',
   title: 'Where the product page loses the sale',
-  body: 'Most of what makes shoppers leave can be answered before they ever reach checkout. Here is what that looks like on 20 real stores.',
+  body: 'Most of what makes shoppers leave can be answered before they ever reach checkout. Here is what that looks like on real stores.',
 };
 
 /** Sticky steps: from a leaking product page to one that sells (one store, followed through). */
@@ -86,11 +86,11 @@ export const film = {
   caption: 'One real product page: where it leaks, and what each component now does.',
 };
 
-/** "What we delivered": the wall of the 20 brands (logos, country, measured speed score). */
+/** "What we delivered": the wall of the brands (logos, country, measured speed score). */
 export const results = {
-  title: `${portfolio.stores}\u00a0brands. ${portfolio.stores}\u00a0product pages. All\u00a0rebuilt.`,
+  title: 'Real brands. Real product pages. All\u00a0rebuilt.',
   body: `Live Shopify product pages in ${portfolio.countries} countries. Each kept its own products, photos and policies, and every change came with a written reason: ${portfolio.changes} in total.`,
-  cta: { label: 'See all 20 before & afters', href: '/case-studies' },
+  cta: { label: 'See all the before & afters', href: '/case-studies' },
 };
 
 export const testimonialsHeading = 'What ecommerce teams say about this way of working';

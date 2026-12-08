@@ -80,7 +80,7 @@ const starts = groups.map((_, k) => groups.slice(0, k).reduce((s, g) => s + g.co
 
   <div class="container act act--race">
     <div class="race">
-      <h3 class="act__label">Main image on screen, average of {portfolio.measured} stores</h3>
+      <h3 class="act__label">Main image on screen, average across our redesigns</h3>
       <div
         class="race__lanes"
         style={`--ruler:${RULER}`}
@@ -117,7 +117,7 @@ const starts = groups.map((_, k) => groups.slice(0, k).reduce((s, g) => s + g.co
   <div class="container act act--ledger">
     <div class="ledger__head">
       <h3 class="act__label">Every change we made, one line each</h3>
-      <p class="ledger__total"><b>{portfolio.changes}</b> changes across {portfolio.stores} stores, each written down with its reason.</p>
+      <p class="ledger__total"><b>{portfolio.changes}</b> changes, each written down with its reason.</p>
     </div>
     <div class="ticks" role="img" aria-label={groups.map((g) => `${g.type}: ${g.count}`).join(', ')}>
       {

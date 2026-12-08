@@ -504,7 +504,7 @@ export const notFound = {
   body: 'The page you’re looking for doesn’t exist or has moved. Even our best tests have a losing variant. Here’s where to go next:',
   links: [
     { label: 'Back to the homepage', href: '/', note: 'Start from the top.' },
-    { label: 'See our case studies', href: '/case-studies', note: '20 product pages, before and after.' },
+    { label: 'See our case studies', href: '/case-studies', note: 'Real product pages, before and after.' },
     { label: 'Contact us', href: '/contact', note: 'Ask us anything.' },
   ] satisfies (Link & { note: string })[],
 };

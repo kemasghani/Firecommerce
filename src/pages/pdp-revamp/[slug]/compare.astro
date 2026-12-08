@@ -20,7 +20,7 @@ interface Props {
   prev?: PdpRevamp;
   next?: PdpRevamp;
 }
-const { revamp, index, prev, next } = Astro.props;
+const { revamp, prev, next } = Astro.props;
 const { store, product, changes, strategy } = revamp;
 const meta = [store.country, product.collection, store.theme, store.revenue && `${store.revenue} est. revenue`].filter(Boolean);
 ---
@@ -28,7 +28,7 @@ const meta = [store.country, product.collection, store.theme, store.revenue && `
 <BaseLayout title={`${store.name}: PDP before & after | FireCommerce`} description={`CRO redesign of the ${store.name} product page: ${strategy}`} noindex>
   <section class="section cmp-hero">
     <div class="container cmp-hero__inner">
-      <p class="eyebrow"><a href="/pdp-revamp/">PDP Before/After</a> · #{index + 1} of {revamps.length} · {priorityLabel(store.priority)}</p>
+      <p class="eyebrow"><a href="/pdp-revamp/">PDP Before/After</a> · {priorityLabel(store.priority)}</p>
       <h1 class="h1">{store.name}: product page, before & after</h1>
       <p class="lead measure">{strategy}</p>
       <ul class="cmp-hero__meta" role="list">{meta.map((m) => <li>{m}</li>)}</ul>
@@ -94,7 +94,7 @@ const meta = [store.country, product.collection, store.theme, store.revenue && `
   <nav class="section section--flush-top" aria-label="Other prospects">
     <div class="container cmp-pn">
       {prev ? <a href={`/pdp-revamp/${prev.store.slug}/compare/`}><Icon name="arrow-right" size={16} class="cmp-pn__back" /> {prev.store.name}</a> : <span />}
-      <a href="/pdp-revamp/">All 20 prospects</a>
+      <a href="/pdp-revamp/">All prospects</a>
       {next ? <a href={`/pdp-revamp/${next.store.slug}/compare/`}>{next.store.name} <Icon name="arrow-right" size={16} /></a> : <span />}
     </div>
   </nav>

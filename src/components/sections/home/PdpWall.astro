@@ -9,7 +9,6 @@ import Icon from '@/components/ui/Icon.astro';
 import { wall } from '@/data/home';
 import { tilesOf, barOf, headOf } from '@/data/pdp/tiles';
 
-const total = wall.stores.length;
 ---
 
 <section class="wall" aria-labelledby="wall-title" data-wall>
@@ -38,9 +37,6 @@ const total = wall.stores.length;
       wall.stores.map((w, i) => (
         <article class="item" data-wall-item hidden={i > 0} aria-label={`${w.brand}: before and after`}>
           <div class="item__info">
-            <p class="item__count">
-              {i + 1} / {total}
-            </p>
             <h3 class="item__brand">{w.brand}</h3>
             <p class="item__meta">
               {w.product} · {w.industry}
@@ -187,11 +183,6 @@ const total = wall.stores.length;
     align-content: start;
     gap: 0.9rem;
     order: 2;
-  }
-  .item__count {
-    color: var(--c-muted);
-    font-size: 0.85rem;
-    font-variant-numeric: tabular-nums;
   }
   .item__brand {
     color: var(--c-ink-strong);

@@ -10,11 +10,11 @@ import { site } from '@/data/site';
 import { portfolio, work } from '@/data/work';
 
 const stats = [
-  { value: String(portfolio.stores), label: `Shopify stores in ${portfolio.countries} countries and ${portfolio.industries} industries` },
+  { value: String(portfolio.industries), label: `industries, in ${portfolio.countries} countries` },
   { value: String(portfolio.changes), label: 'CRO changes, each with its reason' },
   ...(portfolio.measured
     ? [
-        { value: `${portfolio.perfBefore} → ${portfolio.perfAfter}`, label: `Average Lighthouse mobile score (${portfolio.measured} pages measured)` },
+        { value: `${portfolio.perfBefore} → ${portfolio.perfAfter}`, label: 'Average Lighthouse mobile score, lab-measured' },
         { value: `${portfolio.lcpBefore.toFixed(1)} → ${portfolio.lcpAfter.toFixed(1)} s`, label: 'Average Largest Contentful Paint, mobile lab' },
       ]
     : []),

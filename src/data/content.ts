@@ -41,13 +41,13 @@ export const blogPage = {
 /* --------------------------------------------------------- case studies */
 
 export const caseStudiesPage = {
-  title: '20 Product Page Redesigns, Before and After | FireCommerce',
+  title: 'Product Page Redesigns, Before and After | FireCommerce',
   description:
-    'Twenty Shopify product pages rebuilt for conversion: the live page, our redesign, every change and the reason for it, and lab-measured speed before and after.',
-  heading: '20 product pages, rebuilt for conversion',
+    'Shopify product pages rebuilt for conversion: the live page, our redesign, every change and the reason for it, and lab-measured speed before and after.',
+  heading: 'Product pages, rebuilt for conversion',
   body: 'Real stores, real products, real screenshots. Each case shows the live product page, our redesign of it, every CRO change with the reasoning behind it, and Lighthouse numbers measured on both. These are redesign concepts for prospects, not launched client work, so you will find no revenue claims here.',
   heroCta: { label: 'Send us a product page', href: '/contact' } satisfies Link,
-  statsHeading: 'Across all 20 redesigns',
+  statsHeading: 'Across our redesigns',
   indexHeading: 'Product page redesigns',
   closing: {
     title: 'Want your product page in this list, with live numbers next time?',
@@ -90,9 +90,9 @@ export const swipeDevices = ['Mobile', 'Desktop'] as const;
 export type SwipeDevice = (typeof swipeDevices)[number];
 
 export const swipePage = {
-  title: 'Swipe File: 40 Redesigned Shopify Product Pages, Mobile & Desktop',
+  title: 'Swipe File: Redesigned Shopify Product Pages, Mobile & Desktop',
   description:
-    'Every product page redesign we have built, as mobile and desktop first screens: 20 Shopify stores across apparel, footwear, watches, appliances, food, fitness and vehicles.',
+    'Every product page redesign we have built, as mobile and desktop first screens: Shopify stores across apparel, footwear, watches, appliances, food, fitness and vehicles.',
   heading: 'The FireCommerce swipe file',
   body: 'The first screen of every product page we have redesigned, on mobile and desktop. Filter by industry or visual style, then open any one to see the live page next to ours.',
   formHeading: 'Get the teardown behind each one',

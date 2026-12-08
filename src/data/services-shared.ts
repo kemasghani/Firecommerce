@@ -42,7 +42,7 @@ export function caseOf(slug: string): CaseItem {
 
 /** Result tiles: lab-measured where we have numbers, counted otherwise. */
 export const resultTiles: Metric[] = [
-  { value: String(portfolio.stores), label: `Live Shopify product pages redesigned, in ${portfolio.countries} countries` },
+  { value: String(portfolio.countries), label: 'countries, live Shopify product pages redesigned' },
   { value: String(portfolio.changes), label: 'CRO changes, each written up with its reason' },
   ...(portfolio.measured
     ? [

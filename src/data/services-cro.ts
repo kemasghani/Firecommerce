@@ -159,7 +159,7 @@ export const croServices: ServicePage = {
       kind: 'cards',
       tone: 'soft',
       title: 'Product page CRO across very different stores',
-      body: 'The same research-first method, applied to 20 live Shopify product pages. What we changed, by category:',
+      body: 'The same research-first method, applied to live Shopify product pages. What we changed, by category:',
       columns: 3,
       style: 'card',
       items: [

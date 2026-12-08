@@ -14,6 +14,7 @@ splitbase.com.
 - The 20 brands are prospects, not clients. Anything that shows them carries `workDisclaimer` (`src/data/site.ts`),
   and every `/pdp-revamp/<slug>/` page opens with the concept bar ("Not the official … store") above the store header.
 - No testimonials, client logos, revenue or conversion claims until they are real.
+- Never state how many stores or product pages we redesigned (no "20 stores", "1 / 20", "#2 of 20"), in copy, meta, counters or the film. Counts of changes, industries and countries are fine.
 - The site has no backend: no forms on published pages; contact is an email (`site.email`).
 
 ## Rules for every coding task in this repo (required)
