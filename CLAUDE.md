@@ -12,9 +12,11 @@ splitbase.com.
   those, and never rename SplitBase copy to FireCommerce: that would claim another company's clients and results.
   A page comes back only after it is rewritten with FireCommerce facts the user supplies.
 - The homepage hero sells one product, Claude skill files (.md) plus the full course, through a Polar checkout link
-  (`src/data/offer.ts`; no buy button while `checkout` is empty). Copy states only what the user told us. The $199
-  strikethrough is a launch price: keep "goes to $199 after launch" true, and drop `was` when launch ends (Australian
-  Consumer Law treats a fake "was" price as misleading). Buying is described in the privacy policy.
+  (`src/data/offer.ts`; no buy button while `checkout` is empty). Copy states only what the user told us. The price is
+  $199 in Polar; the promo code (`offer.promo`) is a real Polar discount, and the countdown runs to `promo.endsAt`, which
+  must equal the discount's `ends_at` in Polar (change both together). Never a timer that restarts per visitor or a code
+  that outlives its timer: fake urgency is misleading under Australian Consumer Law and in the other markets. After
+  `endsAt` the page shows $199 and no code without a rebuild. Buying is described in the privacy policy.
 - The 20 brands are prospects, not clients. Anything that shows them carries `workDisclaimer` (`src/data/site.ts`),
   and every `/pdp-revamp/<slug>/` page opens with the concept bar ("Not the official … store") above the store header.
 - No testimonials, client logos, revenue or conversion claims until they are real.

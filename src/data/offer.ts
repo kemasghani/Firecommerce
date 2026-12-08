@@ -1,8 +1,11 @@
 /**
  * The product sold on the homepage: Claude skill files (.md) plus the full course, through a Polar checkout.
- * Copy here only states what the owner told us. Pricing rule (Australian Consumer Law and the other markets):
- * $199 is struck through only as a launch price, and `price.note` must stay true. When launch ends, set `was` to
- * undefined and `now` to the real price; never leave a "was" price the product does not return to.
+ * Copy here only states what the owner told us.
+ * Pricing: the product costs `price` ($199) in Polar. The promo code is a real Polar discount, and the countdown on the
+ * page runs to `promo.endsAt`, which must equal that discount's `ends_at` in Polar: change both together. Never a
+ * timer that restarts per visitor or a code that keeps working after the timer ends (fake urgency is misleading under
+ * Australian Consumer Law and in the other markets). After `endsAt` the page shows $199 and no code, even before a
+ * rebuild.
  */
 export const offer = {
   eyebrow: 'Claude skills + full course',
@@ -13,15 +16,26 @@ export const offer = {
     { kind: 'course', title: 'The full course', body: 'Unlocked when you buy' },
   ],
   label: 'What you get',
-  price: {
-    was: 199 as number | undefined,
-    now: 99,
-    badge: 'Launch price',
-    note: 'Goes to $199 after launch. Pay once, in US dollars.',
+  /** The product's price in Polar, in US dollars. */
+  price: 199,
+  promo: {
+    code: 'WELCOME99',
+    /** price with the code: Polar discount "Welcome offer: $100 off" */
+    price: 99,
+    endsAt: '2026-12-08T19:11:00Z',
+    label: 'Code',
+    endsIn: 'Code ends in',
+    copy: 'Copy code',
+    copied: 'Copied',
+    failed: 'Copy failed',
+    note: 'Code already filled in at checkout.',
   },
+  note: 'Pay once, in US dollars.',
   /** The Polar checkout link (https://buy.polar.sh/…). Empty: no buy button is shown. */
   checkout: 'https://buy.polar.sh/polar_cl_jkism1JTFK6NGHPWibMRs0YpTMlNdONk1C39t3wSzDW',
   buy: 'Get the skills + course',
+  /** the button while the code is on */
+  buyPromo: 'Get it for $99',
   soon: 'Checkout opens soon',
   secure: 'Secure checkout by Polar',
   /** /thanks/: where Polar sends the buyer after paying (the checkout link's success URL). */

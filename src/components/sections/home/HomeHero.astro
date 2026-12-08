@@ -14,6 +14,15 @@ import { hero } from '@/data/home';
 import { portfolio } from '@/data/work';
 import { ctas } from '@/data/site';
 
+// The promo state at build time; the script below flips it when the code ends, so a page built earlier stays true.
+const promo = offer.promo;
+const left = Math.max(0, Date.parse(promo.endsAt) - Date.now());
+const promoOn = left > 0;
+const two = (n: number) => String(n).padStart(2, '0');
+const clock = { h: two(Math.floor(left / 3.6e6)), m: two(Math.floor(left / 6e4) % 60), s: two(Math.floor(left / 1e3) % 60) };
+const endsText = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(new Date(promo.endsAt)) + ' UTC';
+const promoHref = `${offer.checkout}?discount_code=${encodeURIComponent(promo.code)}`;
+
 const proof = [
   { value: String(portfolio.industries), label: `industries, from fashion to vehicles, in ${portfolio.countries} countries` },
   { value: String(portfolio.changes), label: 'changes, each written down with its reason' },
@@ -34,7 +43,7 @@ const proof = [
 
     <div class="buy-wrap">
     <span class="buy__aura" aria-hidden="true"><span></span><span></span><span></span></span>
-    <div class="buy">
+    <div class="buy" data-promo={promoOn ? 'on' : 'off'} data-ends={promo.endsAt}>
       <ul class="buy__items" role="list" aria-label={offer.label}>
         {
           offer.includes.map((item) => (
@@ -66,27 +75,47 @@ const proof = [
       <div class="buy__act">
       <div class="buy__deal">
         <p class="buy__price">
-          <span class="buy__now">
-            <span class="visually-hidden">{offer.price.badge}: </span>
-            <span class="buy__cur" aria-hidden="true">$</span>{offer.price.now}
+          <span class="buy__now" data-promo-only>
+            <span class="buy__cur" aria-hidden="true">$</span>{promo.price}
+            <span class="visually-hidden"> US dollars with code {promo.code}</span>
+          </span>
+          <s class="buy__was" data-promo-only>
+            <span class="visually-hidden">Regular price </span>
+            {money(offer.price)}
+          </s>
+          <span class="buy__now" data-regular-only>
+            <span class="buy__cur" aria-hidden="true">$</span>{offer.price}
             <span class="visually-hidden"> US dollars</span>
           </span>
-          {
-            offer.price.was && (
-              <s class="buy__was">
-                <span class="visually-hidden">Regular price </span>
-                {money(offer.price.was)}
-              </s>
-            )
-          }
         </p>
-        <span class="buy__badge" aria-hidden="true"><span class="buy__dot"></span>{offer.price.badge}</span>
+        <span class="code" data-promo-only>
+          <span class="code__label">{promo.label}</span>
+          <span class="code__value" id="promo-code">{promo.code}</span>
+          <button type="button" class="code__copy" command="--copy" commandfor="promo-code" aria-label={`${promo.copy} ${promo.code}`} data-copy>
+            <svg class="code__i code__i--copy" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" /><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" /></svg>
+            <svg class="code__i code__i--ok" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+          </button>
+          <span class="code__tip" role="status" data-copy-tip data-ok={promo.copied} data-fail={promo.failed}></span>
+        </span>
+      </div>
+
+      <div class="timer" data-promo-only>
+        <span class="timer__label">{promo.endsIn}</span>
+        <span class="timer__clock" aria-hidden="true">
+          <span class="timer__unit"><b data-t="h">{clock.h}</b><small>hrs</small></span>
+          <i>:</i>
+          <span class="timer__unit"><b data-t="m">{clock.m}</b><small>min</small></span>
+          <i>:</i>
+          <span class="timer__unit"><b data-t="s">{clock.s}</b><small>sec</small></span>
+        </span>
+        <span class="visually-hidden">{promo.endsIn} <time datetime={promo.endsAt}>{endsText}</time></span>
       </div>
 
       {
         offer.checkout ? (
-          <Button href={offer.checkout} size="lg" full class="buy__btn">
-            <span>{offer.buy}</span>
+          <Button href={promoOn ? promoHref : offer.checkout} size="lg" full class="buy__btn" data-buy data-plain={offer.checkout}>
+            <span data-promo-only>{offer.buyPromo}</span>
+            <span data-regular-only>{offer.buy}</span>
             <svg class="buy__arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
               <path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
@@ -105,7 +134,8 @@ const proof = [
             </span>
           )
         }
-        <span>{offer.price.note}</span>
+        <span data-promo-only>{promo.note}</span>
+        <span>{offer.note}</span>
       </p>
       </div>
     </div>
@@ -142,6 +172,60 @@ const proof = [
     </dl>
   </div>
 </section>
+
+<script>
+  // The code countdown, and the switch to the regular price the moment the Polar code ends.
+  const buy = document.querySelector<HTMLElement>('.buy[data-ends]');
+  if (buy) {
+    const end = Date.parse(buy.dataset.ends ?? '');
+    const parts = { h: buy.querySelector('[data-t="h"]'), m: buy.querySelector('[data-t="m"]'), s: buy.querySelector('[data-t="s"]') };
+    const two = (n: number) => String(n).padStart(2, '0');
+    let timer = 0;
+    const tick = () => {
+      const left = end - Date.now();
+      if (!(left > 0)) {
+        clearInterval(timer);
+        buy.dataset.promo = 'off';
+        const link = buy.querySelector<HTMLAnchorElement>('[data-buy]');
+        if (link?.dataset.plain) link.href = link.dataset.plain;
+        return;
+      }
+      parts.h && (parts.h.textContent = two(Math.floor(left / 3.6e6)));
+      parts.m && (parts.m.textContent = two(Math.floor(left / 6e4) % 60));
+      parts.s && (parts.s.textContent = two(Math.floor(left / 1e3) % 60));
+    };
+    tick();
+    if (buy.dataset.promo === 'on') timer = window.setInterval(tick, 1000);
+
+    // copy the code: invoker command where supported, a click listener otherwise
+    const btn = buy.querySelector<HTMLButtonElement>('[data-copy]');
+    const tip = buy.querySelector<HTMLElement>('[data-copy-tip]');
+    const target = document.getElementById(btn?.getAttribute('commandfor') ?? '');
+    let reset = 0;
+    const copy = async () => {
+      if (!btn || !tip || !target) return;
+      let ok = true;
+      try {
+        await navigator.clipboard.writeText(target.innerText.trim());
+      } catch {
+        ok = false;
+      }
+      clearTimeout(reset);
+      btn.toggleAttribute('data-copied', ok);
+      tip.textContent = '';
+      requestAnimationFrame(() => (tip.textContent = (ok ? tip.dataset.ok : tip.dataset.fail) ?? ''));
+      reset = window.setTimeout(() => {
+        btn.removeAttribute('data-copied');
+        tip.textContent = '';
+      }, 2000);
+    };
+    if ('commandForElement' in HTMLButtonElement.prototype) {
+      document.addEventListener('command', (e) => (e as Event & { source?: Element }).source === btn && copy(), true);
+    } else {
+      btn?.addEventListener('click', copy);
+    }
+  }
+</script>
 
 <style>
   .hero {
@@ -380,13 +464,16 @@ const proof = [
   }
 
   /* the price and the button: stacked on phones, side by side from 40em */
+  /* phones: price and code, the button, then the countdown */
   .buy__act {
     display: grid;
+    grid-template-areas: 'deal' 'btn' 'timer' 'fine';
     gap: 1rem;
     padding-top: 1.05rem;
     border-top: 1px solid color-mix(in oklab, var(--c-ink-strong) 8%, transparent);
   }
   .buy__deal {
+    grid-area: deal;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -424,30 +511,163 @@ const proof = [
     text-decoration-thickness: 2px;
     font-variant-numeric: tabular-nums;
   }
-  .buy__badge {
+  /* promo on or off: both are in the page; the script flips data-promo when the code ends */
+  .buy[data-promo='on'] [data-regular-only],
+  .buy[data-promo='off'] [data-promo-only] {
+    display: none;
+  }
+
+  /* the code: a glass chip with a copy button */
+  .code {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    padding: 0.45rem 0.75rem;
-    border: 1px solid color-mix(in oklab, var(--c-white) 75%, transparent);
+    gap: 0.5rem;
+    padding: 0.3rem 0.3rem 0.3rem 0.75rem;
+    border: 1px dashed color-mix(in oklab, var(--c-ember) 60%, transparent);
     border-radius: var(--radius-pill);
     background: var(--glass-strong);
     box-shadow: inset 0 1px 0 var(--rim);
+  }
+  .code__label {
+    color: var(--c-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .code__value {
     color: var(--c-ember-text);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+  .code__copy {
+    display: grid;
+    place-items: center;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--c-action);
+    color: var(--c-white);
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .code__copy:hover {
+    background: var(--c-action-hover);
+  }
+  .code__copy:focus-visible {
+    outline: 2px solid var(--c-ember);
+    outline-offset: 2px;
+  }
+  .code__i {
+    grid-area: 1 / 1;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: opacity 0.2s;
+  }
+  .code__i--ok,
+  .code__copy[data-copied] .code__i--copy {
+    opacity: 0;
+  }
+  .code__copy[data-copied] .code__i--ok {
+    opacity: 1;
+  }
+  .code__tip {
+    position: absolute;
+    bottom: calc(100% + 0.4rem);
+    right: 0;
+    padding: 0.3rem 0.6rem;
+    border-radius: 0.5rem;
+    background: var(--c-action);
+    color: var(--c-white);
     font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  .code__tip:not(:empty) {
+    opacity: 1;
+  }
+
+  /* the countdown: to the moment the Polar code stops working */
+  .timer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.6rem 0.65rem 0.6rem 0.9rem;
+    border: 1px solid color-mix(in oklab, var(--c-white) 70%, transparent);
+    border-radius: calc(var(--radius-sm) + 0.15rem);
+    background: var(--glass-strong);
+    box-shadow: inset 0 1px 0 var(--rim);
+  }
+  .timer__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--c-ink-strong);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .timer__label::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--c-ember);
+  }
+  .timer__clock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .timer__clock i {
+    color: var(--c-muted);
+    font-style: normal;
+    font-weight: 600;
+  }
+  .timer__unit {
+    display: grid;
+    justify-items: center;
+    min-width: 2.85rem;
+    padding: 0.35rem 0.3rem 0.3rem;
+    border-radius: 0.6rem;
+    background: var(--c-action);
+    color: var(--c-white);
+    line-height: 1;
+  }
+  .timer__unit b {
+    font-size: 1.125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer__unit small {
+    margin-top: 0.2rem;
+    color: color-mix(in oklab, var(--c-white) 65%, transparent);
+    font-size: 0.5625rem;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
-  .buy__dot {
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 50%;
-    background: var(--c-ember);
-  }
 
   /* the button: ink, with a glass gloss on top and an arrow that leans in */
+  .timer {
+    grid-area: timer;
+  }
+  .buy__fine {
+    grid-area: fine;
+  }
   .buy :global(.buy__btn) {
+    grid-area: btn;
     position: relative;
     justify-content: center;
     gap: 0.6rem;
@@ -493,8 +713,8 @@ const proof = [
       transform: translateX(100%);
       transition: transform 0.8s var(--ease-out);
     }
-    .buy__dot {
-      animation: buy-pulse 2.4s ease-out infinite;
+    .timer__label::before {
+      animation: buy-pulse 2s ease-out infinite;
     }
     @keyframes buy-pulse {
       0% {
@@ -544,13 +764,40 @@ const proof = [
       align-items: center;
       column-gap: 1.25rem;
     }
+    .buy__act {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas: 'deal deal' 'timer btn' 'fine fine';
+      column-gap: 0.75rem;
+    }
+    .buy[data-promo='off'] .buy__act {
+      grid-template-areas: 'deal btn' 'fine fine';
+    }
     .buy__deal {
-      display: grid;
-      justify-items: start;
-      gap: 0.5rem;
+      grid-area: deal;
+    }
+    /* side by side with the button: the label sits above the clock */
+    .timer {
+      grid-area: timer;
+      flex-direction: column;
+      align-items: start;
+      gap: 0.35rem;
+      padding: 0.5rem 0.65rem;
+    }
+    .timer__label {
+      font-size: 0.75rem;
+    }
+    .timer__unit {
+      min-width: 2.5rem;
+      padding-block: 0.25rem 0.2rem;
+    }
+    .timer__unit b {
+      font-size: 1rem;
+    }
+    .buy :global(.buy__btn) {
+      grid-area: btn;
     }
     .buy__fine {
-      grid-column: 1 / -1;
+      grid-area: fine;
     }
   }
 
