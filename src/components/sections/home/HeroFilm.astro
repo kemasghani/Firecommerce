@@ -1,0 +1,159 @@
+---
+/**
+ * The hero film (made with HyperFrames from our real LÜME audit). A picture, not a player: muted, looping,
+ * no controls and nothing laid over it.
+ * - The poster is a real <img> (fetchpriority high) and the box reserves 16:9, so it paints with the page and can't shift it.
+ * - The video downloads only after the page's load event, picks the 1280 or 1920 encode for the frame's real pixel
+ *   width, and fades in on its first frame (which is the poster, so there is no jump).
+ * - It plays only while it is on screen and the tab is visible. Reduced motion and Save-Data keep the still poster.
+ * - WCAG 2.2.2: a keyboard toggle, invisible until it has focus, pauses and resumes it.
+ */
+import { film } from '@/data/home';
+---
+
+<figure class="hfilm" data-hero-film data-sm={film.src.sm} data-lg={film.src.lg}>
+  <div class="hfilm__frame">
+    <div class="hfilm__screen">
+      <img class="hfilm__poster" src={film.poster} alt={film.label} width="1280" height="720" fetchpriority="high" decoding="async" />
+      <video class="hfilm__video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+      <button class="hfilm__toggle" type="button" data-hero-film-toggle>Pause film</button>
+    </div>
+  </div>
+  <figcaption class="hfilm__cap">{film.caption}</figcaption>
+</figure>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-hero-film]');
+  const video = root?.querySelector('video');
+  const toggle = root?.querySelector<HTMLButtonElement>('[data-hero-film-toggle]');
+  if (root && video && toggle) {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !!conn?.saveData;
+    video.disableRemotePlayback = true;
+    let userPaused = false;
+    let onScreen = false;
+
+    const load = () => {
+      if (video.src) return;
+      const px = root.clientWidth * (window.devicePixelRatio || 1);
+      video.src = (px > 1400 ? root.dataset.lg : root.dataset.sm) ?? '';
+    };
+    const sync = () => {
+      if (!still && !userPaused && onScreen && !document.hidden) {
+        load();
+        video.play().catch(() => {});
+      } else if (!video.paused) {
+        video.pause();
+      }
+    };
+
+    video.addEventListener('playing', () => (root.dataset.playing = ''), { once: true });
+    toggle.addEventListener('click', () => {
+      userPaused = !userPaused;
+      toggle.textContent = userPaused ? 'Play film' : 'Pause film';
+      sync();
+    });
+
+    if (still) {
+      toggle.hidden = true;
+    } else {
+      const start = () => {
+        new IntersectionObserver(
+          ([e]) => {
+            onScreen = !!e?.isIntersecting;
+            sync();
+          },
+          { threshold: 0.2 },
+        ).observe(root);
+        document.addEventListener('visibilitychange', sync);
+      };
+      // after load: the film never competes with the page's own first paint
+      if (document.readyState === 'complete') start();
+      else addEventListener('load', start, { once: true });
+    }
+  }
+</script>
+
+<style>
+  .hfilm {
+    margin: 0;
+  }
+  /* a thin night bezel around the picture, like a screen on the desk */
+  .hfilm__frame {
+    padding: clamp(0.3rem, 0.2rem + 0.4vw, 0.55rem);
+    border-radius: clamp(1rem, 0.7rem + 1vw, 1.6rem);
+    background: var(--c-night);
+    box-shadow:
+      0 0 0 1px var(--c-night-line),
+      0 2.5rem 5rem -2.5rem rgb(21 22 27 / 0.55),
+      0 3rem 6rem -3.5rem rgb(217 115 63 / 0.45);
+  }
+  .hfilm__screen {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: clamp(0.7rem, 0.45rem + 0.8vw, 1.1rem);
+    background: var(--c-night);
+  }
+  .hfilm__poster,
+  .hfilm__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hfilm__video {
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-out);
+  }
+  .hfilm[data-playing] .hfilm__video {
+    opacity: 1;
+  }
+  /* keyboard only: out of sight until it has focus */
+  .hfilm__toggle {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--c-night-2);
+    color: var(--c-night-ink);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    clip-path: inset(50%);
+    opacity: 0;
+  }
+  .hfilm__toggle:focus-visible {
+    clip-path: none;
+    opacity: 1;
+    outline: 2px solid var(--c-ember);
+    outline-offset: 2px;
+  }
+  .hfilm__cap {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.9rem;
+    color: var(--c-muted);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .hfilm__cap::before {
+    content: '';
+    flex: none;
+    width: 1.5rem;
+    height: 2px;
+    background: var(--c-ember);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hfilm__video {
+      display: none;
+    }
+  }
+</style>

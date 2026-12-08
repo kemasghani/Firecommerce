@@ -1,5 +1,5 @@
 /** Homepage copy. Sections receive these objects as props. Work shown here comes from src/data/work.ts. */
-import { pick, portfolio, work } from './work';
+import { portfolio, work } from './work';
 
 export interface Program {
   icon: 'refresh' | 'tools' | 'cursor';
@@ -28,16 +28,7 @@ export const hero = {
   body: 'Your ads bring the traffic. The product page decides whether it buys. We audit, redesign and measure Shopify product pages around one job: more visitors reaching checkout. Here are 20 real before & afters.',
 };
 
-/* ------------------------------------------------ PDP showcase: product window, data board, steps, film */
-
-/** The hero's product window: an audit thread per store on the left, our redesigns on the right. */
-export const studio = {
-  label: 'Product page audit',
-  stores: pick('lume', 'glass-slipper', 'collectors-watches', 'hella-heels').map((w) => ({
-    work: w,
-    findings: w.changes.slice(0, 3),
-  })),
-};
+/* ------------------------------------------------ PDP showcase: hero film, before/afters, data board, steps */
 
 /** Every redesign as a before/after pair of full-length mobile pages. Biggest speed gap first. */
 export const wall = {
@@ -78,11 +69,12 @@ export const steps = {
   ] as const,
 };
 
+/** The hero film (HyperFrames, from our real LÜME audit): plays muted, loops, no controls. Two encodes, one poster. */
 export const film = {
-  title: 'How we rebuild a product page, in 50 seconds',
-  body: 'The live LÜME page, the problems we found, the redesign and the lab numbers. No voice-over: it plays muted.',
-  src: '/video/firecommerce-pdp.mp4',
-  poster: '/video/firecommerce-pdp.webp',
+  src: { sm: '/video/firecommerce-film-1280.mp4', lg: '/video/firecommerce-film-1920.mp4' },
+  poster: '/video/firecommerce-film.webp',
+  label: 'Film, 50 seconds, no sound: the live LÜME product page loads in 5.7 seconds, we find two promises its policies contradict, rebuild the page and measure it again: mobile score 34 to 100.',
+  caption: 'One real product page, audited and rebuilt in 50 seconds.',
 };
 
 /** "What we delivered": the wall of the 20 brands (logos, country, measured speed score). */
