@@ -1,14 +1,13 @@
 ---
 /**
- * The promo burst over the hero film, only while the Polar code runs (src/data/offer.ts → promo).
- * Our flame appears small in the middle of the film, wiggles, swells, and bursts (a flash, two shock rings and a
- * spray of embers) into a card with the code (CodeChip, copyable) and a link that opens the checkout with the code
- * already filled in. It sits inside the film's own frame, so it never covers the page or shifts it, and the close
- * button hands the frame back to the film.
- * - The scene waits until the frame is on screen (IntersectionObserver sets data-go); without scripting, or with
- *   reduced motion, the card simply shows.
- * - The hero's countdown script flips data-promo to off when the code ends, which removes the burst.
- * - Sizes come from the frame (container query units), so it is the same composition on a phone and a desktop.
+ * The promo burst, only while the Polar code runs (src/data/offer.ts → promo): a modal <dialog> in the middle of the
+ * screen. Our flame appears small in the centre of the viewport, wiggles, swells, and bursts (a flash, two shock rings
+ * and a spray of embers) into a card with the code (CodeChip, copyable) and a link that opens the checkout with the
+ * code already filled in.
+ * - Opens once per visit (sessionStorage), shortly after the page's load event, so the page paints first.
+ * - Closes with the × button, Esc, or a tap outside the card (closedby="any", with a click fallback for Safari).
+ * - Reduced motion: no flame, just the card. No scripting: it never opens (the offer card shows the code anyway).
+ * - The hero's countdown script flips data-promo to off when the code ends; this closes it.
  */
 import { offer, money } from '@/data/offer';
 import { flame } from '@/lib/flame';
@@ -25,9 +24,7 @@ const sparks = Array.from({ length: 16 }, (_, i) => ({ a: i * 22.5 + ((i * 7) % 
 
 {
   on && offer.checkout && (
-    <div class="burst" data-burst data-promo="on" role="region" aria-label={copy.label}>
-      <div class="burst__scrim" aria-hidden="true" />
-
+    <dialog class="burst" data-burst data-promo="on" closedby="any" aria-labelledby="burst-title">
       <div class="burst__fx" aria-hidden="true">
         <span class="burst__glow" />
         <span class="burst__flash" />
@@ -64,8 +61,13 @@ const sparks = Array.from({ length: 16 }, (_, i) => ({ a: i * 22.5 + ((i * 7) % 
         </span>
       </div>
 
-      <div class="burst__card">
-        <p class="burst__eyebrow burst__in">{copy.label}</p>
+      <div class="burst__card" tabindex="-1" autofocus>
+        <button type="button" class="burst__close" aria-label={copy.close} data-burst-close>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+        <p class="burst__eyebrow burst__in" id="burst-title">{copy.label}</p>
         <p class="burst__head burst__in">
           <span class="burst__off">{copy.off}</span>
           <span class="burst__price">
@@ -85,67 +87,73 @@ const sparks = Array.from({ length: 16 }, (_, i) => ({ a: i * 22.5 + ((i * 7) % 
           {copy.ends} <time datetime={promo.endsAt}>{ends}</time>
         </p>
       </div>
-
-      <button type="button" class="burst__close" aria-label={copy.close} data-burst-close>
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-        </svg>
-      </button>
-    </div>
+    </dialog>
   )
 }
 
 <script>
-  const burst = document.querySelector<HTMLElement>('[data-burst]');
-  if (burst) {
-    // play once, the first time at least half of the frame is on screen
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e?.isIntersecting) return;
-        burst.dataset.go = '';
-        io.disconnect();
-      },
-      { threshold: 0.5 },
-    );
-    io.observe(burst);
-    burst.querySelector('[data-burst-close]')?.addEventListener('click', () => {
-      burst.hidden = true;
-      // the film is the next thing in the frame: focus would otherwise fall to the top of the page
-      burst.closest('[data-hero-film]')?.querySelector<HTMLElement>('[data-hero-film-toggle]')?.focus({ preventScroll: true });
-    });
+  const burst = document.querySelector<HTMLDialogElement>('dialog[data-burst]');
+  const KEY = 'fc-burst-seen';
+  const seen = () => {
+    try {
+      return sessionStorage.getItem(KEY) === '1';
+    } catch {
+      return false;
+    }
+  };
+  if (burst && !seen()) {
+    const open = () => {
+      if (burst.dataset.promo !== 'on' || burst.open) return;
+      burst.showModal();
+      try {
+        sessionStorage.setItem(KEY, '1');
+      } catch {
+        /* private mode: it may show again, that's all */
+      }
+    };
+    // after the page's own first paint and load, so the offer never competes with it
+    const later = () => window.setTimeout(open, 350);
+    if (document.readyState === 'complete') later();
+    else addEventListener('load', later, { once: true });
+
+    burst.querySelector('[data-burst-close]')?.addEventListener('click', () => burst.close());
+    // light dismiss where closedby is missing (Safari): a click on the dialog itself, outside the card
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      burst.addEventListener('click', (e) => {
+        if (e.target === burst) burst.close();
+      });
+    }
+    // the code ended while it was open
+    new MutationObserver(() => burst.dataset.promo === 'off' && burst.close()).observe(burst, { attributes: true, attributeFilter: ['data-promo'] });
   }
 </script>
 
 <style>
-  /* ---------------------------------------------------------------- frame
-     Everything is sized in em of the burst, and the burst's font-size follows the frame's width. */
+  /* ---------------------------------------------------------------- the dialog
+     Its box is the card; the effects layer hangs from its centre (the middle of the screen) and overflows it. */
   .burst {
-    position: absolute;
+    /* the reset zeroes margins: auto puts the modal back in the middle of the screen */
+    position: fixed;
     inset: 0;
-    z-index: 2;
-    display: grid;
-    place-items: center;
-    container-type: inline-size;
-    font-size: clamp(0.7rem, 2.05cqi, 1rem);
+    margin: auto;
+    height: fit-content;
+    width: min(36rem, 100% - 2rem);
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: transparent;
     color: var(--c-night-ink);
-    opacity: 1;
-    transition:
-      opacity 0.35s var(--ease-out),
-      display 0.35s allow-discrete;
+    font-size: clamp(0.9rem, 0.7rem + 0.6vw, 1.15rem);
   }
-  .burst[hidden] {
-    display: none;
-    opacity: 0;
+  .burst::backdrop {
+    background:
+      radial-gradient(60% 60% at 50% 50%, color-mix(in oklab, var(--c-ember) 22%, transparent), transparent 70%),
+      color-mix(in oklab, var(--c-night) 72%, transparent);
   }
   .burst[data-promo='off'] {
     display: none;
-  }
-  .burst__scrim {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(60% 70% at 50% 115%, color-mix(in oklab, var(--c-ember) 38%, transparent), transparent 70%),
-      color-mix(in oklab, var(--c-night) 96%, transparent);
   }
 
   /* ---------------------------------------------------------------- the effects layer (centre of the frame) */
@@ -163,8 +171,8 @@ const sparks = Array.from({ length: 16 }, (_, i) => ({ a: i * 22.5 + ((i * 7) % 
     top: 0;
   }
   .burst__flame {
-    width: 3em;
-    margin: -1.7em 0 0 -1.5em;
+    width: 3.6em;
+    margin: -2.05em 0 0 -1.8em;
     opacity: 0;
     filter: drop-shadow(0 0 0.6em color-mix(in oklab, var(--c-ember) 70%, transparent));
   }
@@ -213,8 +221,7 @@ const sparks = Array.from({ length: 16 }, (_, i) => ({ a: i * 22.5 + ((i * 7) % 
     display: grid;
     justify-items: center;
     gap: 0.75em;
-    max-width: calc(100% - 2em);
-    padding: 1.4em 1.8em 1.2em;
+    padding: 1.6em 2em 1.3em;
     border-radius: 1.4em;
     background:
       linear-gradient(var(--c-night-2), var(--c-night-2)) padding-box,
@@ -224,6 +231,9 @@ const sparks = Array.from({ length: 16 }, (_, i) => ({ a: i * 22.5 + ((i * 7) % 
       0 1.6em 3.5em -1.2em rgb(0 0 0 / 0.7),
       0 0 4em -1em color-mix(in oklab, var(--c-ember) 45%, transparent);
     text-align: center;
+  }
+  .burst__card:focus {
+    outline: none;
   }
   .burst__eyebrow {
     margin: 0;
@@ -316,8 +326,8 @@ const sparks = Array.from({ length: 16 }, (_, i) => ({ a: i * 22.5 + ((i * 7) % 
   }
   .burst__close {
     position: absolute;
-    top: 0.25rem;
-    right: 0.25rem;
+    top: 0.35rem;
+    right: 0.35rem;
     display: grid;
     place-items: center;
     width: 2.75rem;
@@ -336,35 +346,29 @@ const sparks = Array.from({ length: 16 }, (_, i) => ({ a: i * 22.5 + ((i * 7) % 
     color: var(--c-night-ink);
   }
 
-  /* small frames (phones): one tight block, no eyebrow */
-  @container (max-width: 26rem) {
+  /* phones: the code and the button stack, the button full width */
+  @media (max-width: 30em) {
     .burst__card {
-      gap: 0.55rem;
-      padding: 0.8rem 0.9rem 0.7rem;
-      border-radius: 1rem;
-      font-size: 0.75rem;
-    }
-    .burst__eyebrow {
-      display: none;
+      padding: 1.6rem 1.1rem 1.1rem;
     }
     .burst__off {
-      font-size: 1.75rem;
+      font-size: 2.3em;
     }
     .burst__row {
-      flex-wrap: nowrap;
-      gap: 0.5rem;
+      display: grid;
+      width: 100%;
+      justify-items: stretch;
     }
-    .burst__row :global(.burst__code .code__label) {
-      display: none;
+    .burst__row :global(.burst__code) {
+      justify-content: center;
     }
     .burst__claim {
-      padding: 0 0.9rem;
-      font-size: 0.8rem;
+      justify-content: center;
     }
   }
 
   /* ---------------------------------------------------------------- the scene
-     t = 0 when the frame comes on screen. 0–0.5 s the flame pops in; 0.5–1.4 s it wiggles; 1.4–1.9 s it swells and
+     t = 0 when the dialog opens. 0–0.5 s the flame pops in; 0.5–1.4 s it wiggles; 1.4–1.9 s it swells and
      shakes; 1.9 s it bursts (flash, two rings, sixteen embers); 2.0 s the card springs out of the burst and its lines
      follow 80 ms apart. */
   @media (prefers-reduced-motion: no-preference) {
@@ -411,18 +415,11 @@ const sparks = Array.from({ length: 16 }, (_, i) => ({ a: i * 22.5 + ((i * 7) % 
     .burst__ends {
       animation-delay: 2.28s;
     }
-    .burst__scrim {
-      animation: b-scrim 2.2s ease-in both;
+    .burst[open]::backdrop {
+      animation: b-fade 0.5s ease-out both;
     }
     .burst__close {
       animation: b-fade 0.3s 2.4s linear both;
-    }
-    /* waiting for the frame to come on screen */
-    @media (scripting: enabled) {
-      .burst:not([data-go]),
-      .burst:not([data-go]) * {
-        animation-play-state: paused;
-      }
     }
   }
   /* reduced motion: no scene, just the card (the default state) */
@@ -563,11 +560,6 @@ const sparks = Array.from({ length: 16 }, (_, i) => ({ a: i * 22.5 + ((i * 7) % 
     from {
       opacity: 0;
       translate: 0 0.6em;
-    }
-  }
-  @keyframes b-scrim {
-    from {
-      opacity: 0.94;
     }
   }
 </style>
