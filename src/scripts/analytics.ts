@@ -5,7 +5,7 @@
  * Privacy (described in the privacy policy, `src/data/company.ts`):
  *  - no cookies: PostHog keeps its ids in sessionStorage, which the browser clears when the tab closes;
  *  - anonymous: no person profiles, we never call identify();
- *  - no session replay, and Do Not Track is honoured.
+ *  - no session replay or surveys, and Do Not Track is honoured.
  * It runs only on the live domain, so dev, previews and Lighthouse runs on localhost send nothing.
  *
  * `track()` is the one way the site names an event; it queues until PostHog has loaded.
@@ -48,6 +48,7 @@ function load() {
       persistence: 'sessionStorage',
       person_profiles: 'never',
       disable_session_recording: true,
+      disable_surveys: true,
       respect_dnt: true,
     },
   ]);
