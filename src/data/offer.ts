@@ -20,12 +20,29 @@ export const offer = {
     code: 'WELCOME99',
     /** price with the code: Polar discount "Welcome offer: $100 off" */
     price: 99,
-    endsAt: '2026-12-08T19:11:00Z',
+    endsAt: '2026-12-31T23:59:00Z',
     label: 'Code',
     endsIn: 'Code ends in',
     copy: 'Copy code',
     copied: 'Copied',
     failed: 'Copy failed',
+    /** The burst over the hero film (PromoBurst.astro): the flame grows, bursts and leaves this card. */
+    burst: {
+      label: 'Welcome offer',
+      off: '$100 off',
+      claim: 'Claim at checkout',
+      ends: 'Ends',
+      close: 'Close the offer and watch the film',
+    },
+  },
+  /**
+   * The line under the headline. Source: the owner (10 Dec 2026): 200,000+ people have bought the brand's products
+   * offline before this online launch; the three photos are real buyers who agreed to be shown.
+   */
+  trust: {
+    lead: 'Trusted by',
+    count: '200,000+',
+    who: 'ecom players & agencies',
   },
   /** The Polar checkout link (https://buy.polar.sh/…). Empty: no buy button is shown. */
   checkout: 'https://buy.polar.sh/polar_cl_jkism1JTFK6NGHPWibMRs0YpTMlNdONk1C39t3wSzDW',

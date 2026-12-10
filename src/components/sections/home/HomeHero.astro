@@ -9,6 +9,12 @@ import Button from '@/components/ui/Button.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { offer, money } from '@/data/offer';
 import HeroFilm from './HeroFilm.astro';
+import CodeChip from '@/components/ui/CodeChip.astro';
+import PromoBurst from './PromoBurst.astro';
+import { Image } from 'astro:assets';
+import buyer1 from '@/assets/trust/buyer-1.jpg';
+import buyer2 from '@/assets/trust/buyer-2.jpg';
+import buyer3 from '@/assets/trust/buyer-3.jpg';
 import AfterYouBuy from './AfterYouBuy.astro';
 import PdpStudio from './PdpStudio.astro';
 import { portfolio } from '@/data/work';
@@ -18,8 +24,11 @@ const promo = offer.promo;
 const left = Math.max(0, Date.parse(promo.endsAt) - Date.now());
 const promoOn = left > 0;
 const two = (n: number) => String(n).padStart(2, '0');
-const clock = { h: two(Math.floor(left / 3.6e6)), m: two(Math.floor(left / 6e4) % 60), s: two(Math.floor(left / 1e3) % 60) };
+// hours, with whole days in front once the end is a day or more away ("21d 04", not "508")
+const hours = (ms: number) => { const h = Math.floor(ms / 3.6e6); return h >= 24 ? `${Math.floor(h / 24)}d ${two(h % 24)}` : two(h); };
+const clock = { h: hours(left), m: two(Math.floor(left / 6e4) % 60), s: two(Math.floor(left / 1e3) % 60) };
 const endsText = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(new Date(promo.endsAt)) + ' UTC';
+const buyers = [buyer1, buyer2, buyer3];
 const promoHref = `${offer.checkout}?discount_code=${encodeURIComponent(promo.code)}`;
 
 const proof = [
@@ -37,6 +46,15 @@ const proof = [
 
   <div class="container hero__grid">
     <h1 id="hero-title" class="h1 hero__title">{offer.title}</h1>
+
+    <p class="trust">
+      <span class="trust__faces" aria-hidden="true">
+        {buyers.map((src) => <Image src={src} alt="" width={40} height={40} densities={[2]} loading="eager" class="trust__face" />)}
+      </span>
+      <span>
+        {offer.trust.lead} <strong>{offer.trust.count}</strong> {offer.trust.who}
+      </span>
+    </p>
 
     <div class="buy" data-promo={promoOn ? 'on' : 'off'} data-ends={promo.endsAt}>
       <ul class="buy__items" role="list" aria-label={offer.label}>
@@ -63,19 +81,7 @@ const proof = [
           </span>
         <span class="buy__usd" aria-hidden="true">USD</span>
         </p>
-        <span class="code" data-promo-only data-code>
-          <span class="buy__muted">{promo.label}</span>
-          <span class="code__value" id="promo-code">{promo.code}</span>
-          <button type="button" class="code__copy" command="--copy" commandfor="promo-code" aria-label={`${promo.copy} ${promo.code}`} data-copy>
-            <svg class="code__i code__i--copy" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"></rect><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"></path></svg>
-            <svg class="code__i code__i--ok" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" pathLength="1"></path></svg>
-            <span class="code__ring" aria-hidden="true"></span>
-          </button>
-          <span class="code__tip" role="status" data-copy-tip data-ok={promo.copied} data-fail={promo.failed}>
-            <svg class="code__tip-i" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>
-            <span data-copy-text></span>
-          </span>
-        </span>
+        <CodeChip code={promo.code} id="promo-code" data-promo-only />
       </div>
 
       {
@@ -109,7 +115,7 @@ const proof = [
       </p>
     </div>
 
-    <div class="hero__film"><HeroFilm /></div>
+    <div class="hero__film"><HeroFilm><PromoBurst /></HeroFilm></div>
   </div>
 
   <AfterYouBuy />
@@ -150,46 +156,15 @@ const proof = [
         if (link?.dataset.plain) link.href = link.dataset.plain;
         return;
       }
-      parts.h && (parts.h.textContent = two(Math.floor(left / 3.6e6)));
+      if (parts.h) {
+        const h = Math.floor(left / 3.6e6);
+        parts.h.textContent = h >= 24 ? `${Math.floor(h / 24)}d ${two(h % 24)}` : two(h);
+      }
       parts.m && (parts.m.textContent = two(Math.floor(left / 6e4) % 60));
       parts.s && (parts.s.textContent = two(Math.floor(left / 1e3) % 60));
     };
     tick();
     if (buy.dataset.promo === 'on') timer = window.setInterval(tick, 1000);
-
-    // copy the code: invoker command where supported, a click listener otherwise.
-    // The chip's data-state (copied | failed) drives the whole animation in CSS; it is cleared after 2 s.
-    const chip = buy.querySelector<HTMLElement>('[data-code]');
-    const btn = buy.querySelector<HTMLButtonElement>('[data-copy]');
-    const tip = buy.querySelector<HTMLElement>('[data-copy-tip]');
-    const text = tip?.querySelector<HTMLElement>('[data-copy-text]');
-    const target = document.getElementById(btn?.getAttribute('commandfor') ?? '');
-    let reset = 0;
-    const copy = async () => {
-      if (!chip || !tip || !text || !target) return;
-      let ok = true;
-      try {
-        await navigator.clipboard.writeText(target.innerText.trim());
-      } catch {
-        ok = false;
-      }
-      clearTimeout(reset);
-      chip.removeAttribute('data-state');
-      text.textContent = '';
-      void chip.offsetWidth; // restart the animations on a second click
-      chip.dataset.state = ok ? 'copied' : 'failed';
-      requestAnimationFrame(() => (text.textContent = (ok ? tip.dataset.ok : tip.dataset.fail) ?? ''));
-      if (ok) navigator.vibrate?.(12);
-      reset = window.setTimeout(() => {
-        chip.removeAttribute('data-state');
-        text.textContent = '';
-      }, 2000);
-    };
-    if ('commandForElement' in HTMLButtonElement.prototype) {
-      document.addEventListener('command', (e) => (e as Event & { source?: Element }).source === btn && copy(), true);
-    } else {
-      btn?.addEventListener('click', copy);
-    }
   }
 </script>
 
@@ -219,7 +194,7 @@ const proof = [
   .hero__grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'title' 'buy' 'film';
+    grid-template-areas: 'title' 'trust' 'buy' 'film';
     gap: 1rem;
     justify-items: start;
   }
@@ -227,6 +202,37 @@ const proof = [
     grid-area: title;
     max-width: 18ch;
     font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.4rem);
+  }
+  /* the buyers line: three real buyers' faces overlapping, then the count */
+  .trust {
+    grid-area: trust;
+    display: flex;
+    flex-wrap: nowrap;
+    line-height: 1.35;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin: 0;
+    color: var(--c-muted);
+    font-size: 0.9375rem;
+  }
+  .trust strong {
+    color: var(--c-ink-strong);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .trust__faces {
+    display: flex;
+    flex: none;
+    padding-left: 0.5rem;
+  }
+  .trust__faces :global(.trust__face) {
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-left: -0.6rem;
+    border: 2px solid var(--c-bg);
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 4px 10px -4px color-mix(in oklab, var(--c-ink-strong) 40%, transparent);
   }
   .hero__film {
     grid-area: film;
@@ -265,7 +271,7 @@ const proof = [
 
   /* promo on or off: both are in the page; the script flips data-promo when the code ends */
   .buy[data-promo='on'] [data-regular-only],
-  .buy[data-promo='off'] [data-promo-only] {
+  .buy[data-promo='off'] :global([data-promo-only]) {
     display: none;
   }
 
@@ -326,255 +332,6 @@ const proof = [
     font-weight: 600;
     letter-spacing: 0.08em;
   }
-  /* the code, and its copy button. On copy the chip gets data-state="copied": an ink circle springs in behind a
-     check that draws itself, a ring spreads out, a light runs over the code and underlines it, and a pill says so.
-     data-state="failed" shakes the button and turns the pill red. Reduced motion keeps only the fades. */
-  .code {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.875rem;
-  }
-  .code__value {
-    position: relative;
-    color: var(--c-ink-strong);
-    font-weight: 600;
-    letter-spacing: 0.06em;
-  }
-  .code__value::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0.06em;
-    bottom: -0.3rem;
-    height: 2px;
-    border-radius: 2px;
-    background: var(--c-ember);
-    transform-origin: left;
-    scale: 0 1;
-    transition: scale 0.3s var(--ease-out);
-  }
-  .code[data-state='copied'] .code__value::after {
-    scale: 1 1;
-    transition-duration: 0.5s;
-  }
-  .code__copy {
-    position: relative;
-    display: grid;
-    place-items: center;
-    min-inline-size: 2.75rem;
-    min-block-size: 2.75rem;
-    margin-right: -0.6rem;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--c-muted);
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: color 0.2s;
-  }
-  .code__copy::before {
-    /* the circle behind the icon: a tint on hover, ink once copied */
-    content: '';
-    position: absolute;
-    inset: 0.4rem;
-    border-radius: 50%;
-    background: var(--c-tan-300);
-    opacity: 0;
-    scale: 0.6;
-    transition:
-      opacity 0.2s,
-      scale 0.45s var(--ease-spring),
-      background-color 0.2s;
-  }
-  .code__copy:hover {
-    color: var(--c-ink-strong);
-  }
-  .code__copy:hover::before {
-    opacity: 1;
-    scale: 1;
-  }
-  .code__copy:active::before {
-    scale: 0.88;
-    transition-duration: 0.1s;
-  }
-  .code__copy:focus-visible {
-    outline: 2px solid var(--c-ember);
-    outline-offset: -2px;
-  }
-  .code[data-state='copied'] .code__copy {
-    color: var(--c-white);
-  }
-  .code[data-state='copied'] .code__copy::before {
-    opacity: 1;
-    scale: 1;
-    background: var(--c-action);
-  }
-  .code__i {
-    position: relative;
-    grid-area: 1 / 1;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .code__i--copy {
-    transition:
-      opacity 0.2s,
-      scale 0.45s var(--ease-spring),
-      rotate 0.45s var(--ease-spring);
-  }
-  .code[data-state='copied'] .code__i--copy {
-    opacity: 0;
-    scale: 0.4;
-    rotate: -60deg;
-    transition-duration: 0.15s;
-  }
-  .code__i--ok {
-    stroke-width: 2.4;
-    opacity: 0;
-    transition: opacity 0.15s;
-  }
-  .code__i--ok path {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    transition: stroke-dashoffset 0.15s;
-  }
-  .code[data-state='copied'] .code__i--ok {
-    opacity: 1;
-  }
-  .code[data-state='copied'] .code__i--ok path {
-    stroke-dashoffset: 0;
-    transition: stroke-dashoffset 0.35s 0.12s var(--ease-out);
-  }
-  .code__ring {
-    position: absolute;
-    inset: 0.4rem;
-    border: 1.5px solid var(--c-ember);
-    border-radius: 50%;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .code__tip {
-    position: absolute;
-    bottom: calc(100% + 0.4rem);
-    right: -0.6rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.35rem 0.7rem 0.35rem 0.5rem;
-    border-radius: var(--radius-pill);
-    background: var(--c-action);
-    color: var(--c-white);
-    font-size: 0.75rem;
-    font-weight: 600;
-    white-space: nowrap;
-    box-shadow: 0 10px 24px -10px color-mix(in oklab, var(--c-action-hover) 55%, transparent);
-    opacity: 0;
-    translate: 0 0.4rem;
-    scale: 0.9;
-    transform-origin: 85% 100%;
-    transition:
-      opacity 0.2s,
-      translate 0.2s var(--ease-out),
-      scale 0.2s var(--ease-out);
-    pointer-events: none;
-  }
-  .code__tip::after {
-    /* the tail, pointing at the button */
-    content: '';
-    position: absolute;
-    top: 100%;
-    right: 1.15rem;
-    border: 0.3rem solid transparent;
-    border-top-color: var(--c-action);
-  }
-  .code__tip-i {
-    fill: none;
-    stroke: var(--c-ember);
-    stroke-width: 3;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .code:is([data-state='copied'], [data-state='failed']) .code__tip {
-    opacity: 1;
-    translate: 0 0;
-    scale: 1;
-    transition:
-      opacity 0.15s,
-      translate 0.5s var(--ease-spring),
-      scale 0.5s var(--ease-spring);
-  }
-  .code[data-state='failed'] .code__tip {
-    background: var(--c-error);
-  }
-  .code[data-state='failed'] .code__tip::after {
-    border-top-color: var(--c-error);
-  }
-  .code[data-state='failed'] .code__tip-i {
-    display: none;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .code[data-state='copied'] .code__ring {
-      animation: code-ring 0.7s var(--ease-out);
-    }
-    .code[data-state='copied'] .code__value {
-      /* a light runs once over the code */
-      background: linear-gradient(100deg, var(--c-ink-strong) 40%, var(--c-ember) 50%, var(--c-ink-strong) 60%) 100% 0 / 300% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: code-sheen 0.8s var(--ease-out) both;
-    }
-    .code[data-state='failed'] .code__copy {
-      animation: code-shake 0.4s var(--ease-out);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .code__copy::before,
-    .code__i--copy,
-    .code__tip,
-    .code:is([data-state='copied'], [data-state='failed']) .code__tip {
-      scale: 1;
-      rotate: 0deg;
-      translate: 0 0;
-    }
-  }
-  @keyframes code-ring {
-    from {
-      opacity: 0.8;
-      scale: 1;
-    }
-    to {
-      opacity: 0;
-      scale: 2.2;
-    }
-  }
-  @keyframes code-sheen {
-    from {
-      background-position: 100% 0;
-    }
-    to {
-      background-position: 0% 0;
-    }
-  }
-  @keyframes code-shake {
-    0%,
-    100% {
-      translate: 0 0;
-    }
-    20%,
-    60% {
-      translate: -3px 0;
-    }
-    40%,
-    80% {
-      translate: 3px 0;
-    }
-  }
-
   /* the button */
   .buy :global(.buy__btn) {
     justify-content: center;
@@ -635,8 +392,8 @@ const proof = [
   @media (min-width: 64em) {
     .hero__grid {
       grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
-      grid-template-rows: 1fr auto auto 1fr;
-      grid-template-areas: '. film' 'title film' 'buy film' '. film';
+      grid-template-rows: 1fr auto auto auto 1fr;
+      grid-template-areas: '. film' 'title film' 'trust film' 'buy film' '. film';
       column-gap: clamp(3rem, 1rem + 3vw, 5rem);
       row-gap: 1rem;
       align-items: center;

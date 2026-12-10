@@ -1,0 +1,573 @@
+---
+/**
+ * The promo burst over the hero film, only while the Polar code runs (src/data/offer.ts → promo).
+ * Our flame appears small in the middle of the film, wiggles, swells, and bursts (a flash, two shock rings and a
+ * spray of embers) into a card with the code (CodeChip, copyable) and a link that opens the checkout with the code
+ * already filled in. It sits inside the film's own frame, so it never covers the page or shifts it, and the close
+ * button hands the frame back to the film.
+ * - The scene waits until the frame is on screen (IntersectionObserver sets data-go); without scripting, or with
+ *   reduced motion, the card simply shows.
+ * - The hero's countdown script flips data-promo to off when the code ends, which removes the burst.
+ * - Sizes come from the frame (container query units), so it is the same composition on a phone and a desktop.
+ */
+import { offer, money } from '@/data/offer';
+import { flame } from '@/lib/flame';
+import CodeChip from '@/components/ui/CodeChip.astro';
+
+const promo = offer.promo;
+const copy = promo.burst;
+const on = Date.parse(promo.endsAt) > Date.now();
+const href = `${offer.checkout}?discount_code=${encodeURIComponent(promo.code)}`;
+const ends = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }).format(new Date(promo.endsAt)) + ' UTC';
+// sixteen embers, spread round the circle with a little irregularity so the burst doesn't look stamped
+const sparks = Array.from({ length: 16 }, (_, i) => ({ a: i * 22.5 + ((i * 7) % 9) - 4, d: 7 + ((i * 5) % 4) * 1.6, s: 0.5 + ((i * 3) % 4) * 0.22 }));
+---
+
+{
+  on && offer.checkout && (
+    <div class="burst" data-burst data-promo="on" role="region" aria-label={copy.label}>
+      <div class="burst__scrim" aria-hidden="true" />
+
+      <div class="burst__fx" aria-hidden="true">
+        <span class="burst__glow" />
+        <span class="burst__flash" />
+        <span class="burst__wave" />
+        <span class="burst__wave burst__wave--late" />
+        <span class="burst__sparks">
+          {sparks.map((p) => (
+            <i style={`--a:${p.a}deg;--d:${p.d}em;--s:${p.s}`} />
+          ))}
+        </span>
+        <span class="burst__flame">
+          <svg viewBox={flame.viewBox} width="32" height="36">
+            <defs>
+              <linearGradient id="bf-body" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0" stop-color={flame.fire[0]} />
+                <stop offset="0.5" stop-color={flame.fire[1]} />
+                <stop offset="1" stop-color={flame.fire[2]} />
+              </linearGradient>
+              <radialGradient id="bf-core" cx="0.5" cy="0.62" r="0.55">
+                <stop offset="0" stop-color="#fff3df" />
+                <stop offset="0.7" stop-color="#ffd8a3" />
+                <stop offset="1" stop-color="#ffd8a3" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <path class="burst__tip" fill="url(#bf-body)" d={flame.tip} />
+            <path fill="url(#bf-body)" d={flame.body} />
+            <ellipse cx="16" cy="25.4" rx="9" ry="7.6" fill="url(#bf-core)" />
+            <ellipse cx="12.3" cy="22.6" rx="1.55" ry="2.15" fill={flame.eye} />
+            <ellipse cx="19.7" cy="22.6" rx="1.55" ry="2.15" fill={flame.eye} />
+            <circle cx="12.85" cy="21.8" r="0.55" fill="#fff" />
+            <circle cx="20.25" cy="21.8" r="0.55" fill="#fff" />
+            <path d="M14.4 25.6Q16 27.4 17.6 25.6" fill="none" stroke={flame.eye} stroke-width="1.2" stroke-linecap="round" />
+          </svg>
+        </span>
+      </div>
+
+      <div class="burst__card">
+        <p class="burst__eyebrow burst__in">{copy.label}</p>
+        <p class="burst__head burst__in">
+          <span class="burst__off">{copy.off}</span>
+          <span class="burst__price">
+            {money(promo.price)} <s><span class="visually-hidden">instead of </span>{money(offer.price)}</s>
+          </span>
+        </p>
+        <div class="burst__row burst__in">
+          <CodeChip code={promo.code} id="burst-code" tone="night" class="burst__code" />
+          <a class="burst__claim" href={href}>
+            {copy.claim}
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        </div>
+        <p class="burst__ends burst__in">
+          {copy.ends} <time datetime={promo.endsAt}>{ends}</time>
+        </p>
+      </div>
+
+      <button type="button" class="burst__close" aria-label={copy.close} data-burst-close>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  )
+}
+
+<script>
+  const burst = document.querySelector<HTMLElement>('[data-burst]');
+  if (burst) {
+    // play once, the first time at least half of the frame is on screen
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        burst.dataset.go = '';
+        io.disconnect();
+      },
+      { threshold: 0.5 },
+    );
+    io.observe(burst);
+    burst.querySelector('[data-burst-close]')?.addEventListener('click', () => {
+      burst.hidden = true;
+      // the film is the next thing in the frame: focus would otherwise fall to the top of the page
+      burst.closest('[data-hero-film]')?.querySelector<HTMLElement>('[data-hero-film-toggle]')?.focus({ preventScroll: true });
+    });
+  }
+</script>
+
+<style>
+  /* ---------------------------------------------------------------- frame
+     Everything is sized in em of the burst, and the burst's font-size follows the frame's width. */
+  .burst {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    container-type: inline-size;
+    font-size: clamp(0.7rem, 2.05cqi, 1rem);
+    color: var(--c-night-ink);
+    opacity: 1;
+    transition:
+      opacity 0.35s var(--ease-out),
+      display 0.35s allow-discrete;
+  }
+  .burst[hidden] {
+    display: none;
+    opacity: 0;
+  }
+  .burst[data-promo='off'] {
+    display: none;
+  }
+  .burst__scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(60% 70% at 50% 115%, color-mix(in oklab, var(--c-ember) 38%, transparent), transparent 70%),
+      color-mix(in oklab, var(--c-night) 96%, transparent);
+  }
+
+  /* ---------------------------------------------------------------- the effects layer (centre of the frame) */
+  .burst__fx {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .burst__fx > * {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .burst__flame {
+    width: 3em;
+    margin: -1.7em 0 0 -1.5em;
+    opacity: 0;
+    filter: drop-shadow(0 0 0.6em color-mix(in oklab, var(--c-ember) 70%, transparent));
+  }
+  .burst__flame svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .burst__glow {
+    width: 14em;
+    height: 14em;
+    margin: -7em 0 0 -7em;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--c-ember) 55%, transparent), transparent);
+    opacity: 0;
+  }
+  .burst__flash {
+    width: 4em;
+    height: 4em;
+    margin: -2em 0 0 -2em;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #fff6e8, color-mix(in oklab, var(--c-ember) 80%, transparent) 55%, transparent);
+    opacity: 0;
+  }
+  .burst__wave {
+    width: 4em;
+    height: 4em;
+    margin: -2em 0 0 -2em;
+    border: 0.15em solid var(--c-ember);
+    border-radius: 50%;
+    opacity: 0;
+  }
+  .burst__sparks i {
+    position: absolute;
+    width: 0.5em;
+    height: 0.5em;
+    margin: -0.25em 0 0 -0.25em;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff3df 0 25%, var(--c-ember) 60%, transparent 70%);
+    opacity: 0;
+  }
+
+  /* ---------------------------------------------------------------- the card (its default is the final frame) */
+  .burst__card {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.75em;
+    max-width: calc(100% - 2em);
+    padding: 1.4em 1.8em 1.2em;
+    border-radius: 1.4em;
+    background:
+      linear-gradient(var(--c-night-2), var(--c-night-2)) padding-box,
+      linear-gradient(140deg, var(--c-ember), color-mix(in oklab, var(--c-ember) 15%, var(--c-night-line)) 45%, var(--c-night-line)) border-box;
+    border: 1px solid transparent;
+    box-shadow:
+      0 1.6em 3.5em -1.2em rgb(0 0 0 / 0.7),
+      0 0 4em -1em color-mix(in oklab, var(--c-ember) 45%, transparent);
+    text-align: center;
+  }
+  .burst__eyebrow {
+    margin: 0;
+    color: var(--c-ember);
+    font-size: 0.8em;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .burst__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.2em 0.6em;
+    margin: 0;
+    line-height: 1;
+  }
+  .burst__off {
+    font-size: 2.6em;
+    font-weight: 650;
+    letter-spacing: -0.045em;
+    background: linear-gradient(180deg, var(--c-night-ink) 30%, color-mix(in oklab, var(--c-ember) 55%, var(--c-night-ink)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .burst__price {
+    color: var(--c-night-ink);
+    font-size: 1.15em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .burst__price s {
+    margin-left: 0.2em;
+    color: var(--c-night-muted);
+    font-weight: 500;
+    text-decoration-color: var(--c-ember);
+  }
+  .burst__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em 0.9em;
+  }
+  /* the code sits in a ticket slot: a dashed ember outline */
+  .burst__row :global(.burst__code) {
+    padding: 0 0.15em 0 0.85em;
+    border: 1px dashed color-mix(in oklab, var(--c-ember) 70%, transparent);
+    border-radius: 0.7em;
+    background: color-mix(in oklab, var(--c-ember) 8%, transparent);
+    font-size: 1em;
+  }
+  .burst__claim {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    min-height: 2.75rem;
+    padding: 0 1.2em;
+    border-radius: var(--radius-pill);
+    background: var(--c-night-ink);
+    color: var(--c-night);
+    font-size: 0.95em;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 0.2s,
+      translate 0.3s var(--ease-spring);
+  }
+  .burst__claim:hover {
+    background: var(--c-white);
+  }
+  .burst__claim:hover svg {
+    translate: 0.2em 0;
+  }
+  .burst__claim svg {
+    transition: translate 0.3s var(--ease-spring);
+  }
+  .burst__claim:focus-visible,
+  .burst__close:focus-visible {
+    outline: 2px solid var(--c-ember);
+    outline-offset: 3px;
+  }
+  .burst__ends {
+    margin: 0;
+    color: var(--c-night-muted);
+    font-size: 0.75em;
+  }
+  .burst__close {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--c-night-muted);
+    cursor: pointer;
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+  .burst__close:hover {
+    background: var(--c-night-line);
+    color: var(--c-night-ink);
+  }
+
+  /* small frames (phones): one tight block, no eyebrow */
+  @container (max-width: 26rem) {
+    .burst__card {
+      gap: 0.55rem;
+      padding: 0.8rem 0.9rem 0.7rem;
+      border-radius: 1rem;
+      font-size: 0.75rem;
+    }
+    .burst__eyebrow {
+      display: none;
+    }
+    .burst__off {
+      font-size: 1.75rem;
+    }
+    .burst__row {
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+    }
+    .burst__row :global(.burst__code .code__label) {
+      display: none;
+    }
+    .burst__claim {
+      padding: 0 0.9rem;
+      font-size: 0.8rem;
+    }
+  }
+
+  /* ---------------------------------------------------------------- the scene
+     t = 0 when the frame comes on screen. 0–0.5 s the flame pops in; 0.5–1.4 s it wiggles; 1.4–1.9 s it swells and
+     shakes; 1.9 s it bursts (flash, two rings, sixteen embers); 2.0 s the card springs out of the burst and its lines
+     follow 80 ms apart. */
+  @media (prefers-reduced-motion: no-preference) {
+    .burst__flame {
+      animation:
+        b-pop 0.5s var(--ease-spring) both,
+        b-wiggle 0.9s 0.5s ease-in-out both,
+        b-swell 0.5s 1.4s cubic-bezier(0.5, 0, 0.9, 0.4) both,
+        b-gone 0.22s 1.9s ease-out forwards;
+    }
+    .burst__glow {
+      animation: b-glow 2.3s ease-in both;
+    }
+    .burst__flash {
+      animation: b-flash 0.6s 1.88s var(--ease-out) both;
+    }
+    .burst__wave {
+      animation: b-wave 0.8s 1.9s var(--ease-out) both;
+    }
+    .burst__wave--late {
+      animation-delay: 2.02s;
+      animation-duration: 1s;
+    }
+    .burst__sparks i {
+      animation: b-spark 0.9s 1.9s cubic-bezier(0.1, 0.7, 0.3, 1) both;
+    }
+    .burst__card {
+      animation:
+        b-card 0.75s 1.98s var(--ease-spring) both,
+        b-fade 0.25s 1.98s linear both;
+    }
+    .burst__in {
+      animation: b-line 0.55s var(--ease-out) both;
+    }
+    .burst__head {
+      animation-delay: 2.12s;
+    }
+    .burst__eyebrow {
+      animation-delay: 2.06s;
+    }
+    .burst__row {
+      animation-delay: 2.2s;
+    }
+    .burst__ends {
+      animation-delay: 2.28s;
+    }
+    .burst__scrim {
+      animation: b-scrim 2.2s ease-in both;
+    }
+    .burst__close {
+      animation: b-fade 0.3s 2.4s linear both;
+    }
+    /* waiting for the frame to come on screen */
+    @media (scripting: enabled) {
+      .burst:not([data-go]),
+      .burst:not([data-go]) * {
+        animation-play-state: paused;
+      }
+    }
+  }
+  /* reduced motion: no scene, just the card (the default state) */
+  @media (prefers-reduced-motion: reduce) {
+    .burst__fx {
+      display: none;
+    }
+  }
+
+  @keyframes b-pop {
+    from {
+      opacity: 0;
+      scale: 0.2;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  @keyframes b-wiggle {
+    0%,
+    100% {
+      opacity: 1;
+      rotate: 0deg;
+      scale: 1;
+    }
+    15% {
+      rotate: -12deg;
+      scale: 1.08 0.92;
+    }
+    35% {
+      rotate: 10deg;
+      scale: 0.94 1.08;
+    }
+    55% {
+      rotate: -8deg;
+      scale: 1.06 0.95;
+    }
+    75% {
+      rotate: 6deg;
+      scale: 0.97 1.04;
+    }
+  }
+  @keyframes b-swell {
+    0% {
+      opacity: 1;
+      scale: 1;
+      translate: 0 0;
+    }
+    20% {
+      translate: -0.12em 0.06em;
+    }
+    40% {
+      translate: 0.12em -0.06em;
+    }
+    60% {
+      translate: -0.16em -0.04em;
+    }
+    80% {
+      translate: 0.16em 0.06em;
+    }
+    100% {
+      opacity: 1;
+      scale: 3.4;
+      translate: 0 0;
+    }
+  }
+  @keyframes b-gone {
+    from {
+      opacity: 1;
+      scale: 3.4;
+    }
+    to {
+      opacity: 0;
+      scale: 5;
+    }
+  }
+  @keyframes b-glow {
+    0% {
+      opacity: 0;
+      scale: 0.3;
+    }
+    80% {
+      opacity: 1;
+      scale: 1.2;
+    }
+    90% {
+      opacity: 0.9;
+      scale: 1.6;
+    }
+    100% {
+      opacity: 0.35;
+      scale: 2;
+    }
+  }
+  @keyframes b-flash {
+    from {
+      opacity: 1;
+      scale: 0.4;
+    }
+    to {
+      opacity: 0;
+      scale: 7;
+    }
+  }
+  @keyframes b-wave {
+    from {
+      opacity: 0.9;
+      scale: 0.3;
+    }
+    to {
+      opacity: 0;
+      scale: 6;
+    }
+  }
+  @keyframes b-spark {
+    from {
+      opacity: 1;
+      transform: rotate(var(--a)) translateY(0) scale(calc(var(--s) * 1.6));
+    }
+    to {
+      opacity: 0;
+      transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(calc(var(--s) * 0.4));
+    }
+  }
+  @keyframes b-card {
+    from {
+      scale: 0.4;
+      rotate: -4deg;
+    }
+  }
+  @keyframes b-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes b-line {
+    from {
+      opacity: 0;
+      translate: 0 0.6em;
+    }
+  }
+  @keyframes b-scrim {
+    from {
+      opacity: 0.94;
+    }
+  }
+</style>

@@ -1,7 +1,8 @@
 ---
 /**
  * The hero film (made with HyperFrames from our real LÜME audit). A picture, not a player: muted, looping,
- * no controls and nothing laid over it.
+ * no controls. The default slot lays something over the picture inside the same frame (the homepage passes the
+ * promo burst); it never changes the frame's size.
  * - The poster is a real <img> (fetchpriority high) and the box reserves 16:9, so it paints with the page and can't shift it.
  * - The video downloads only after the page's load event, picks the 1280 or 1920 encode for the frame's real pixel
  *   width, and fades in on its first frame (which is the poster, so there is no jump).
@@ -16,6 +17,7 @@ import { film } from '@/data/home';
     <div class="hfilm__screen">
       <img class="hfilm__poster" src={film.poster} alt={film.label} width="1280" height="720" fetchpriority="high" decoding="async" />
       <video class="hfilm__video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+      <slot />
       <button class="hfilm__toggle" type="button" data-hero-film-toggle>Pause film</button>
     </div>
   </div>
@@ -114,6 +116,7 @@ import { film } from '@/data/home';
   /* keyboard only: out of sight until it has focus */
   .hfilm__toggle {
     position: absolute;
+    z-index: 3;
     right: 0.75rem;
     bottom: 0.75rem;
     min-height: 2.75rem;
