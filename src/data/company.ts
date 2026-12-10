@@ -186,12 +186,12 @@ export const careers = {
 export const privacy = {
   seo: {
     title: 'Privacy Policy | FireCommerce',
-    description: 'What fireecommerce.com collects when you visit or use the contact form (very little), who hosts it, and how to reach us about your data.',
+    description: 'What fireecommerce.com collects when you visit, use the contact form or buy: anonymous usage stats, no cookies, and how to reach us about your data.',
   } satisfies Seo,
   eyebrow: 'Legal',
   title: 'Privacy Policy',
-  intro: 'This is a static website with one form, on the contact page: no accounts, no advertising or analytics trackers. Here is the short version of what that means for your data.',
-  updated: 'Latest update: December 8, 2026',
+  intro: 'This is a static website with one form, on the contact page: no accounts, no cookies, no advertising trackers, and anonymous usage statistics. Here is the short version of what that means for your data.',
+  updated: 'Latest update: December 10, 2026',
   sections: [
     {
       id: 'owner',
@@ -202,12 +202,26 @@ export const privacy = {
       id: 'data-collected',
       title: 'What we collect',
       blocks: [
-        { type: 'p', text: 'We do not set cookies or run analytics or advertising trackers. The only personal data the site asks for is in the contact form, described below.' },
+        { type: 'p', text: 'We do not set cookies or run advertising trackers. The only personal data the site asks for is in the contact form, described below.' },
         {
           type: 'p',
           text: 'The site is hosted on Cloudflare. Like any web host, Cloudflare processes technical request data (such as your IP address and browser type) to deliver pages and protect the site from abuse. See the [Cloudflare privacy policy](https://www.cloudflare.com/privacypolicy/).',
         },
         { type: 'p', text: 'Your browser may keep a copy of pages and images (a service worker cache) so repeat visits load faster. That copy stays on your device; you can clear it in your browser settings.' },
+      ],
+    },
+    {
+      id: 'analytics',
+      title: 'Usage statistics',
+      blocks: [
+        {
+          type: 'p',
+          text: 'To learn which parts of the site help people decide, we use PostHog (posthog.com, data stored in the United States). It records anonymous events: the pages you view, the buttons and links you click (for example the checkout button or copying the promo code), how long pages take to load, and the browser, device type, country and the site that sent you, which PostHog derives from the request. It does not record your screen or what you type into forms, and we never link these events to your name or email address.',
+        },
+        {
+          type: 'p',
+          text: 'PostHog uses no cookies here. It keeps a random visit ID in your browser\'s session storage, which the browser deletes when you close the tab. If your browser sends a Do Not Track signal, nothing is recorded. See the [PostHog privacy policy](https://posthog.com/privacy).',
+        },
       ],
     },
     {

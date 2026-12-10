@@ -38,6 +38,7 @@ const { copy, copied, failed } = offer.promo;
 </span>
 
 <script>
+  import { track } from '@/scripts/analytics';
   // One handler for every chip on the page. The chip's data-state drives the animation in CSS; cleared after 2 s.
   const resets = new WeakMap<HTMLElement, number>();
   const copy = async (btn: HTMLButtonElement) => {
@@ -59,6 +60,7 @@ const { copy, copied, failed } = offer.promo;
     chip.dataset.state = ok ? 'copied' : 'failed';
     requestAnimationFrame(() => (text.textContent = (ok ? tip.dataset.ok : tip.dataset.fail) ?? ''));
     if (ok) navigator.vibrate?.(12);
+    track(ok ? 'promo_code_copied' : 'promo_code_copy_failed', { where: btn.getAttribute('commandfor') === 'burst-code' ? 'promo_popup' : 'hero' });
     resets.set(
       chip,
       window.setTimeout(() => {

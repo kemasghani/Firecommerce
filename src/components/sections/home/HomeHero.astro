@@ -86,7 +86,7 @@ const proof = [
 
       {
         offer.checkout ? (
-          <Button href={promoOn ? promoHref : offer.checkout} size="lg" full class="buy__btn" data-buy data-plain={offer.checkout}>
+          <Button href={promoOn ? promoHref : offer.checkout} size="lg" full class="buy__btn" data-buy data-plain={offer.checkout} data-track="checkout_click" data-track-where="hero">
             <span data-promo-only>{offer.buyPromo}</span>
             <span data-regular-only>{offer.buy}</span>
             <svg class="buy__arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">

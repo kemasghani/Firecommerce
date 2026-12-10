@@ -74,7 +74,7 @@ const sparks = Array.from({ length: 16 }, (_, i) => ({ a: i * 22.5 + ((i * 7) % 
         </p>
         <div class="burst__row burst__in">
           <CodeChip code={promo.code} id="burst-code" tone="night" class="burst__code" />
-          <a class="burst__claim" href={href}>
+          <a class="burst__claim" href={href} data-track="checkout_click" data-track-where="promo_popup">
             {copy.claim}
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
               <path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -90,6 +90,7 @@ const sparks = Array.from({ length: 16 }, (_, i) => ({ a: i * 22.5 + ((i * 7) % 
 }
 
 <script>
+  import { track } from '@/scripts/analytics';
   const burst = document.querySelector<HTMLDialogElement>('dialog[data-burst]');
   const KEY = 'fc-burst-seen';
   const seen = () => {
@@ -103,6 +104,7 @@ const sparks = Array.from({ length: 16 }, (_, i) => ({ a: i * 22.5 + ((i * 7) % 
     const open = () => {
       if (burst.dataset.promo !== 'on' || burst.open) return;
       burst.showModal();
+      track('promo_popup_shown');
       try {
         sessionStorage.setItem(KEY, '1');
       } catch {
@@ -122,6 +124,7 @@ const sparks = Array.from({ length: 16 }, (_, i) => ({ a: i * 22.5 + ((i * 7) % 
       });
     }
     // the code ended while it was open
+    burst.addEventListener('close', () => track('promo_popup_closed'));
     new MutationObserver(() => burst.dataset.promo === 'off' && burst.close()).observe(burst, { attributes: true, attributeFilter: ['data-promo'] });
   }
 </script>

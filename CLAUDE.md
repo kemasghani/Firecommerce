@@ -93,6 +93,11 @@ link with the code filled in; ×, Esc or a tap outside closes it), then the four
   `node --test src/components/funnels/contact.test.ts`) is the one real form. The forms on the unpublished pages are
   demos: no backend, and their success messages say so. Each form script owns a unique `data-*` hook, so never reuse
   another form's hook.
+- Analytics: PostHog through `src/scripts/analytics.ts` only (both layouts import it). It loads after the load event on idle,
+  only on fireecommerce.com, cookieless (sessionStorage), anonymous (`person_profiles: 'never'`, never `identify()`), no
+  session replay, Do Not Track honoured. Name events with `data-track="<event>"` (+ `data-track-*` properties) or
+  `track()`: `checkout_click`, `promo_code_copied`, `promo_popup_shown/closed`. The privacy policy (`privacy` in
+  `src/data/company.ts`) describes exactly this; change both together (replay, cookies or identifying people need it updated first).
 - Structured data goes through `jsonLd()` from `src/lib/text.ts`, never a raw `JSON.stringify` inside `set:html`.
 - `src/components/layout/Head.astro`: the only place that owns `<head>` markup (SEO, fonts, JSON-LD). Both layouts (`BaseLayout`, `PdpLayout`) render it and load `@/scripts/perf` (vitals, service worker).
 - `src/styles/global.css`: design tokens and base styles. Use the tokens and don't hard-code colors. One action colour (`--c-action`, near-black ink) and one accent (ember: `--c-ember` on night, `--c-ember-text` on light). Dark chapters use `.band-night`; buttons on night use `variant="light"`.
