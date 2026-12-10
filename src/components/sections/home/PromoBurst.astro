@@ -69,10 +69,8 @@ const sparks = Array.from({ length: 16 }, (_, i) => ({ a: i * 22.5 + ((i * 7) % 
         </button>
         <p class="burst__eyebrow burst__in" id="burst-title">{copy.label}</p>
         <p class="burst__head burst__in">
-          <span class="burst__off">{copy.off}</span>
-          <span class="burst__price">
-            {money(promo.price)} <s><span class="visually-hidden">instead of </span>{money(offer.price)}</s>
-          </span>
+          <s class="burst__was"><span class="visually-hidden">Regular price </span>{money(offer.price)}</s>
+          <span class="burst__now">{money(promo.price)}<span class="visually-hidden"> with code {promo.code}</span></span>
         </p>
         <div class="burst__row burst__in">
           <CodeChip code={promo.code} id="burst-code" tone="night" class="burst__code" />
@@ -243,35 +241,32 @@ const sparks = Array.from({ length: 16 }, (_, i) => ({ a: i * 22.5 + ((i * 7) % 
     letter-spacing: 0.16em;
     text-transform: uppercase;
   }
+  /* the old price small and struck on the left, the price you pay large on the right: read in that order */
   .burst__head {
     display: flex;
-    flex-wrap: wrap;
     align-items: baseline;
     justify-content: center;
-    gap: 0.2em 0.6em;
+    gap: 0.5em;
     margin: 0;
     line-height: 1;
+    font-variant-numeric: tabular-nums;
   }
-  .burst__off {
-    font-size: 2.6em;
+  .burst__was {
+    color: var(--c-night-muted);
+    font-size: 1.5em;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    text-decoration-color: var(--c-ember);
+    text-decoration-thickness: 0.08em;
+  }
+  .burst__now {
+    font-size: 3.4em;
     font-weight: 650;
     letter-spacing: -0.045em;
     background: linear-gradient(180deg, var(--c-night-ink) 30%, color-mix(in oklab, var(--c-ember) 55%, var(--c-night-ink)));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-  }
-  .burst__price {
-    color: var(--c-night-ink);
-    font-size: 1.15em;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-  .burst__price s {
-    margin-left: 0.2em;
-    color: var(--c-night-muted);
-    font-weight: 500;
-    text-decoration-color: var(--c-ember);
   }
   .burst__row {
     display: flex;
@@ -351,8 +346,8 @@ const sparks = Array.from({ length: 16 }, (_, i) => ({ a: i * 22.5 + ((i * 7) % 
     .burst__card {
       padding: 1.6rem 1.1rem 1.1rem;
     }
-    .burst__off {
-      font-size: 2.3em;
+    .burst__now {
+      font-size: 3em;
     }
     .burst__row {
       display: grid;

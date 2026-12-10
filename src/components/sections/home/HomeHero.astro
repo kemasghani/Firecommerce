@@ -72,10 +72,10 @@ const proof = [
 
       <div class="buy__deal">
         <p class="buy__price">
+          <s class="buy__was" data-promo-only><span class="visually-hidden">Regular price </span>{money(offer.price)}</s>
           <span class="buy__now" data-promo-only>
             {money(promo.price)}<span class="visually-hidden"> US dollars with code {promo.code}</span>
           </span>
-          <s class="buy__was" data-promo-only><span class="visually-hidden">Regular price </span>{money(offer.price)}</s>
           <span class="buy__now" data-regular-only>
             {money(offer.price)}<span class="visually-hidden"> US dollars</span>
           </span>
@@ -108,7 +108,7 @@ const proof = [
           offer.checkout && (
             <span class="buy__secure">
               <Icon name="lock" size={13} />
-              {offer.secure}
+              {offer.secure}<span class="buy__by">&nbsp;{offer.secureBy}</span>
             </span>
           )
         }
@@ -389,6 +389,135 @@ const proof = [
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
+  }
+
+  /* ---------------------------------------------- phones and tablets: the film, the offer and the button in one screen
+     The film runs edge to edge like a cinema shot, its edges fading into the page, and the offer card rises over its
+     lower edge, so the picture, the price and the checkout button share the first screen of a phone. The card is
+     opaque here (no blur over a playing video), and the details tighten: what you get on one line, the code as a
+     ticket beside the price, the countdown and the lock on one line. */
+  @media (max-width: 63.99em) {
+    .hero {
+      padding-top: 0.75rem;
+    }
+    .hero__grid {
+      grid-template-areas: 'title' 'trust' 'film' 'buy';
+      gap: 0.6rem;
+    }
+    .hero__title {
+      max-width: 15ch;
+      font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.6rem);
+      line-height: 1.04;
+    }
+    .trust {
+      gap: 0.6rem;
+      font-size: 0.8125rem;
+    }
+    .trust__faces :global(.trust__face) {
+      width: 1.75rem;
+      height: 1.75rem;
+      margin-left: -0.5rem;
+    }
+    .hero__film {
+      position: relative;
+      z-index: 0;
+      width: 100vw;
+      max-width: none;
+      margin: 0.1rem calc(50% - 50vw) 0;
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 74%, transparent 98%);
+      mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 74%, transparent 98%);
+    }
+    .hero__film :global(.hfilm__frame) {
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+    }
+    .hero__film :global(.hfilm__screen) {
+      border-radius: 0;
+    }
+    .hero__film :global(.hfilm__cap) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .buy {
+      position: relative;
+      z-index: 1;
+      gap: 0.85rem;
+      max-width: 34rem;
+      margin-top: calc(-1 * clamp(2.5rem, 12vw, 5rem));
+      padding: 1rem 1.1rem 0.9rem;
+      border-radius: 1.5rem;
+      background: color-mix(in oklab, var(--c-bg-soft) 96%, transparent);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow:
+        inset 0 1px 0 color-mix(in oklab, var(--c-white) 90%, transparent),
+        0 -1.5rem 3rem -1.5rem color-mix(in oklab, var(--c-night) 35%, transparent),
+        0 24px 50px -30px color-mix(in oklab, var(--c-ink-strong) 40%, transparent);
+    }
+    .buy__items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem 1rem;
+      padding-bottom: 0.8rem;
+      font-size: 0.875rem;
+    }
+    .buy__items li {
+      gap: 0.35rem;
+    }
+    .buy__items .buy__muted {
+      display: none;
+    }
+    .buy__deal {
+      flex-wrap: nowrap;
+      gap: 0.75rem;
+    }
+    .buy__now {
+      font-size: 2.35rem;
+    }
+    .buy__was {
+      font-size: 1rem;
+    }
+    /* the code as a ticket: a dashed ember outline, no word in front */
+    .buy__deal :global(.code) {
+      flex: none;
+      padding-left: 0.7rem;
+      border: 1px dashed color-mix(in oklab, var(--c-ember) 75%, transparent);
+      border-radius: 0.7rem;
+      background: color-mix(in oklab, var(--c-ember) 6%, transparent);
+    }
+    .buy__deal :global(.code .code__label) {
+      display: none;
+    }
+    .buy__deal :global(.code .code__copy) {
+      margin-right: 0;
+    }
+    .buy__foot {
+      flex-wrap: nowrap;
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+    .buy__by {
+      display: none;
+    }
+  }
+  /* short phones (an SE with Safari's bars): a 2:1 film, a two-line headline, no "what you get" line */
+  @media (max-width: 63.99em) and (max-height: 37.5em) {
+    .hero__title {
+      max-width: none;
+      font-size: 1.6rem;
+    }
+    .hero__film :global(.hfilm__screen) {
+      aspect-ratio: 2 / 1;
+    }
+    .buy__items {
+      display: none;
+    }
   }
 
   @media (min-width: 64em) {

@@ -29,7 +29,6 @@ export const offer = {
     /** The burst over the hero film (PromoBurst.astro): the flame grows, bursts and leaves this card. */
     burst: {
       label: 'Welcome offer',
-      off: '$100 off',
       claim: 'Claim at checkout',
       ends: 'Ends',
       close: 'Close the offer and watch the film',
@@ -50,7 +49,9 @@ export const offer = {
   /** the button while the code is on */
   buyPromo: 'Get it for $99',
   soon: 'Checkout opens soon',
-  secure: 'Secure checkout by Polar',
+  secure: 'Secure checkout',
+  /** follows `secure`; hidden on phones so the countdown and the lock share one line */
+  secureBy: 'by Polar',
   /** /thanks/: where Polar sends the buyer after paying (the checkout link's success URL). */
   thanks: {
     eyebrow: 'Payment received',
