@@ -52,6 +52,21 @@ export const offer = {
   secure: 'Secure checkout',
   /** follows `secure`; hidden on phones so the countdown and the lock share one line */
   secureBy: 'by Polar',
+  /**
+   * The guarantee (Guarantee.astro, and one line in the offer card). Source: the owner (11 Dec 2026): the product page
+   * comes out exactly as the buyer wants, they tell us if they need an adjustment, and support runs 24 hours.
+   * No refund, response time or number of adjustments was promised, so never add one here.
+   */
+  guarantee: {
+    eyebrow: 'Guaranteed',
+    lead: 'Your product page,',
+    /** two lines on phones, one on wide screens, so the selection always hugs the words */
+    promise: ['exactly the way', 'you want it.'],
+    adjust: { ask: 'Need an adjustment?', answer: 'Just tell us.' },
+    support: { title: '24-hour support', body: 'Day or night, we are here to help.' },
+    /** the line in the offer card */
+    card: { lead: 'Guaranteed:', body: 'exactly the page you want' },
+  },
   /** /thanks/: where Polar sends the buyer after paying (the checkout link's success URL). */
   thanks: {
     eyebrow: 'Payment received',

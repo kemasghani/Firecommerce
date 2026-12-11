@@ -1,0 +1,227 @@
+---
+/**
+ * The guarantee, right under the offer (src/data/offer.ts `guarantee`): one sentence in big type with the promise itself
+ * selected, the way we mark a spot on a page (a tinted box with four corner handles), then what backs it: ask for an
+ * adjustment, and 24-hour support as a dial with a tick per hour.
+ * Motion is scroll-driven, like AfterYouBuy: the selection draws and the hours light up as the section scrolls in. Browsers
+ * without scroll-driven animations and reduced motion get the final frame, so nothing is ever hidden.
+ */
+import { offer } from '@/data/offer';
+import { site } from '@/data/site';
+
+const g = offer.guarantee;
+const ticks = Array.from({ length: 24 }, (_, i) => i);
+---
+
+<section class="container gua" id="guarantee" aria-labelledby="guarantee-title">
+    <div class="gua__say">
+      <p class="eyebrow">{g.eyebrow}</p>
+      <h2 class="gua__title" id="guarantee-title">
+        {g.lead}
+        <span class="pick"><span class="pick__handles" aria-hidden="true"></span>{g.promise.map((line) => <span class="pick__line">{line} </span>)}</span>
+      </h2>
+    </div>
+
+    <div class="gua__back">
+      <div class="gua__item">
+        <h3 class="gua__h">{g.adjust.ask} <strong>{g.adjust.answer}</strong></h3>
+        <a class="gua__mail" href={`mailto:${site.email}`} data-track="guarantee_email_click">{site.email}</a>
+      </div>
+      <div class="gua__item gua__item--dial">
+        <svg class="dial" viewBox="0 0 96 96" width="96" height="96" aria-hidden="true" focusable="false">
+          {
+            ticks.map((i) => (
+              <g transform={`rotate(${i * 15} 48 48)`}>
+                <path class="dial__off" d="M48 4v9" />
+                <path class="dial__on" d="M48 4v9" style={`--i:${i}`} />
+              </g>
+            ))
+          }
+          <text class="dial__n" x="48" y="49" text-anchor="middle" dominant-baseline="central">24h</text>
+        </svg>
+        <div>
+          <h3 class="gua__h"><strong>{g.support.title}</strong></h3>
+          <p class="gua__p">{g.support.body}</p>
+        </div>
+      </div>
+    </div>
+</section>
+
+<style>
+  .gua {
+    display: grid;
+    gap: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+    margin-top: clamp(3.5rem, 2rem + 4vw, 6rem);
+    padding-top: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+    border-top: 1px solid var(--c-line-soft);
+    view-timeline: --gua;
+  }
+  .gua__say {
+    display: grid;
+    justify-items: start;
+    gap: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  }
+  .gua__title {
+    font-size: clamp(2.2rem, 1.3rem + 3.9vw, 4.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+  }
+
+  /* the promise, selected: a tint, a hairline and four handles */
+  .pick {
+    position: relative;
+    isolation: isolate;
+    margin-top: 0.16em;
+    padding: 0.04em 0.16em 0.1em;
+    color: var(--c-ember-text);
+  }
+  .gua__title .pick {
+    display: block;
+    width: fit-content;
+  }
+  .pick__line {
+    display: block;
+    white-space: nowrap;
+  }
+  .pick::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in oklab, var(--c-ember) 13%, transparent);
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--c-ember) 60%, transparent);
+    transform-origin: left;
+  }
+  .pick__handles {
+    --s: 0.5rem;
+    --h: linear-gradient(var(--c-ember) 0 0) no-repeat;
+    position: absolute;
+    inset: calc(var(--s) / -2);
+    background:
+      var(--h) 0 0 / var(--s) var(--s),
+      var(--h) 100% 0 / var(--s) var(--s),
+      var(--h) 0 100% / var(--s) var(--s),
+      var(--h) 100% 100% / var(--s) var(--s);
+    pointer-events: none;
+  }
+
+  /* what backs it */
+  .gua__back {
+    display: grid;
+  }
+  .gua__item {
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--c-line-soft);
+  }
+  .gua__item:last-child {
+    padding-bottom: 0;
+  }
+  .gua__h {
+    color: var(--c-muted);
+    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .gua__h strong {
+    color: var(--c-ink-strong);
+    font-weight: 600;
+  }
+  .gua__p {
+    margin-top: 0.3rem;
+    color: var(--c-muted);
+    font-size: 1rem;
+  }
+  .gua__mail {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--c-ink-strong);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--c-ember);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.3em;
+  }
+  .gua__mail:hover {
+    text-decoration-thickness: 2.5px;
+  }
+  .gua__item--dial {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .dial {
+    flex: none;
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+  .dial path {
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  .dial__off {
+    stroke: var(--c-tan-500);
+  }
+  .dial__on {
+    stroke: var(--c-ember);
+  }
+  .dial__n {
+    fill: var(--c-ink-strong);
+    font-size: 23px;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+  }
+
+  @media (min-width: 64em) {
+    .gua {
+      grid-template-columns: minmax(0, 1fr) 23rem;
+      align-items: end;
+      column-gap: clamp(3rem, 1rem + 5vw, 6rem);
+    }
+  }
+
+  /* wide enough for the promise on one line */
+  @media (min-width: 80em) {
+    .gua__title {
+      font-size: 3.75rem;
+    }
+    .pick__line {
+      display: inline;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      .pick::before,
+      .pick__handles,
+      .dial__on {
+        /* longhands, as in AfterYouBuy: with the animation shorthand the built page did not animate */
+        animation-name: gua-in;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --gua;
+      }
+      .pick::before {
+        animation-name: gua-draw;
+        animation-range: entry 45% entry 85%;
+      }
+      .pick__handles {
+        animation-range: entry 80% entry 95%;
+      }
+      .dial__on {
+        animation-range: entry calc(55% + var(--i) * 1.6%) entry calc(60% + var(--i) * 1.6%);
+      }
+    }
+  }
+  @keyframes gua-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes gua-draw {
+    from {
+      transform: scaleX(0);
+    }
+  }
+</style>
