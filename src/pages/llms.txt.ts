@@ -29,7 +29,7 @@ Our before and after redesigns are concepts built from each store's public produ
 
 - [Home](${abs('/')}): what we do and how a product page audit works
 - [Before and afters](${abs('/case-studies')}): every product page redesign next to the live page, with each change and its reason
-- [Contact](${abs('/contact')}): send us a product page
+- [Contact](${abs('/contact')}): book a consultation, starting from one product page
 
 ## Blog
 

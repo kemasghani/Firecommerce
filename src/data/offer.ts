@@ -1,5 +1,5 @@
 /**
- * The product sold on the homepage: Claude skill files (.md) plus the full course, through a Polar checkout.
+ * The product sold on the homepage: Claude skill files (.md) plus the full playbook guide (automating a marketing team), through a Polar checkout.
  * Copy here only states what the owner told us.
  * Pricing: the product costs `price` ($199) in Polar. The promo code is a real Polar discount, and the countdown on the
  * page runs to `promo.endsAt`, which must equal that discount's `ends_at` in Polar: change both together. Never a
@@ -11,7 +11,7 @@ export const offer = {
   title: 'Rebuild your product pages with our Claude skills',
   includes: [
     { title: 'Claude skill files', body: '(.md)' },
-    { title: 'The full course', body: 'unlocked when you buy' },
+    { title: 'Full playbook guide', body: 'to automate your whole marketing team and bring in more money' },
   ],
   label: 'What you get',
   /** The product's price in Polar, in US dollars. */
@@ -45,7 +45,7 @@ export const offer = {
   },
   /** The Polar checkout link (https://buy.polar.sh/…). Empty: no buy button is shown. */
   checkout: 'https://buy.polar.sh/polar_cl_jkism1JTFK6NGHPWibMRs0YpTMlNdONk1C39t3wSzDW',
-  buy: 'Get the skills + course',
+  buy: 'Get the skills + playbook',
   /** the button while the code is on */
   buyPromo: 'Get it for $99',
   soon: 'Checkout opens soon',
@@ -56,12 +56,12 @@ export const offer = {
   thanks: {
     eyebrow: 'Payment received',
     title: 'Thank you. You are in.',
-    body: 'Polar has emailed your receipt. Your skill files and course access go to the same email address. Nothing there? Check spam, then write to us.',
+    body: 'Polar has emailed your receipt. Your skill files and the playbook guide go to the same email address. Nothing there? Check spam, then write to us.',
     home: 'Back to the homepage',
   },
   /**
-   * Under the hero: what happens from the buy button to the files and the course. Keep step 3 true to how delivery
-   * really works (today: we email the files and course access; when they are attached to the product in Polar,
+   * Under the hero: what happens from the buy button to the files and the playbook. Keep step 3 true to how delivery
+   * really works (today: we email the files and the playbook guide; when they are attached to the product in Polar,
    * say they are in the Polar customer portal and the email).
    */
   steps: {
@@ -71,11 +71,11 @@ export const offer = {
     items: [
       { scene: 'checkout', title: 'Open the checkout', body: 'The button opens Polar’s secure checkout.', promo: 'WELCOME99 is already filled in.' },
       { scene: 'pay', title: 'Pay once', body: 'Pay by card, in US dollars. Polar emails your receipt straight away.' },
-      { scene: 'inbox', title: 'Get the files and the course', body: 'The skill files and your course access go to the email you paid with.' },
-      { scene: 'claude', title: 'Load them into Claude', body: 'Add the .md skill files to Claude, then follow the course to run them on your own store.' },
+      { scene: 'inbox', title: 'Get the files and the playbook', body: 'The skill files and the full playbook guide go to the email you paid with.' },
+      { scene: 'claude', title: 'Load them into Claude', body: 'Add the .md skill files to Claude, then follow the playbook to automate your marketing team.' },
     ] as { scene: 'checkout' | 'pay' | 'inbox' | 'claude'; title: string; body: string; promo?: string }[],
     /** words inside the motion graphics (decorative; the step text says it all) */
-    art: { secure: 'Secure checkout', product: 'Skills + course', code: 'Code', total: 'Total', pay: 'Pay', paid: 'Paid', confirmed: 'Payment confirmed', receipt: 'Receipt', files: 'Skill files', course: 'Course', mail: 'Your files and course', claude: 'Claude' },
+    art: { secure: 'Secure checkout', product: 'Skills + playbook', code: 'Code', total: 'Total', pay: 'Pay', paid: 'Paid', confirmed: 'Payment confirmed', receipt: 'Receipt', files: 'Skill files', playbook: 'Playbook', mail: 'Your files and playbook', claude: 'Claude' },
   },
 };
 

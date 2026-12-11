@@ -3,7 +3,7 @@
  * After you buy: four steps from the secure checkout to the skills running in Claude (src/data/offer.ts `steps`).
  * Each step has a small screen with a motion graphic made of HTML and CSS (no video, no images):
  *   checkout: the secure checkout with the code typing in and the total dropping   pay: payment confirmed (no amount), receipt out
- *   inbox:    an envelope opening on the .md skill files and the course           claude: the files dropped into Claude
+ *   inbox:    an envelope opening on the .md skill files and the playbook         claude: the files dropped into Claude
  * Motion is scroll-driven: a scene builds as its card scrolls up the screen and runs back when you scroll back, so it
  * never plays by itself. Browsers without scroll-driven animations play it once when the card comes into view (the
  * script below). Reduced motion, or no script and no support: the final frame. Every scene is decorative
@@ -110,9 +110,9 @@ const promoOn = Date.parse(promo.endsAt) > Date.now();
                       <span class="logo-md"><Markdown /></span>
                       <span>{art.files}</span>
                     </div>
-                    <div class="pc item item--course k">
+                    <div class="pc item item--playbook k">
                       <span class="play"><svg viewBox="0 0 24 24"><path d="M9 7v10l8-5z" /></svg></span>
-                      <span>{art.course}</span>
+                      <span>{art.playbook}</span>
                     </div>
                     <span class="env__front" />
                   </div>
@@ -666,7 +666,7 @@ const promoOn = Date.parse(promo.endsAt) > Date.now();
     translate: -3.4em -5.6em;
     rotate: -7deg;
   }
-  .item--course {
+  .item--playbook {
     translate: 3.4em -5em;
     rotate: 6deg;
   }
@@ -832,8 +832,8 @@ const promoOn = Date.parse(promo.endsAt) > Date.now();
     .item--md {
       animation-name: ayb-out-md;
     }
-    .item--course {
-      animation-name: ayb-out-course;
+    .item--playbook {
+      animation-name: ayb-out-playbook;
     }
     /* 4. claude */
     .chat {
@@ -1044,7 +1044,7 @@ const promoOn = Date.parse(promo.endsAt) > Date.now();
       rotate: -7deg;
     }
   }
-  @keyframes ayb-out-course {
+  @keyframes ayb-out-playbook {
     0%,
     55% {
       translate: 1.2em 0.6em;

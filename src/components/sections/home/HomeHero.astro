@@ -1,6 +1,6 @@
 ---
 /**
- * Homepage hero, mobile first. The first screen sells the offer (src/data/offer.ts: Claude skills + course): the
+ * Homepage hero, mobile first. The first screen sells the offer (src/data/offer.ts: Claude skills + playbook guide): the
  * headline, then one quiet glass card (what is inside, the price and code, the buy button, the countdown), then the
  * film. From 64em the offer is a column on the left and the film fills the right. Below it, what happens after you buy (AfterYouBuy: four steps with motion graphics), then the product window (PdpStudio: the live page next to our redesign, per store) and a proof row of counted and
  * lab-measured numbers from src/data/work.ts.
@@ -248,6 +248,8 @@ const proof = [
   .buy {
     grid-area: buy;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    container: buy / inline-size;
     gap: 1.1rem;
     width: 100%;
     max-width: 30rem;
@@ -504,6 +506,36 @@ const proof = [
     }
     .buy__by {
       display: none;
+    }
+  }
+  /* a narrow card (360px phones): the price and the code ticket still share one line, smaller */
+  @container buy (inline-size < 22rem) {
+    .buy__deal {
+      gap: 0.5rem;
+    }
+    .buy__price {
+      gap: 0.4rem;
+    }
+    .buy__now {
+      font-size: 2rem;
+    }
+    .buy__was {
+      font-size: 0.875rem;
+    }
+    .buy__deal :global(.code) {
+      padding-left: 0.55rem;
+      font-size: 0.75rem;
+    }
+    .buy__foot {
+      gap: 0.35rem 0.6rem;
+      font-size: 0.6875rem;
+    }
+  }
+  /* very narrow (320px): the code ticket goes under the price */
+  @container buy (inline-size < 18rem) {
+    .buy__deal,
+    .buy__foot {
+      flex-wrap: wrap;
     }
   }
   /* short phones (an SE with Safari's bars): a 2:1 film, a two-line headline, no "what you get" line */

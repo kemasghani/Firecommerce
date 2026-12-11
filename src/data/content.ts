@@ -17,7 +17,7 @@ export const caseStudiesPage = {
   indexHeading: 'Product page redesigns',
   closing: {
     title: 'Want your product page in this list, with live numbers next time?',
-    cta: { label: 'Send us a product page', href: '/contact' } satisfies Link,
+    cta: { label: 'Book a consultation', href: '/contact' } satisfies Link,
   },
 };
 
@@ -29,7 +29,7 @@ export const caseStudyDetail = {
     'Redesign concept for a prospect, built on the store’s real product, copy and photos. Not launched, so there are no conversion or revenue numbers yet; every number on this page is a lab measurement.',
   closing: {
     body: 'Want the same treatment for your product page? Send it to us.',
-    cta: { label: 'Send us a product page', href: '/contact' } satisfies Link,
+    cta: { label: 'Book a consultation', href: '/contact' } satisfies Link,
   },
   moreHeading: 'More redesigns',
 };

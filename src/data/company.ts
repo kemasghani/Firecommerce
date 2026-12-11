@@ -191,7 +191,7 @@ export const privacy = {
   eyebrow: 'Legal',
   title: 'Privacy Policy',
   intro: 'This is a static website with one form, on the contact page: no accounts, no cookies, no advertising trackers, and anonymous usage statistics. Here is the short version of what that means for your data.',
-  updated: 'Latest update: December 10, 2026',
+  updated: 'Latest update: December 11, 2026',
   sections: [
     {
       id: 'owner',
@@ -237,11 +237,11 @@ export const privacy = {
     },
     {
       id: 'purchase',
-      title: 'When you buy the Claude skills and course',
+      title: 'When you buy the Claude skills and playbook guide',
       blocks: [
         {
           type: 'p',
-          text: 'The checkout is run by Polar (polar.sh), which takes the payment. We never see your card details. Polar shares your name, email address and what you bought with us so we can give you the files and the course, and it keeps its own records under its own privacy policy.',
+          text: 'The checkout is run by Polar (polar.sh), which takes the payment. We never see your card details. Polar shares your name, email address and what you bought with us so we can give you the files and the playbook guide, and it keeps its own records under its own privacy policy.',
         },
         { type: 'p', text: 'We use those details only to deliver what you bought, answer your questions about it and handle refunds.' },
       ],

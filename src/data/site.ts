@@ -42,9 +42,9 @@ export const mainNav: Link[] = [
 ];
 
 export const ctas = {
-  contact: { label: 'Send us a product page', href: '/contact' },
+  contact: { label: 'Book a consultation', href: '/contact' },
   /** Kept for the unpublished pages in src/pages/_*: every ask on the live site goes to /contact. */
-  proposal: { label: 'Send us a product page', href: '/contact' },
+  proposal: { label: 'Book a consultation', href: '/contact' },
 } satisfies Record<string, Link>;
 
 export const footerColumns: { title: string; links: Link[] }[] = [

@@ -5,10 +5,10 @@
 
 export const contactPage = {
   title: 'Contact | FireCommerce',
-  description: 'Send us one Shopify product page. We reply with where it loses shoppers and what we would change first.',
+  description: 'Book a consultation with FireCommerce. Start with one Shopify product page: we reply with where it loses shoppers and what we would change first.',
   eyebrow: 'Contact',
-  heading: 'Send us one product page',
-  body: 'Paste the page that matters most. We reply by email with where it loses shoppers and what we would change first.',
+  heading: 'Book a consultation',
+  body: 'Start with the product page that matters most. We reply by email with where it loses shoppers and what we would change first.',
   markets: 'For Shopify brands in the UAE, Australia, the Philippines and Malaysia.',
   orWrite: 'Or write to',
   mailSubject: 'Product page review',
