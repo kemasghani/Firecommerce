@@ -2,15 +2,15 @@
 /**
  * The guarantee, right under the offer (src/data/offer.ts `guarantee`): one sentence in big type with the promise itself
  * selected, the way we mark a spot on a page (a tinted box with four corner handles), then what backs it: ask for an
- * adjustment, and 24-hour support as a dial with a tick per hour.
- * Motion is scroll-driven, like AfterYouBuy: the selection draws and the hours light up as the section scrolls in. Browsers
+ * adjustment, and 24-hour support as a film of one day of answers (SupportFilm).
+ * The selection's motion is scroll-driven, like AfterYouBuy: it draws as the section scrolls in. Browsers
  * without scroll-driven animations and reduced motion get the final frame, so nothing is ever hidden.
  */
 import { offer } from '@/data/offer';
 import { site } from '@/data/site';
+import SupportFilm from './SupportFilm.astro';
 
 const g = offer.guarantee;
-const ticks = Array.from({ length: 24 }, (_, i) => i);
 ---
 
 <section class="container gua" id="guarantee" aria-labelledby="guarantee-title">
@@ -22,27 +22,16 @@ const ticks = Array.from({ length: 24 }, (_, i) => i);
       </h2>
     </div>
 
+    <div class="gua__film"><SupportFilm /></div>
+
     <div class="gua__back">
       <div class="gua__item">
         <h3 class="gua__h">{g.adjust.ask} <strong>{g.adjust.answer}</strong></h3>
         <a class="gua__mail" href={`mailto:${site.email}`} data-track="guarantee_email_click">{site.email}</a>
       </div>
-      <div class="gua__item gua__item--dial">
-        <svg class="dial" viewBox="0 0 96 96" width="96" height="96" aria-hidden="true" focusable="false">
-          {
-            ticks.map((i) => (
-              <g transform={`rotate(${i * 15} 48 48)`}>
-                <path class="dial__off" d="M48 4v9" />
-                <path class="dial__on" d="M48 4v9" style={`--i:${i}`} />
-              </g>
-            ))
-          }
-          <text class="dial__n" x="48" y="49" text-anchor="middle" dominant-baseline="central">24h</text>
-        </svg>
-        <div>
-          <h3 class="gua__h"><strong>{g.support.title}</strong></h3>
-          <p class="gua__p">{g.support.body}</p>
-        </div>
+      <div class="gua__item">
+        <h3 class="gua__h"><strong>{g.support.title}</strong></h3>
+        <p class="gua__p">{g.support.body}</p>
       </div>
     </div>
 </section>
@@ -145,45 +134,35 @@ const ticks = Array.from({ length: 24 }, (_, i) => i);
   .gua__mail:hover {
     text-decoration-thickness: 2.5px;
   }
-  .gua__item--dial {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-  }
-  .dial {
-    flex: none;
-    width: 5.5rem;
-    height: 5.5rem;
-  }
-  .dial path {
-    stroke-width: 2.5;
-    stroke-linecap: round;
-  }
-  .dial__off {
-    stroke: var(--c-tan-500);
-  }
-  .dial__on {
-    stroke: var(--c-ember);
-  }
-  .dial__n {
-    fill: var(--c-ink-strong);
-    font-size: 23px;
-    font-weight: 600;
-    letter-spacing: -0.04em;
+  .gua__film {
+    width: 100%;
+    max-width: 30rem;
   }
 
   @media (min-width: 64em) {
     .gua {
-      grid-template-columns: minmax(0, 1fr) 23rem;
-      align-items: end;
+      grid-template: 'say film' auto 'back film' 1fr / minmax(0, 1fr) minmax(0, 26rem);
       column-gap: clamp(3rem, 1rem + 5vw, 6rem);
+    }
+    .gua__say {
+      grid-area: say;
+    }
+    .gua__title {
+      font-size: 3.25rem;
+    }
+    .gua__film {
+      grid-area: film;
+    }
+    .gua__back {
+      grid-area: back;
+      align-self: end;
     }
   }
 
   /* wide enough for the promise on one line */
   @media (min-width: 80em) {
     .gua__title {
-      font-size: 3.75rem;
+      font-size: clamp(3.4rem, 0.6rem + 3.5vw, 3.75rem);
     }
     .pick__line {
       display: inline;
@@ -193,8 +172,7 @@ const ticks = Array.from({ length: 24 }, (_, i) => i);
   @media (prefers-reduced-motion: no-preference) {
     @supports ((animation-timeline: view()) and (animation-range: entry)) {
       .pick::before,
-      .pick__handles,
-      .dial__on {
+      .pick__handles {
         /* longhands, as in AfterYouBuy: with the animation shorthand the built page did not animate */
         animation-name: gua-in;
         animation-duration: auto;
@@ -208,9 +186,6 @@ const ticks = Array.from({ length: 24 }, (_, i) => i);
       }
       .pick__handles {
         animation-range: entry 80% entry 95%;
-      }
-      .dial__on {
-        animation-range: entry calc(55% + var(--i) * 1.6%) entry calc(60% + var(--i) * 1.6%);
       }
     }
   }

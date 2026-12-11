@@ -1,0 +1,124 @@
+---
+/**
+ * One day of support as a 14-second loop (made with HyperFrames): the sky and a 24-tick dial go round a whole day while
+ * one chat keeps getting its answers. The messages are examples, and the caption says so; no response time is claimed.
+ * Like the hero film it is a picture, not a player: muted, no controls, the video downloads only when it is about to be
+ * seen, plays only on screen, and reduced motion or Save-Data keep the still poster. WCAG 2.2.2: a keyboard toggle,
+ * invisible until it has focus, pauses it.
+ */
+import { offer } from '@/data/offer';
+
+const film = offer.guarantee.support.film;
+---
+
+<figure class="sfilm" data-support-film data-sm={film.src.sm} data-lg={film.src.lg}>
+  <div class="sfilm__screen">
+    <img class="sfilm__media" src={film.poster} alt={film.label} width="800" height="800" loading="lazy" decoding="async" />
+    <video class="sfilm__media sfilm__video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+    <button class="sfilm__toggle" type="button">Pause animation</button>
+  </div>
+  <figcaption class="sfilm__cap">{film.caption}</figcaption>
+</figure>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-support-film]');
+  const video = root?.querySelector('video');
+  const toggle = root?.querySelector('button');
+  if (root && video && toggle) {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || conn?.saveData) {
+      toggle.hidden = true;
+    } else {
+      let userPaused = false;
+      let onScreen = false;
+      video.disableRemotePlayback = true;
+      const sync = () => {
+        if (!userPaused && onScreen && !document.hidden) {
+          if (!video.src) video.src = (root.clientWidth * devicePixelRatio > 800 ? root.dataset.lg : root.dataset.sm) ?? '';
+          video.play().catch(() => {});
+        } else if (!video.paused) {
+          video.pause();
+        }
+      };
+      video.addEventListener('playing', () => (root.dataset.playing = ''), { once: true });
+      toggle.addEventListener('click', () => {
+        userPaused = !userPaused;
+        toggle.textContent = userPaused ? 'Play animation' : 'Pause animation';
+        sync();
+      });
+      new IntersectionObserver(
+        ([e]) => {
+          onScreen = !!e?.isIntersecting;
+          sync();
+        },
+        { threshold: 0.2 },
+      ).observe(root);
+      document.addEventListener('visibilitychange', sync);
+    }
+  }
+</script>
+
+<style>
+  .sfilm {
+    margin: 0;
+  }
+  .sfilm__screen {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    background: var(--c-night);
+    box-shadow:
+      0 0 0 1px var(--c-line-soft),
+      0 2.5rem 5rem -2.5rem rgb(21 22 27 / 0.45);
+  }
+  .sfilm__media {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .sfilm__video {
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-out);
+  }
+  .sfilm[data-playing] .sfilm__video {
+    opacity: 1;
+  }
+  .sfilm__toggle {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--c-night-2);
+    color: var(--c-night-ink);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    clip-path: inset(50%);
+    opacity: 0;
+  }
+  .sfilm__toggle:focus-visible {
+    clip-path: none;
+    opacity: 1;
+    outline: 2px solid var(--c-ember);
+    outline-offset: 2px;
+  }
+  .sfilm__cap {
+    margin-top: 0.9rem;
+    color: var(--c-muted);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sfilm__video {
+      display: none;
+    }
+  }
+</style>

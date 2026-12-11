@@ -63,7 +63,18 @@ export const offer = {
     /** two lines on phones, one on wide screens, so the selection always hugs the words */
     promise: ['exactly the way', 'you want it.'],
     adjust: { ask: 'Need an adjustment?', answer: 'Just tell us.' },
-    support: { title: '24-hour support', body: 'Day or night, we are here to help.' },
+    support: {
+      title: '24-hour support',
+      body: 'Day or night, we are here to help.',
+      /** SupportFilm.astro: a HyperFrames loop, one day of answers. The chat is an example, so the caption says so. */
+      film: {
+        src: { sm: '/video/support-day-720.mp4', lg: '/video/support-day-1080.mp4' },
+        poster: '/video/support-day.webp',
+        label:
+          'Animation: a 24-hour clock goes round from night to day and back while a support chat keeps getting answers. At 02:14 someone asks "Is anyone up this late?" and the reply is "We are. What do you need?"',
+        caption: 'One day of support. Example messages.',
+      },
+    },
     /** the line in the offer card */
     card: { lead: 'Guaranteed:', body: 'exactly the page you want' },
   },
