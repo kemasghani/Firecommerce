@@ -10,9 +10,9 @@
 export const offer = {
   title: 'Rebuild your product pages with our Claude skills',
   includes: [
-    { title: 'Claude skill files', body: '(.md)' },
-    { title: 'Full playbook guide', body: 'to automate your whole marketing team and bring in more money' },
-  ],
+    { mark: 'claude', title: 'Claude skill files', body: '(.md)' },
+    { mark: 'playbook', title: 'Full playbook guide', body: 'to automate your whole marketing team and bring in more money' },
+  ] as { mark: 'claude' | 'playbook'; title: string; body: string }[],
   label: 'What you get',
   /** The product's price in Polar, in US dollars. */
   price: 199,
