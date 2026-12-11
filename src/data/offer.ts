@@ -64,14 +64,14 @@ export const offer = {
     promise: ['exactly the way', 'you want it.'],
     adjust: { ask: 'Need an adjustment?', answer: 'Just tell us.' },
     support: {
-      title: '24-hour support',
+      title: '24/7 customer support',
       body: 'Day or night, we are here to help.',
-      /** SupportFilm.astro: a HyperFrames loop, one day of answers. The chat is illustrative: never present it as a real customer's. */
+      /** SupportFilm.astro: a HyperFrames loop, one day of requests getting done. The chat is illustrative: never present it as a real customer's. */
       film: {
-        src: { sm: '/video/support-day-720.mp4', lg: '/video/support-day-1080.mp4' },
-        poster: '/video/support-day.webp',
+        src: { sm: '/video/support-247-720.mp4', lg: '/video/support-247-1080.mp4' },
+        poster: '/video/support-247.webp',
         label:
-          'Animation: a 24-hour clock goes round from night to day and back while a support chat keeps getting answers. At 02:14 someone asks "Is anyone up this late?" and the reply is "We are. What do you need?"',
+          'Animation: customer support, 24/7. Our flame, wearing a headset, answers requests through a whole day and makes each change on the page: the button moves up, the photo gets bigger, the title fits on one line. At 02:14 someone writes "Still there? It’s 2 am." and the reply is "Always here. What’s next?"',
         caption: 'One day of support.',
       },
     },

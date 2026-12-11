@@ -1,7 +1,7 @@
 ---
 /**
- * One day of support as a 14-second loop (made with HyperFrames): the sky and a 24-tick dial go round a whole day while
- * one chat keeps getting its answers. The messages are illustrative; no response time is claimed.
+ * Customer support, 24/7, as a 16-second loop (made with HyperFrames): our flame in a headset answers requests through a
+ * whole day and makes each change on the page. The requests are illustrative; no response time is claimed.
  * Like the hero film it is a picture, not a player: muted, no controls, the video downloads only when it is about to be
  * seen, plays only on screen, and reduced motion or Save-Data keep the still poster. WCAG 2.2.2: a keyboard toggle,
  * invisible until it has focus, pauses it.
@@ -67,7 +67,6 @@ const film = offer.guarantee.support.film;
     aspect-ratio: 1;
     overflow: hidden;
     border-radius: clamp(1.25rem, 1rem + 1vw, 1.75rem);
-    background: var(--c-night);
     box-shadow:
       0 0 0 1px var(--c-line-soft),
       0 2.5rem 5rem -2.5rem rgb(21 22 27 / 0.45);
@@ -86,6 +85,11 @@ const film = offer.guarantee.support.film;
   }
   .sfilm[data-playing] .sfilm__video {
     opacity: 1;
+  }
+  /* once the film covers it, the night poster goes, or it shows as a dark hairline round the corners by day */
+  .sfilm[data-playing] img {
+    opacity: 0;
+    transition: opacity 0s 0.5s;
   }
   .sfilm__toggle {
     position: absolute;
