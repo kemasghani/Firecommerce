@@ -1,0 +1,75 @@
+---
+/**
+ * The guarantee as a seal beside the headline: a night disc with a fine scalloped edge (24 lobes, one per hour of
+ * support, like the dial in Guarantee.astro), one ember hairline, a tick and the word. Links to the full promise.
+ * HomeHero places it: right of the headline on phones, on the offer card's corner from 64em.
+ */
+import { offer } from '@/data/offer';
+
+const g = offer.guarantee;
+// the scalloped edge, drawn at build time in a 96 x 96 box
+const edge =
+  Array.from({ length: 240 }, (_, i) => {
+    const a = (i / 240) * 2 * Math.PI;
+    const r = 46 + 1.1 * Math.cos(24 * a);
+    return `${i ? 'L' : 'M'}${(48 + r * Math.cos(a)).toFixed(2)} ${(48 + r * Math.sin(a)).toFixed(2)}`;
+  }).join('') + 'Z';
+---
+
+<a class="seal" href="#guarantee">
+  <svg viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+    <path class="seal__edge" d={edge}></path>
+    <circle class="seal__ring" cx="48" cy="48" r="41"></circle>
+    <path class="seal__tick" d="m39.5 36.5 6 6 11.5-12.5"></path>
+    <text class="seal__word" x="48" y="62" text-anchor="middle">{g.eyebrow}</text>
+  </svg>
+  <span class="visually-hidden">{g.card.lead} {g.card.body}</span>
+</a>
+
+<style>
+  .seal {
+    display: block;
+    width: var(--seal, 5.5rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    filter: drop-shadow(0 0.6rem 0.9rem color-mix(in oklab, var(--c-night) 30%, transparent));
+  }
+  .seal:focus-visible {
+    border-radius: 50%;
+  }
+  .seal svg {
+    width: 100%;
+    height: 100%;
+  }
+  .seal__edge {
+    fill: var(--c-night);
+    transform-origin: 48px 48px;
+  }
+  .seal__ring {
+    fill: none;
+    stroke: var(--c-ember);
+    stroke-width: 0.75;
+    opacity: 0.7;
+  }
+  .seal__tick {
+    fill: none;
+    stroke: var(--c-ember);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .seal__word {
+    fill: var(--c-night-ink);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .seal__edge {
+      transition: transform 0.6s var(--ease-out);
+    }
+    .seal:hover .seal__edge {
+      transform: rotate(30deg);
+    }
+  }
+</style>

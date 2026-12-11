@@ -18,6 +18,7 @@ import buyer1 from '@/assets/trust/buyer-1.jpg';
 import buyer2 from '@/assets/trust/buyer-2.jpg';
 import buyer3 from '@/assets/trust/buyer-3.jpg';
 import Guarantee from './Guarantee.astro';
+import GuaranteeSeal from './GuaranteeSeal.astro';
 import AfterYouBuy from './AfterYouBuy.astro';
 import PdpStudio from './PdpStudio.astro';
 import { portfolio } from '@/data/work';
@@ -49,6 +50,8 @@ const proof = [
 
   <div class="container hero__grid">
     <h1 id="hero-title" class="h1 hero__title">{offer.title}</h1>
+
+    <div class="hero__seal"><GuaranteeSeal /></div>
 
     <p class="trust">
       <span class="trust__faces" aria-hidden="true">
@@ -223,6 +226,20 @@ const proof = [
     grid-area: title;
     max-width: 18ch;
     font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.4rem);
+  }
+  /* the guarantee seal: beside the headline on phones and tablets, flush with the offer card's right edge */
+  .hero__seal {
+    --seal: clamp(5rem, 22vw, 6.5rem);
+    grid-area: title;
+    z-index: 2;
+    align-self: center;
+    margin-left: calc(min(100%, 34rem) - var(--seal));
+  }
+  /* no room next to the headline on the narrowest and shortest phones: the card's guarantee line says it there */
+  @media (max-width: 21.99em), (max-width: 63.99em) and (max-height: 37.5em) {
+    .hero__seal {
+      display: none;
+    }
   }
   /* the buyers line: three real buyers' faces overlapping, then the count */
   .trust {
@@ -611,6 +628,9 @@ const proof = [
     .buy__by {
       display: none;
     }
+    .buy__gua {
+      font-size: 0.875rem;
+    }
   }
   /* a narrow card (360px phones): the price and the code ticket still share one line, smaller */
   @container buy (inline-size < 22rem) {
@@ -633,6 +653,9 @@ const proof = [
     .buy__foot {
       gap: 0.35rem 0.6rem;
       font-size: 0.6875rem;
+    }
+    .buy__gua {
+      font-size: 0.8125rem;
     }
   }
   /* very narrow (320px): the code ticket goes under the price */
@@ -671,6 +694,21 @@ const proof = [
     }
     .hero__film {
       margin: 0;
+    }
+    /* on the offer card's top right corner */
+    .hero__seal {
+      --seal: 5.75rem;
+      grid-area: buy;
+      align-self: start;
+      margin-top: -1.6rem;
+      margin-left: calc(min(100%, 30rem) - var(--seal) / 2);
+    }
+  }
+  /* small laptops: the film sits close, so the seal keeps more of itself on the card */
+  @media (min-width: 64em) and (max-width: 79.99em) {
+    .hero__seal {
+      margin-top: -1rem;
+      margin-left: calc(min(100%, 30rem) - var(--seal) + 1.5rem);
     }
   }
   .hero__studio {
