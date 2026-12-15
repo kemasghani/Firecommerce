@@ -2,6 +2,8 @@
 /** One PDP redesign as a case study: live page vs our redesign, every change and why, lab numbers. */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Media from '@/components/ui/Media.astro';
+import CompareSlider from '@/components/ui/CompareSlider.astro';
+import { tilesOf } from '@/data/pdp/tiles';
 import Button from '@/components/ui/Button.astro';
 import Icon from '@/components/ui/Icon.astro';
 import Breadcrumbs from '@/components/content/Breadcrumbs.astro';
@@ -23,6 +25,7 @@ const { w } = Astro.props;
 const title = `${w.brand}: the ${w.product} product page, redesigned`;
 const more = nextWork(w);
 const problems = w.changes.slice(0, 4);
+const host = new URL(w.storeUrl).hostname;
 
 const crumbs = [
   { label: 'Home', href: '/' },
@@ -85,6 +88,23 @@ const brandVars = `--b-deep:${w.colors.deep};--b-ink:${w.colors.deepInk};--b-tin
     </div>
   </section>
 
+  <section class="section pages" aria-labelledby="pages-title">
+    <div class="container">
+      <h2 id="pages-title" class="h2">{copy.pages.title}</h2>
+      <p class="lead pages__note">{copy.pages.note}</p>
+      <div class="pages__grid">
+        <figure class="pages__phone">
+          <CompareSlider before={tilesOf(w.slug, 'before-mobile-full')} after={tilesOf(w.slug, 'after-mobile-full')} subject={`${w.brand} product page on a phone`} />
+          <figcaption>{copy.pages.mobile}</figcaption>
+        </figure>
+        <figure class="pages__desk">
+          <CompareSlider before={tilesOf(w.slug, 'before-desktop-full')} after={tilesOf(w.slug, 'after-desktop-full')} subject={`${w.brand} product page on desktop`} device="browser" url={host} />
+          <figcaption>{copy.pages.desktop}</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
   <div class="section story" id="story">
     <div class="container container--narrow story__inner">
       <section class="story__block">
@@ -106,17 +126,6 @@ const brandVars = `--b-deep:${w.colors.deep};--b-ink:${w.colors.deepInk};--b-tin
           }
         </ul>
       </section>
-    </div>
-
-    <div class="container desk">
-      <figure>
-        <Media src={w.shots['before-desktop-fold']} alt={`${w.brand} product page today, desktop first screen`} ratio="1440 / 900" width={900} sizes="(min-width: 1100px) 34rem, 92vw" />
-        <figcaption>Before: the live store, desktop</figcaption>
-      </figure>
-      <figure>
-        <Media src={w.shots['after-desktop-fold']} alt={`${w.brand} product page after our redesign, desktop first screen`} ratio="1440 / 900" width={900} sizes="(min-width: 1100px) 34rem, 92vw" />
-        <figcaption>After: our redesign, desktop</figcaption>
-      </figure>
     </div>
 
     <div class="container container--narrow story__inner">
@@ -256,11 +265,6 @@ const brandVars = `--b-deep:${w.colors.deep};--b-ink:${w.colors.deepInk};--b-tin
     border-color: var(--b-deep);
   }
   .hero__phones figcaption,
-  .desk figcaption {
-    font-size: var(--fs-small);
-    font-weight: 600;
-    color: var(--c-ink-strong);
-  }
   @media (min-width: 56em) {
     .hero__inner {
       grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
@@ -326,23 +330,40 @@ const brandVars = `--b-deep:${w.colors.deep};--b-ink:${w.colors.deepInk};--b-tin
   .story__problems span {
     color: var(--c-body);
   }
-  .desk {
-    display: grid;
-    gap: 1.5rem;
-    margin-block: clamp(2.5rem, 2rem + 2vw, 4rem);
+  .pages__note {
+    margin-block: 0.75rem 2rem;
+    max-width: 40rem;
   }
-  .desk figure {
+  .pages__grid {
     display: grid;
-    gap: 0.6rem;
+    gap: 2.5rem;
+    align-items: start;
   }
-  .desk :global(.media) {
-    border-radius: 0.75rem;
-    border: 1px solid var(--c-line);
+  .pages figure {
+    display: grid;
+    justify-items: center;
+    gap: 0.85rem;
+    margin: 0;
+  }
+  .pages figcaption {
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--c-ink-strong);
+  }
+  .pages :global(.cmp--browser) {
+    border-color: var(--c-line);
     box-shadow: var(--shadow-soft);
   }
+  /* phones get the phone frame; the desktop page needs room, so its browser frame starts on tablets */
+  .pages .pages__desk {
+    display: none;
+  }
   @media (min-width: 52em) {
-    .desk {
-      grid-template-columns: 1fr 1fr;
+    .pages__grid {
+      grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    }
+    .pages .pages__desk {
+      display: grid;
     }
   }
   .story__steps {

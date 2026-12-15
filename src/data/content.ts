@@ -32,6 +32,13 @@ export const caseStudyDetail = {
     cta: { label: 'Book a consultation', href: '/contact/' } satisfies Link,
   },
   moreHeading: 'More redesigns',
+  /** The two full-length pages, live and ours, in a phone and a browser frame. */
+  pages: {
+    title: 'The whole page, before and after',
+    note: 'Scroll inside each frame. Drag the divider to compare the live page with ours.',
+    mobile: 'Mobile',
+    desktop: 'Desktop',
+  },
 };
 
 /* -------------------------------------------------------------- podcast */

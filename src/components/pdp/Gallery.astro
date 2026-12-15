@@ -133,6 +133,15 @@ const ratio = `${Math.round(r * 1000)} / 1000`;
     background: none;
     cursor: zoom-in;
   }
+  /* phones and tablets: the photo takes at most 40% of the screen height, whole (never cropped), centred on
+     the store's surface colour, so the title, price and buy button stay in the first screen */
+  .gal__open :global(.media) {
+    height: 40vh;
+    height: 40svh;
+  }
+  .gal__open :global(.media .media__img) {
+    object-fit: contain;
+  }
   .gal__zoom {
     position: absolute;
     right: 0.85rem;
@@ -237,6 +246,13 @@ const ratio = `${Math.round(r * 1000)} / 1000`;
   }
 
   @media (min-width: 64em) {
+    /* desktop: the photo fills its column at the track's ratio again */
+    .gal__open :global(.media) {
+      height: auto;
+    }
+    .gal__open :global(.media .media__img) {
+      object-fit: cover;
+    }
     .gal {
       grid-template-columns: 5.25rem minmax(0, 1fr);
       gap: 1rem;

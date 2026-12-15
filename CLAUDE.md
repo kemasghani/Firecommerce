@@ -88,6 +88,7 @@ link with the code filled in; ×, Esc or a tap outside closes it), then the guar
     - Every store has one `signature` module (eventPlanner, fitCheck, dossier, lookbook, giftNote, nutrition) in `src/components/pdp/signature/`. It renders right after the first module.
     - CSS is mobile first: base styles target 390px, then `min-width` queries at 40em, 52em and 64em. Touch targets are at least 44px.
     - Header (`StoreChrome`): the store's real logo (`src/assets/pdp/<slug>/logo.png`, from its own header, via `logoOf()` in `src/data/pdp/logo.ts`) in one sticky row of fixed height `--sc-h`; other sticky parts sit under it. Stores whose live header is text only show `brand.wordmark`.
+    - Below 64em the gallery photo is at most 40% of the screen height (`40svh`), whole (`object-fit: contain`) on the store's surface colour.
     - On phones the product title is always one line (size from its length and the direction's `--title-k`).
     - `product.siblings`: sibling products picked like an option (flavours, colourways sold as separate products), real store products only.
     - Images and screenshots live in `src/assets/pdp/<slug>/`. Product images are numbered `img-N`: 1–99 for this product's photos, 101+ for the store's other products (cross-sell, UGC), and 201+ for graphics we designed from the store's own photos and data (`designed: true`). Screenshots are `before-*`/`after-*.jpg`. No placeholders: the types require a real image everywhere.
