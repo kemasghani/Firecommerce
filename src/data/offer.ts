@@ -70,6 +70,9 @@ export const offer = {
       film: {
         src: { sm: '/video/support-247-720.mp4', lg: '/video/support-247-1080.mp4' },
         poster: '/video/support-247.webp',
+        /** For VideoObject structured data: first published (git), length. */
+        published: '2026-12-11',
+        seconds: 16,
         label:
           'Animation: customer support, 24/7. Our flame, wearing a headset, answers requests through a whole day and makes each change on the page: the button moves up, the photo gets bigger, the title fits on one line. At 02:14 someone writes "Still there? It’s 2 am." and the reply is "Always here. What’s next?"',
         caption: 'One day of support.',

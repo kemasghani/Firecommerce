@@ -6,12 +6,29 @@ import PdpIntel from '@/components/sections/home/PdpIntel.astro';
 import PdpSteps from '@/components/sections/home/PdpSteps.astro';
 import Results from '@/components/sections/home/Results.astro';
 import CtaBand from '@/components/sections/CtaBand.astro';
-import { offerSeo } from '@/data/offer';
-import { productJsonLd, websiteJsonLd } from '@/components/content/utils';
+import { execSync } from 'node:child_process';
+import { offer, offerSeo } from '@/data/offer';
+import { film } from '@/data/home';
+import { productJsonLd, videoJsonLd, webPageJsonLd, websiteJsonLd } from '@/components/content/utils';
 
 /** The share image (src/pages/og.png.ts): the offer, drawn at build time. */
 const image = '/og.png';
-const jsonLd = [websiteJsonLd(), productJsonLd(image)];
+/** When the homepage last changed: the last commit that touched its sources (build date if git is unavailable). */
+const modified = (() => {
+  try {
+    return execSync('git log -1 --format=%cs -- src/pages/index.astro src/components/sections/home src/data', { encoding: 'utf8' }).trim() || new Date().toISOString().slice(0, 10);
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+})();
+const support = offer.guarantee.support.film;
+const jsonLd = [
+  websiteJsonLd(),
+  webPageJsonLd({ url: '/', name: offerSeo.title, description: offerSeo.description, modified }),
+  productJsonLd(image),
+  videoJsonLd({ name: 'How FireCommerce rebuilds a Shopify product page', description: film.label, poster: film.poster, src: film.src.lg, published: film.published, seconds: film.seconds }),
+  videoJsonLd({ name: 'FireCommerce customer support, 24/7', description: support.label, poster: support.poster, src: support.src.lg, published: support.published, seconds: support.seconds }),
+];
 ---
 
 <!--

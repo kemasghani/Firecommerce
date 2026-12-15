@@ -127,6 +127,35 @@ export function productJsonLd(image: string) {
   };
 }
 
+/** A film on the page as a schema.org VideoObject, so search and AI answers can describe and cite it. */
+export function videoJsonLd(v: { name: string; description: string; poster: string; src: string; published: string; seconds: number }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: v.name,
+    description: v.description,
+    thumbnailUrl: absUrl(v.poster),
+    contentUrl: absUrl(v.src),
+    uploadDate: v.published,
+    duration: `PT${Math.round(v.seconds)}S`,
+    publisher: publisherJsonLd(),
+  };
+}
+
+/** A page as a schema.org WebPage with the date its content last changed (a freshness signal). */
+export function webPageJsonLd(p: { url: string; name: string; description: string; modified: string }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    url: absUrl(p.url),
+    name: p.name,
+    description: p.description,
+    inLanguage: 'en',
+    dateModified: p.modified,
+    isPartOf: { '@type': 'WebSite', name: site.name, url: site.url },
+  };
+}
+
 /** The site itself, for the homepage (lets search engines show the site name). */
 export function websiteJsonLd() {
   return {
