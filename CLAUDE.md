@@ -19,7 +19,8 @@ splitbase.com.
   that outlives its timer: fake urgency is misleading under Australian Consumer Law and in the other markets. After
   `endsAt` the page shows $199 and no code without a rebuild. Buying is described in the privacy policy.
 - The 20 brands are prospects, not clients. Anything that shows them carries `workDisclaimer` (`src/data/site.ts`),
-  and every `/pdp-revamp/<slug>/` page opens with the concept bar ("Not the official … store") above the store header.
+  and every `/pdp-revamp/<slug>/` page says it is a mockup in its tab title ("redesign mockup") and its footer (not a client,
+  not commissioned or endorsed). There is no concept bar on top: the owner states it is our redesign in the ads that link there.
 - No testimonials, client logos, revenue or conversion claims until they are real. The one exception the owner supplied:
   the hero's trust line (`offer.trust`: 200,000+ buyers of the brand's offline products, with three real buyers' photos
   in `src/assets/trust/`, shown with their consent). Keep it only while that stays true.

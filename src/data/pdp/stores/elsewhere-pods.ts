@@ -36,7 +36,7 @@ const elsewherePods: PdpRevamp = {
     radius: 'soft',
     wordmark: 'elsewhere',
     wordmarkStyle: 'sans',
-    announcement: { text: '2026 Good Design Australia award winner for Engineering Design · Now on display at Bunnings', verified: true, source: 'Announcement bars' },
+    announcement: { text: '2026 Good Design Australia winner · Engineering Design · Now on display at Bunnings', verified: true, source: 'Announcement bars' },
     nav: ['Products', 'Inspiration', 'Eco-Resorts', 'Flexible Payment'],
     art: { direction: 'studio', deep: '#2b2621', deepInk: '#f6f3ef', tint: '#ece4d9' },
   },

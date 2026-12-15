@@ -63,7 +63,7 @@ const glassSlipper: PdpRevamp = {
     wordmark: 'Glass Slipper Formals',
     wordmarkStyle: 'serif',
     art: { direction: 'couture', deep: '#4a1733', deepInk: '#fdf7f8', tint: '#f6e9ee' },
-    announcement: { text: 'Tell us your wear date: we confirm timing before your gown ships', verified: true, source: '/policies/shipping-policy' },
+    announcement: { text: 'We confirm timing before your gown ships · Tell us your wear date', verified: true, source: '/policies/shipping-policy' },
     nav: ['Prom', 'Pageant', 'Bridal & evening', 'Designers'],
   },
   product: {

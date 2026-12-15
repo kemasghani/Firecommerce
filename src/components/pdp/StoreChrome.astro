@@ -1,6 +1,7 @@
 ---
 /**
- * Store header for the after-PDP: announcement bar (scrolls away), then one quiet sticky row that keeps the
+ * Store header for the after-PDP: announcement bar (always one line, scrolls away; on phones only its first
+ * " · " part shows, the rest stays in the DOM for screen readers and find-in-page), then one quiet sticky row that keeps the
  * store's logo on screen the whole way down: menu | logo | bag on phones, nav | logo | icons on desktop.
  * Its height never changes (no layout shift); once the page moves, a hairline and soft shadow fade in and the
  * logo settles a touch smaller, driven by a CSS scroll timeline (no JS). Purely presentational (a mockup of the
@@ -8,7 +9,6 @@
  */
 import { Image } from 'astro:assets';
 import Icon from '@/components/ui/Icon.astro';
-import FactText from './FactText.astro';
 import type { Brand } from '@/data/pdp/types';
 import { logoHeight } from '@/data/pdp/logo';
 interface Props {
@@ -20,12 +20,19 @@ const { brand, crumbs, logo } = Astro.props;
 // Luxury and editorial directions put the logo in the middle (boutique masthead); the rest lead with it.
 const centred = ['couture', 'vault', 'editorial', 'patisserie', 'studio'].includes(brand.art.direction);
 const h = logo ? logoHeight(logo) : 0;
+const annParts = brand.announcement ? brand.announcement.text.split(' · ') : [];
 ---
 
 {
   brand.announcement && (
     <p class="sc-ann">
-      <FactText fact={brand.announcement} />
+      {annParts.map((part, i) => (
+        <span class:list={['sc-ann__part', { 'sc-ann__more': i > 0 }]}>
+          {i > 0 && <span aria-hidden="true"> · </span>}
+          {part}
+        </span>
+      ))}
+      {!brand.announcement.verified && <span class="pdp-unv" title="Proposed copy: confirm with the store before launch">*</span>}
     </p>
   )
 }
@@ -59,18 +66,40 @@ const h = logo ? logoHeight(logo) : 0;
 
 <style>
   /* phones: a fixed two-line box, so a web-font swap that rewraps the text never shifts the page (CLS) */
+  /* one line at every width: nowrap + ellipsis as the backstop (the full text stays in the DOM) */
   .sc-ann {
-    display: grid;
-    place-content: center;
-    min-height: calc(2lh + 1.2rem);
     line-height: 1.45;
     padding: 0.6rem 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     background: var(--pdp-deep);
     color: var(--pdp-deep-ink);
     text-align: center;
-    font-size: 0.78rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.03em;
+  }
+  /* phones: the first part only; the others are visually hidden, not removed */
+  .sc-ann__more {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  @media (min-width: 40em) {
+    .sc-ann {
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+    }
+    .sc-ann__more {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
   }
   .sc-ann :global(.pdp-unv) {
     color: #fbbf24;
@@ -176,9 +205,6 @@ const h = logo ? logoHeight(logo) : 0;
     display: none;
   }
   @media (min-width: 64em) {
-    .sc-ann {
-      min-height: 0;
-    }
     /* desktop: logo | nav | icons in one row; masthead directions: nav | logo | icons */
     .sc__bar {
       grid-template-columns: auto minmax(0, 1fr) auto;

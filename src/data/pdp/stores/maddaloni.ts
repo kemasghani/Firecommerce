@@ -38,7 +38,7 @@ const maddaloni: PdpRevamp = {
     wordmark: 'Maddaloni Jewelers',
     wordmarkStyle: 'serif',
     art: { direction: 'vault', deep: '#1c1813', deepInk: '#faf9f7', tint: '#efeae1' },
-    announcement: { text: 'Watch questions? Call our Huntington store: 631-499-8800', verified: true, source: 'PDP announcement bar + footer' },
+    announcement: { text: 'Watch questions? Call 631-499-8800 · Our Huntington store', verified: true, source: 'PDP announcement bar + footer' },
     nav: ['Engagement', 'Jewelry', 'Watches', 'Watch winders'],
   },
   product: {
