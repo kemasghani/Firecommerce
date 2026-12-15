@@ -66,6 +66,8 @@ const structured = organization ? [org, ...extra] : extra;
 <link rel="canonical" href={canonical} />
 {organization && <link rel="alternate" type="application/rss+xml" title={blogHub.feedTitle} href={blogHub.feedPath} />}
 {noindex && <meta name="robots" content="noindex, nofollow" />}
+<!-- Bing Webmaster Tools ownership (Google is verified by a DNS TXT record) -->
+<meta name="msvalidate.01" content="57FAE6C80C136F707D28A73718FC439A" />
 
 {fonts.map((v, i) => <Font cssVariable={v} preload={i === 0 ? preload : false} />)}
 
