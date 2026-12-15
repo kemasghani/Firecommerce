@@ -9,7 +9,7 @@ import type { Link } from './site';
 export const caseStudiesPage = {
   title: 'Product Page Redesigns, Before and After | FireCommerce',
   description:
-    'Shopify product pages rebuilt for conversion: the live page, our redesign, every change and the reason for it.',
+    'Shopify product pages rebuilt for conversion: the live page next to our redesign, every change and the reason for it. Independent concepts, not client work.',
   eyebrow: 'Before & afters',
   heading: 'Every product page, before and after.',
   body: 'The live page next to our redesign, with every change and the reason behind it. Open one to see it side by side.',

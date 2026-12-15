@@ -2,6 +2,7 @@
  * Site-wide content: brand, navigation, footer, and shared calls to action.
  * Every layout component reads from here, so a nav change happens in one place.
  */
+import { offerSeo } from './offer';
 
 export interface Link {
   label: string;
@@ -11,9 +12,12 @@ export interface Link {
 export const site = {
   name: 'FireCommerce',
   url: 'https://fireecommerce.com',
-  defaultTitle: 'Shopify Product Page Redesign for Conversion | FireCommerce',
-  defaultDescription:
-    'Shopify product page redesign for conversion, for brands in the UAE, Australia, the Philippines and Malaysia. We audit the live page, rebuild the buy box and explain every change.',
+  /** The homepage snippet (what we sell): src/data/offer.ts. */
+  defaultTitle: offerSeo.title,
+  defaultDescription: offerSeo.description,
+  /** Who we are, in one sentence: the Organization's description in structured data and the summary in /llms.txt. */
+  about:
+    'FireCommerce sells Claude skill files (.md) for rebuilding Shopify product pages for conversion, plus the full playbook guide, to Shopify brands and agencies in the UAE, Australia, the Philippines and Malaysia, and offers consultations on a single product page.',
   email: 'hello@fireecommerce.com',
   /** Only read by the unpublished pages in src/pages/_*. */
   foundingYear: 2026,
@@ -59,11 +63,14 @@ export const footerColumns: { title: string; links: Link[] }[] = [
   {
     title: 'Guides',
     links: [
+      // the topic hubs (src/data/blog.ts `clusters`), so every guide is two clicks from any page
       { label: 'All guides', href: '/blog/' },
-      { label: 'Product page CRO', href: '/blog/shopify-product-page-cro/' },
-      { label: 'Shopify CRO checklist', href: '/blog/shopify-cro-checklist/' },
-      { label: 'Shopify page speed', href: '/blog/shopify-page-speed/' },
-      { label: 'Agentic storefronts', href: '/blog/shopify-agentic-storefronts/' },
+      { label: 'CRO & product pages', href: '/blog/topic/cro/' },
+      { label: 'AI & agentic commerce', href: '/blog/topic/ai-commerce/' },
+      { label: 'Cart recovery', href: '/blog/topic/cart-recovery/' },
+      { label: 'Customer experience', href: '/blog/topic/customer-experience/' },
+      { label: 'Site speed', href: '/blog/topic/speed/' },
+      { label: 'Development', href: '/blog/topic/development/' },
     ],
   },
 ];

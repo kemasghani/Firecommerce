@@ -3,6 +3,7 @@
  * No Astro imports, so everything here is trivially testable.
  */
 import { site, absUrl } from '@/data/site';
+import { offer, offerSeo } from '@/data/offer';
 
 /** "CRO & A/B Testing" → "cro-a-b-testing". Used for filter values on both the controls and the items. */
 export function slug(input: string): string {
@@ -93,6 +94,48 @@ export function publisherJsonLd() {
     url: site.url,
     email: site.email,
     logo: { '@type': 'ImageObject', url: absUrl('/logo.png'), width: 512, height: 512 },
+  };
+}
+
+/**
+ * The offer (src/data/offer.ts) as a schema.org Product with one Offer at the regular price in USD, never the promo
+ * price. Without a checkout link there is nothing to buy, so the Offer is left out. No ratings or reviews: we have
+ * none to show. `image` is root-relative or absolute.
+ */
+export function productJsonLd(image: string) {
+  const org = publisherJsonLd();
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: offerSeo.name,
+    description: offerSeo.description,
+    url: absUrl('/'),
+    image: absUrl(image),
+    brand: { '@type': 'Brand', name: site.name },
+    category: 'Digital product',
+    audience: { '@type': 'BusinessAudience', audienceType: offerSeo.audience },
+    ...(offer.checkout && {
+      offers: {
+        '@type': 'Offer',
+        url: absUrl('/'),
+        price: offer.price.toFixed(2),
+        priceCurrency: 'USD',
+        availability: 'https://schema.org/InStock',
+        seller: org,
+      },
+    }),
+  };
+}
+
+/** The site itself, for the homepage (lets search engines show the site name). */
+export function websiteJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.name,
+    url: site.url,
+    inLanguage: 'en',
+    publisher: { '@type': 'Organization', name: site.name, url: site.url },
   };
 }
 

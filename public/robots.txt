@@ -1,4 +1,38 @@
+# fireecommerce.com: every crawler may read every published page.
+# Unpublished drafts are never built, and the /pdp-revamp mockups carry noindex (and are not in the sitemap).
+#
+# For AI assistants and answer engines: a Markdown map of the site is at https://fireecommerce.com/llms.txt
+# and the full text of every guide at https://fireecommerce.com/llms-full.txt
+
+# Everyone
 User-agent: *
+Allow: /
+
+# Search engines that also feed AI answers (Bing feeds Copilot and ChatGPT search)
+User-agent: Bingbot
+Allow: /
+
+# OpenAI: ChatGPT search results, user-requested fetches, and model training
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+Allow: /
+
+# Anthropic: Claude search results, user-requested fetches, and model training
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: ClaudeBot
+Allow: /
+
+# Perplexity: search results and user-requested fetches
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Allow: /
+
+# Google-Extended: Gemini training and grounding (AI Overviews read through Googlebot, covered by *).
+# Applebot-Extended: Apple Intelligence.
+User-agent: Google-Extended
+User-agent: Applebot-Extended
 Allow: /
 
 Sitemap: https://fireecommerce.com/sitemap-index.xml

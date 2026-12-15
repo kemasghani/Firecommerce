@@ -9,6 +9,7 @@ import CaseStudyCard from '@/components/content/CaseStudyCard.astro';
 import { articleJsonLd, breadcrumbJsonLd } from '@/components/content/utils';
 import { caseStudyDetail as copy } from '@/data/content';
 import { nextWork, portfolio, work, type Work } from '@/data/work';
+import { clip } from '@/lib/text';
 
 export function getStaticPaths() {
   return work.map((w) => ({ params: { slug: w.slug }, props: { w } }));
@@ -35,7 +36,7 @@ const jsonLd = [
 const brandVars = `--b-deep:${w.colors.deep};--b-ink:${w.colors.deepInk};--b-tint:${w.colors.tint}`;
 ---
 
-<BaseLayout title={`${w.brand} product page redesign | FireCommerce`} description={w.strategy} jsonLd={jsonLd}>
+<BaseLayout title={`${w.brand} product page redesign | FireCommerce`} description={clip(w.strategy)} jsonLd={jsonLd}>
   <section class="hero" aria-labelledby="page-title" style={brandVars}>
     <div class="container">
       <Breadcrumbs crumbs={crumbs} class="hero__crumbs" />

@@ -4,7 +4,7 @@
  */
 
 export const contactPage = {
-  title: 'Contact | FireCommerce',
+  title: 'Book a Shopify Product Page Consultation | FireCommerce',
   description: 'Book a consultation with FireCommerce. Start with one Shopify product page: we reply with where it loses shoppers and what we would change first.',
   eyebrow: 'Contact',
   heading: 'Book a consultation',

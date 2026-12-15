@@ -107,3 +107,36 @@ export const offer = {
 
 /** `$99`: no decimals for whole amounts. */
 export const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
+
+/**
+ * How search engines and AI answers describe the offer: the homepage <title>, meta description, Open Graph and
+ * Twitter text, the Product structured data and the top of /llms.txt. Facts only from `offer` above and site data.
+ * Always the regular price (never the promo price): the promo ends, and the snippet must stay true after it.
+ */
+export const offerSeo = {
+  /** 50-60 characters. */
+  title: 'Claude Skills for Shopify Product Page CRO | FireCommerce',
+  /** 140-160 characters. */
+  description: `Claude skill files (.md) to rebuild Shopify product pages for conversion, plus the full playbook guide. ${money(offer.price)}, one payment via Polar, or book a consultation.`,
+  /** The product's name in structured data and llms.txt. */
+  name: 'Claude skills + playbook for Shopify product pages',
+  /** Who it is for (offer.trust.who, in plain words). */
+  audience: 'Shopify brands, ecommerce teams and agencies',
+  /** Each item of `offer.includes` as one plain sentence. */
+  includes: [
+    'Claude skill files (.md) for rebuilding Shopify product pages for conversion',
+    'The full playbook guide to automate your whole marketing team and bring in more money',
+  ],
+  /** How buying works (offer.steps), in order. */
+  howToBuy: [
+    'Open the checkout from the buy button on the homepage (Polar, secure checkout).',
+    `Pay once by card, in US dollars (${money(offer.price)}). Polar emails the receipt.`,
+    'The skill files and the full playbook guide go to the email address you paid with.',
+    'Add the .md skill files to Claude, then follow the playbook.',
+  ],
+};
+
+// The same snippet contract the blog enforces (src/content.config.ts): a bad edit fails the build.
+if (offerSeo.title.length < 50 || offerSeo.title.length > 60) throw new Error(`offerSeo.title is ${offerSeo.title.length} characters (50-60)`);
+if (offerSeo.description.length < 140 || offerSeo.description.length > 160)
+  throw new Error(`offerSeo.description is ${offerSeo.description.length} characters (140-160)`);

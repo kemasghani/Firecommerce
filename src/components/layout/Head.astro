@@ -52,7 +52,7 @@ const ogImage = new URL(image, Astro.site ?? site.url).href;
 const org = {
   '@context': 'https://schema.org',
   ...publisherJsonLd(),
-  description: site.defaultDescription,
+  description: site.about,
   areaServed: markets.map((m) => ({ '@type': 'Country', name: m.name, identifier: m.code })),
 };
 const extra = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];

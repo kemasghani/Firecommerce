@@ -10,7 +10,8 @@
     "check": "astro check",
     "astro": "astro",
     "tiles": "node scripts/tile-shots.mjs",
-    "check:blog": "node scripts/check-blog.mjs"
+    "check:blog": "node scripts/check-blog.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",

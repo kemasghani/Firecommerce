@@ -6,6 +6,12 @@ import PdpIntel from '@/components/sections/home/PdpIntel.astro';
 import PdpSteps from '@/components/sections/home/PdpSteps.astro';
 import Results from '@/components/sections/home/Results.astro';
 import CtaBand from '@/components/sections/CtaBand.astro';
+import { offerSeo } from '@/data/offer';
+import { productJsonLd, websiteJsonLd } from '@/components/content/utils';
+
+/** The share image (src/pages/og.png.ts): the offer, drawn at build time. */
+const image = '/og.png';
+const jsonLd = [websiteJsonLd(), productJsonLd(image)];
 ---
 
 <!--
@@ -13,7 +19,7 @@ import CtaBand from '@/components/sections/CtaBand.astro';
   (the night chapter), the brands, and the ask. Only our own work: no borrowed
   testimonials, client logos or track record.
 -->
-<BaseLayout>
+<BaseLayout title={offerSeo.title} description={offerSeo.description} {image} {jsonLd}>
   <HomeHero />
   <PdpWall />
   <PdpIntel />

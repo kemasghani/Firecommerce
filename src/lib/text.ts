@@ -34,6 +34,12 @@ export function plain(input: string): string {
     .replace(/\s*\n\s*/g, ' ');
 }
 
+/** Text cut to at most `max` characters at a word boundary, with an ellipsis when cut (meta descriptions). */
+export function clip(input: string, max = 160): string {
+  if (input.length <= max) return input;
+  return input.slice(0, max - 1).replace(/[\s,;:.]+\S*$/, '') + '…';
+}
+
 /** Initials for avatar placeholders: "Robbi Webb" → "RW". */
 export function initials(name: string): string {
   return name
