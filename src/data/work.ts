@@ -78,7 +78,7 @@ export interface Work {
   metrics: Metric[];
   href: string;
   compareHref: string;
-  liveHref: string;
+  /** The live store's product page: only its hostname is shown (in a frame's address bar), never linked. */
   storeUrl: string;
 }
 
@@ -132,7 +132,6 @@ function toWork(r: PdpRevamp): Work {
     metrics: metricsFor(r, v),
     href: `/case-studies/${slug}/`,
     compareHref: `/pdp-revamp/${slug}/compare/`,
-    liveHref: `/pdp-revamp/${slug}/`,
     storeUrl: r.store.pdpUrl,
   };
 }

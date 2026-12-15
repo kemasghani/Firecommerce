@@ -19,7 +19,6 @@ const { store, product, brand } = revamp;
   title={`${product.title} · ${store.name} (redesign mockup)`}
   description={`CRO redesign mockup of the ${store.name} product page: ${revamp.strategy}`}
   brand={brand}
-  bar={{ label: `After: ${store.name} PDP redesign (mockup)`, compareHref: `/pdp-revamp/${store.slug}/compare/`, originalHref: store.pdpUrl }}
 >
   <PdpPage {revamp} />
 </PdpLayout>

@@ -70,7 +70,6 @@ const totalChanges = revamps.reduce((n, r) => n + r.changes.length, 0);
                     <a href={`/pdp-revamp/${r.store.slug}/compare/`}>
                       Before/After <Icon name="arrow-right" size={14} />
                     </a>
-                    <a href={`/pdp-revamp/${r.store.slug}/`}>Live redesign</a>
                     <span class:list={['ov-card__prio', { 'is-high': r.store.priority === 'Tinggi' }]}>{priorityLabel(r.store.priority)}</span>
                   </p>
                 </div>

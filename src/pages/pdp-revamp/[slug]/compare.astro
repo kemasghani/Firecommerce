@@ -1,7 +1,6 @@
 ---
 /** Before vs after for one prospect, inside the FireCommerce site: screenshots + CRO change log. */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Button from '@/components/ui/Button.astro';
 import Icon from '@/components/ui/Icon.astro';
 import Shot from '@/components/pdp/report/Shot.astro';
 import ChangeLog from '@/components/pdp/report/ChangeLog.astro';
@@ -33,10 +32,6 @@ const meta = [store.country, product.collection, store.theme, store.revenue && `
       <p class="lead measure">{strategy}</p>
       <ul class="cmp-hero__meta" role="list">{meta.map((m) => <li>{m}</li>)}</ul>
       <p class="cmp-hero__audit"><strong>Audit note (from the prospect list):</strong> {store.auditNote}</p>
-      <div class="cmp-hero__ctas">
-        <Button href={`/pdp-revamp/${store.slug}/`} size="lg" icon="arrow-right">Open the live redesign</Button>
-        <Button href={store.pdpUrl} variant="outline" size="lg" icon="external" target="_blank" rel="noopener noreferrer">Original PDP</Button>
-      </div>
     </div>
   </section>
 
@@ -130,12 +125,6 @@ const meta = [store.country, product.collection, store.theme, store.revenue && `
     background: var(--c-bg-soft);
     border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     color: var(--c-body);
-  }
-  .cmp-hero__ctas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 0.5rem;
   }
   .cmp-bar {
     display: flex;
