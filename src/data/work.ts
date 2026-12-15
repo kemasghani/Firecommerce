@@ -130,7 +130,7 @@ function toWork(r: PdpRevamp): Work {
     vitals: v,
     headline,
     metrics: metricsFor(r, v),
-    href: `/case-studies/${slug}`,
+    href: `/case-studies/${slug}/`,
     compareHref: `/pdp-revamp/${slug}/compare/`,
     liveHref: `/pdp-revamp/${slug}/`,
     storeUrl: r.store.pdpUrl,

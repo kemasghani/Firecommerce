@@ -22,7 +22,7 @@ const sizeGuide = revamp.modules.find((m) => m.kind === 'sizeGuide') as Extract<
 
 <!-- not sticky: it scrolls away, then the store header pins as usual -->
 <p class="concept">
-  <span>Redesign concept by <a href="/case-studies">FireCommerce</a>. Not the official {store.name} store; nothing here is for sale.</span>
+  <span>Redesign concept by <a href="/case-studies/">FireCommerce</a>. Not the official {store.name} store; nothing here is for sale.</span>
   <a href={store.pdpUrl} rel="noopener" target="_blank">Shop the real page<span class="visually-hidden"> (opens {store.domain})</span> ↗</a>
 </p>
 <StoreChrome {brand} {crumbs} logo={logoOf(store.slug)} />

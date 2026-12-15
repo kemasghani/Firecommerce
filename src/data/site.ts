@@ -36,29 +36,29 @@ export const marketsLine = 'the UAE, Australia, the Philippines and Malaysia';
 export const workDisclaimer =
   'The brands shown are not FireCommerce clients and did not commission or endorse this work. Each redesign is an independent concept built from the store’s public product page; product names, photos and logos belong to their owners.';
 
-export const topBarMessage = { text: `Product page CRO for Shopify brands in ${marketsLine}.`, link: { label: 'See them all', href: '/case-studies' } };
+export const topBarMessage = { text: `Product page CRO for Shopify brands in ${marketsLine}.`, link: { label: 'See them all', href: '/case-studies/' } };
 
 export const mainNav: Link[] = [
-  { label: 'Before & afters', href: '/case-studies' },
+  { label: 'Before & afters', href: '/case-studies/' },
   { label: 'How it works', href: '/#how-it-works' },
   { label: 'Blog', href: '/blog/' },
-  { label: 'Contact', href: '/contact' },
+  { label: 'Contact', href: '/contact/' },
 ];
 
 export const ctas = {
-  contact: { label: 'Book a consultation', href: '/contact' },
+  contact: { label: 'Book a consultation', href: '/contact/' },
   /** Kept for the unpublished pages in src/pages/_*: every ask on the live site goes to /contact. */
-  proposal: { label: 'Book a consultation', href: '/contact' },
+  proposal: { label: 'Book a consultation', href: '/contact/' },
 } satisfies Record<string, Link>;
 
 export const footerColumns: { title: string; links: Link[] }[] = [
   {
     title: 'Work',
     links: [
-      { label: 'All before & afters', href: '/case-studies' },
+      { label: 'All before & afters', href: '/case-studies/' },
       { label: 'How it works', href: '/#how-it-works' },
-      { label: 'About', href: '/about' },
-      { label: 'Contact', href: '/contact' },
+      { label: 'About', href: '/about/' },
+      { label: 'Contact', href: '/contact/' },
     ],
   },
   {
@@ -76,7 +76,7 @@ export const footerColumns: { title: string; links: Link[] }[] = [
   },
 ];
 
-export const legalLinks: Link[] = [{ label: 'Privacy Policy', href: '/privacy-policy' }];
+export const legalLinks: Link[] = [{ label: 'Privacy Policy', href: '/privacy-policy/' }];
 
 /** Absolute URL on this site, for JSON-LD, feeds and llms.txt. */
 export const absUrl = (path: string) => new URL(path, site.url).href;

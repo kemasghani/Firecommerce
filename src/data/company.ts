@@ -117,7 +117,7 @@ export const about = {
   roiNote:
     '**Average ROI:** clients typically see a full ROI within the first 3 months of working together, meaning the CRO program pays for itself within the first few months.',
   logosHeading: 'Trusted by some of the fastest-growing brands in ecommerce',
-  allCases: { label: 'See All Case Studies', href: '/case-studies' } satisfies Link,
+  allCases: { label: 'See All Case Studies', href: '/case-studies/' } satisfies Link,
 };
 
 /* -------------------------------------------------------------- Careers */
@@ -178,7 +178,7 @@ export const careers = {
       'Clear written communication with clients and teammates',
     ],
   },
-  apply: { label: 'Get in touch', href: '/contact' } satisfies Link,
+  apply: { label: 'Get in touch', href: '/contact/' } satisfies Link,
 };
 
 /* ------------------------------------------------------- Privacy policy */
@@ -519,7 +519,7 @@ export const aiInfo = {
             { label: 'Pricing model', value: 'Per project, or monthly retainer' },
             {
               label: 'Resources',
-              value: '[Case studies](/case-studies), [podcast](/minds-of-ecommerce-podcast), [blog](/blog), [FAQ directory](/faqs-directory)',
+              value: '[Case studies](/case-studies/), [podcast](/minds-of-ecommerce-podcast), [blog](/blog), [FAQ directory](/faqs-directory)',
             },
           ],
         },
@@ -540,7 +540,7 @@ export const notFound = {
   body: 'The page you’re looking for doesn’t exist or has moved. Even our best tests have a losing variant. Here’s where to go next:',
   links: [
     { label: 'Back to the homepage', href: '/', note: 'Start from the top.' },
-    { label: 'See our case studies', href: '/case-studies', note: 'Real product pages, before and after.' },
-    { label: 'Contact us', href: '/contact', note: 'Ask us anything.' },
+    { label: 'See our case studies', href: '/case-studies/', note: 'Real product pages, before and after.' },
+    { label: 'Contact us', href: '/contact/', note: 'Ask us anything.' },
   ] satisfies (Link & { note: string })[],
 };

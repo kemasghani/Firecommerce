@@ -14,7 +14,7 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'AboutPage',
-    url: absUrl('/about'),
+    url: absUrl('/about/'),
     name: about.seo.title,
     description: about.seo.description,
     inLanguage: 'en',
@@ -22,7 +22,7 @@ const jsonLd = [
   },
   breadcrumbJsonLd([
     { label: 'Home', href: '/' },
-    { label: about.title, href: '/about' },
+    { label: about.title, href: '/about/' },
   ]),
 ];
 ---

@@ -32,7 +32,7 @@ export const about = {
     {
       id: 'consultations',
       title: 'Consultations',
-      blocks: [{ type: 'p', text: `${contactPage.body} [Book a consultation](/contact).` }],
+      blocks: [{ type: 'p', text: `${contactPage.body} [Book a consultation](/contact/).` }],
     },
     {
       id: 'how-we-work',
@@ -42,7 +42,7 @@ export const about = {
           type: 'list',
           items: [
             'We start from the store’s live product page and keep its own products, photos and policies.',
-            `Every change is written down with its reason: ${portfolio.changes} changes across ${portfolio.industries} industries in ${portfolio.countries} countries, all on [the before and afters](/case-studies).`,
+            `Every change is written down with its reason: ${portfolio.changes} changes across ${portfolio.industries} industries in ${portfolio.countries} countries, all on [the before and afters](/case-studies/).`,
             `Speed is measured, never estimated: ${portfolio.method.tool} runs on the live page and on our build (${portfolio.method.preset}). Average mobile score: ${portfolio.perfBefore} on the live pages, ${portfolio.perfAfter} on ours.`,
             'We write down what we learn in [our guides](/blog/), with the sources we used.',
           ],
@@ -65,7 +65,7 @@ export const about = {
     {
       id: 'contact',
       title: 'Contact',
-      blocks: [{ type: 'p', text: `Email [${site.email}](mailto:${site.email}) or use [the contact form](/contact).` }],
+      blocks: [{ type: 'p', text: `Email [${site.email}](mailto:${site.email}) or use [the contact form](/contact/).` }],
     },
   ] satisfies DocSection[],
 };

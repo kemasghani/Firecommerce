@@ -68,7 +68,7 @@ export const landingPageTeardowns: ServicePage = {
         },
       ],
       price: '$950 USD',
-      cta: { label: 'Book Your Teardown', href: '/contact' },
+      cta: { label: 'Book Your Teardown', href: '/contact/' },
       note: 'We’ll confirm your booking and send the pre-call questionnaire by email.',
     },
   ],

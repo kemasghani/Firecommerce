@@ -162,7 +162,7 @@ export const offerFaq = {
     },
     {
       q: 'How do I get the files after I pay?',
-      a: 'The skill files and the full playbook guide go to the email address you paid with. Nothing there? Check spam, then <a href="/contact">write to us</a>.',
+      a: 'The skill files and the full playbook guide go to the email address you paid with. Nothing there? Check spam, then <a href="/contact/">write to us</a>.',
     },
     {
       q: 'How do I use them?',
@@ -174,7 +174,7 @@ export const offerFaq = {
     },
     {
       q: 'Can I talk to you before I buy?',
-      a: 'Yes. <a href="/contact">Book a consultation</a> and start with one product page: we reply by email with where it loses shoppers and what we would change first.',
+      a: 'Yes. <a href="/contact/">Book a consultation</a> and start with one product page: we reply by email with where it loses shoppers and what we would change first.',
     },
     {
       q: 'Are the before and afters on this site client work?',

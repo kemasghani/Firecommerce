@@ -50,7 +50,7 @@ export const faqTopics: FaqTopic[] = [
               "**Methodology:** Proprietary \"3Ps Method\" (Patterns, Perception, Proof) and IMPACT framework",
               "**Notable Clients:** Dr. Squatch, L'Oréal, Kiehl's, DIFF Eyewear, Hyperice, Moon Pod",
               "**Partnerships:** Official Shopify Plus Partner, Heatmap.com, Intelligems, VWO, Convert",
-              "**Learn More:** [SplitBase Homepage](/) | [Case Studies](/case-studies)"
+              "**Learn More:** [SplitBase Homepage](/) | [Case Studies](/case-studies/)"
             ]
           }
         ]
@@ -1491,15 +1491,15 @@ export const faqTopics: FaqTopic[] = [
           {
             "type": "list",
             "items": [
-              "[Glass Slipper Formals](/case-studies/glass-slipper): a prom gown page with sizing help and an event-date planner",
-              "[Collectors Watches](/case-studies/collectors-watches): a $12,493 Rolex page with bank-wire pricing and authenticity proof",
-              "[LÜME](/case-studies/lume): a granola page with a subscribe-first buy box and one free-shipping threshold",
-              "[Hella Heels](/case-studies/hella-heels): a pole boot page with a full size grid and size finder"
+              "[Glass Slipper Formals](/case-studies/glass-slipper/): a prom gown page with sizing help and an event-date planner",
+              "[Collectors Watches](/case-studies/collectors-watches/): a $12,493 Rolex page with bank-wire pricing and authenticity proof",
+              "[LÜME](/case-studies/lume/): a granola page with a subscribe-first buy box and one free-shipping threshold",
+              "[Hella Heels](/case-studies/hella-heels/): a pole boot page with a full size grid and size finder"
             ]
           },
           {
             "type": "p",
-            "text": "See every one at [all case studies](/case-studies), or browse the first screens in the [swipe file](/swipe-files)."
+            "text": "See every one at [all case studies](/case-studies/), or browse the first screens in the [swipe file](/swipe-files)."
           }
         ]
       },

@@ -87,7 +87,7 @@ export const film = {
 export const results = {
   title: 'Real brands. Real product pages. All\u00a0rebuilt.',
   body: `Live Shopify product pages in ${portfolio.countries} countries. Each kept its own products, photos and policies, and every change came with a written reason: ${portfolio.changes} in total.`,
-  cta: { label: 'See all the before & afters', href: '/case-studies' },
+  cta: { label: 'See all the before & afters', href: '/case-studies/' },
 };
 
 export const testimonialsHeading = 'What ecommerce teams say about this way of working';

@@ -164,13 +164,13 @@ export const blogAuthor = {
   name: `The ${site.name} team`,
   bio: 'We audit and redesign Shopify product pages for conversion. Every change we make is written down with what was there, what we changed and why, and these guides come from the same notes.',
   links: [
-    { label: 'See our before and afters', href: '/case-studies' },
-    { label: 'Book a consultation', href: '/contact' },
+    { label: 'See our before and afters', href: '/case-studies/' },
+    { label: 'Book a consultation', href: '/contact/' },
   ],
 };
 
 export const postCta = {
   title: 'Want a second pair of eyes on your product page?',
   body: 'Send us the link. We read it the way a first-time buyer does, on a phone, and tell you where it leaks.',
-  cta: { label: 'Book a consultation', href: '/contact' },
+  cta: { label: 'Book a consultation', href: '/contact/' },
 };
