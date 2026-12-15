@@ -139,6 +139,50 @@ export const offerSeo = {
   ],
 };
 
+/**
+ * The homepage FAQ (Faq.astro, with FAQPage structured data): the questions a buyer asks before paying, answered only
+ * with facts already stated in `offer`, `offerSeo` and site data. No promo price (it ends, and the answer must stay
+ * true without a rebuild), no refund or response time (never promised), no Claude plan or version (not stated).
+ */
+export const offerFaq = {
+  eyebrow: 'Before you buy',
+  title: 'Questions about the skills and the playbook',
+  items: [
+    {
+      q: 'What do I get?',
+      a: `${offerSeo.includes[0]}, and ${offerSeo.includes[1].charAt(0).toLowerCase()}${offerSeo.includes[1].slice(1)}.`,
+    },
+    {
+      q: 'Who is it for?',
+      a: `${offerSeo.audience} who want product pages that sell more, and a marketing team that runs on Claude.`,
+    },
+    {
+      q: 'How much does it cost?',
+      a: `${money(offer.price)}, paid once by card in US dollars through Polar’s secure checkout. Polar emails your receipt straight away.`,
+    },
+    {
+      q: 'How do I get the files after I pay?',
+      a: 'The skill files and the full playbook guide go to the email address you paid with. Nothing there? Check spam, then <a href="/contact">write to us</a>.',
+    },
+    {
+      q: 'How do I use them?',
+      a: 'Add the .md skill files to Claude, then follow the playbook to rebuild your product pages and automate your marketing team.',
+    },
+    {
+      q: 'What is guaranteed?',
+      a: `${offer.guarantee.lead} ${offer.guarantee.promise.join(' ')} ${offer.guarantee.adjust.ask} ${offer.guarantee.adjust.answer} ${offer.guarantee.support.title}: ${offer.guarantee.support.body.charAt(0).toLowerCase()}${offer.guarantee.support.body.slice(1)}`,
+    },
+    {
+      q: 'Can I talk to you before I buy?',
+      a: 'Yes. <a href="/contact">Book a consultation</a> and start with one product page: we reply by email with where it loses shoppers and what we would change first.',
+    },
+    {
+      q: 'Are the before and afters on this site client work?',
+      a: 'No. Each redesign is an independent concept built from the store’s public product page. The brands are not our clients and did not commission or endorse the work.',
+    },
+  ],
+};
+
 // The same snippet contract the blog enforces (src/content.config.ts): a bad edit fails the build.
 if (offerSeo.title.length < 50 || offerSeo.title.length > 60) throw new Error(`offerSeo.title is ${offerSeo.title.length} characters (50-60)`);
 if (offerSeo.description.length < 140 || offerSeo.description.length > 160)

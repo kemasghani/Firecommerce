@@ -59,6 +59,7 @@ Our before and after redesigns are concepts built from each store's public produ
 
 - [Home](${abs('/')}): the offer (Claude skills + playbook guide, ${money(offer.price)}), before and after product pages, and how a product page audit works
 - [Before and afters](${abs('/case-studies')}): every product page redesign next to the live page, with each change and its reason
+- [About](${abs('/about')}): who FireCommerce is, what we sell, how we work and what we do not claim
 - [Contact](${abs('/contact')}): book a consultation, starting from one product page
 - [Privacy policy](${abs('/privacy-policy')}): what the site collects and how buying works
 

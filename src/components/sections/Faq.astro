@@ -1,5 +1,6 @@
 ---
 import { jsonLd as serializeJsonLd } from '@/lib/text';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
 /**
  * FAQ list. Always expanded like the original (better for SEO and scanning), and it emits FAQPage JSON-LD.
  * Answers may contain trusted inline HTML (links) authored in src/data.
@@ -9,13 +10,14 @@ import type { Faq as FaqItem } from '@/data/home';
 interface Props {
   /** Heading id; override when the section appears twice on one page. */
   headingId?: string;
+  eyebrow?: string;
   title: string;
   items: FaqItem[];
   /** Emit FAQPage structured data (disable if the page already has it). */
   schema?: boolean;
 }
 
-const { title, items, schema = true, headingId = 'faq-title' } = Astro.props;
+const { eyebrow, title, items, schema = true, headingId = 'faq-title' } = Astro.props;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -30,7 +32,7 @@ const jsonLd = {
 
 <section class="section faq" aria-labelledby={headingId}>
   <div class="container container--narrow">
-    <h2 id={headingId} class="faq__title">{title}</h2>
+    <SectionHeading id={headingId} {eyebrow} {title} />
     <div class="faq__list">
       {
         items.map((f) => (
@@ -46,17 +48,6 @@ const jsonLd = {
 </section>
 
 <style>
-  .faq__title {
-    text-align: center;
-    font-size: var(--fs-h2);
-    letter-spacing: -0.035em;
-    margin-bottom: clamp(2rem, 1.5rem + 2vw, 4rem);
-  }
-  @media (max-width: 767px) {
-    .faq__title {
-      text-align: left;
-    }
-  }
   .faq__list {
     border-top: 1px solid var(--c-line);
   }

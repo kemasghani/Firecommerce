@@ -1,0 +1,33 @@
+---
+/**
+ * /about: who FireCommerce is and how we work (src/data/about.ts). Structured data: AboutPage about the Organization,
+ * and a BreadcrumbList. The site-wide Organization JSON-LD comes from Head.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import DocSections from '@/components/company/DocSections.astro';
+import { about } from '@/data/about';
+import { site, absUrl } from '@/data/site';
+import { breadcrumbJsonLd } from '@/components/content/utils';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    url: absUrl('/about'),
+    name: about.seo.title,
+    description: about.seo.description,
+    inLanguage: 'en',
+    about: { '@type': 'Organization', name: site.name, url: site.url, description: site.about, email: site.email },
+  },
+  breadcrumbJsonLd([
+    { label: 'Home', href: '/' },
+    { label: about.title, href: '/about' },
+  ]),
+];
+---
+
+<BaseLayout title={about.seo.title} description={about.seo.description} {jsonLd}>
+  <PageHero eyebrow={about.eyebrow} title={about.title} body={about.intro} />
+  <DocSections sections={about.sections} />
+</BaseLayout>

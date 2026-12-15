@@ -57,6 +57,7 @@ export const footerColumns: { title: string; links: Link[] }[] = [
     links: [
       { label: 'All before & afters', href: '/case-studies' },
       { label: 'How it works', href: '/#how-it-works' },
+      { label: 'About', href: '/about' },
       { label: 'Contact', href: '/contact' },
     ],
   },
